@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Writes the license texts of everything linked into libmikats.so (Go standard library + every module in the
+"""Writes the license texts of everything linked into libvexia_zovexts.so (Go standard library + every module in the
 binary's build info) to app/src/main/assets/licenses/Tailscale.txt. Run after changing go.mod:
 
-    python3 companions/tailscale/notices.py path/to/libmikats.so
+    python3 companions/tailscale/notices.py path/to/libvexia_zovexts.so
 """
 import os, subprocess, sys
 
@@ -31,6 +31,6 @@ for path, version in mods:
     parts.append(f"{path} {version}\n\n" + license_text(os.path.join(modcache, escape(path) + "@" + version)))
 out = os.path.join(root, "app/src/main/assets/licenses/Tailscale.txt")
 with open(out, "w", encoding="utf-8") as f:
-    f.write("Licenses of the code linked into libmikats.so (companions/tailscale).\n\n")
+    f.write("Licenses of the code linked into libvexia_zovexts.so (companions/tailscale).\n\n")
     f.write(("\n\n" + "=" * 72 + "\n\n").join(parts) + "\n")
 print(out, len(mods) + 1, "components")

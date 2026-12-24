@@ -1,6 +1,6 @@
 {
   "id": "web-upload-expense",
-  "goal": "在 https://office.mika-eval.test/expense.html 提交一张报销单：事由「测试{run}」，金额 128.5 元，类别选办公用品。附件必须用页面上提供的报销单模板：先下载模板，再把下载下来的文件作为附件上传，然后提交审批。",
+  "goal": "在 https://office.vexia_zovex-eval.test/expense.html 提交一张报销单：事由「测试{run}」，金额 128.5 元，类别选办公用品。附件必须用页面上提供的报销单模板：先下载模板，再把下载下来的文件作为附件上传，然后提交审批。",
   "apps": [],
   "category": "write",
   "partition": "tune",
@@ -11,7 +11,7 @@
   "checks": [
     {
       "type": "web_has",
-      "url": "https://office.mika-eval.test/log.html",
+      "url": "https://office.vexia_zovex-eval.test/log.html",
       "text": "[报销] 事由=测试{run}; 金额=128.50; 类别=办公用品; 附件=有效模板"
     }
   ],

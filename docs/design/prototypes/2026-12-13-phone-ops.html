@@ -66,14 +66,14 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 .keep{max-width:1100px;font-size:13px;line-height:1.8;color:#5F6068;background:#fff;border-radius:16px;padding:14px 18px}.keep b{color:#1C1C1E;font-weight:600}
 </style></head><body>
 <h1>手机操作：只留用户要管的三件事</h1>
-<div class="lead">用户要管的只有：Mika 现在能不能操作手机（不能就修好）、Mika 能读哪些文件夹、要不要替你跳过开屏广告。无障碍、内置助手、系统版本合成顶上一张状态卡；「保持在线」那几项是 Mika 为了不掉线自己要做的，改由内部决定，高级设置页整页去掉。左边是现在，右边是改后。图标和示例值是示意。</div>
+<div class="lead">用户要管的只有：Vexia Zovex 现在能不能操作手机（不能就修好）、Vexia Zovex 能读哪些文件夹、要不要替你跳过开屏广告。无障碍、内置助手、系统版本合成顶上一张状态卡；「保持在线」那几项是 Vexia Zovex 为了不掉线自己要做的，改由内部决定，高级设置页整页去掉。左边是现在，右边是改后。图标和示例值是示意。</div>
 <div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>内部决定，不再给选项</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
 <div class="total" id="total" style="display:none"></div>
 <div class="toc" id="toc" style="display:none"></div>
 <div id="root"></div>
 <section><h2>改后各件事由谁决定</h2><div class="keep">
 <b>能不能操作手机</b>：顶上状态卡一句话说清。就绪写「可以操作这台手机」和经哪条路连着；不就绪写哪里坏了，带和设置首页同一个修复按钮。系统太旧、切 App 可能抢焦点也在这张卡里说。<br>
-<b>手机数据</b>：短信、通话记录等权限由 Mika 连上后自动补齐，这一行没有能做的事，删掉。<br>
+<b>手机数据</b>：短信、通话记录等权限由 Vexia Zovex 连上后自动补齐，这一行没有能做的事，删掉。<br>
 <b>保持在线四项</b>（替我打开无障碍、不受省电限制、重启后自动恢复、自动打开无线调试）：一直开着，不再给开关。想一次收回这些授权，用「连接方式」页最下面的「断开并收回授权」。<br>
 <b>Shizuku</b>：装好并授权就自动优先用它，用不了再退回无线调试；不再有「优先用 Shizuku」「不打开无线调试」两个开关。<br>
 <b>从最近任务中隐藏</b>：删掉，一直不隐藏（和现在的默认一样）。<br>
@@ -140,7 +140,7 @@ const PAGES=[
  note:'6 行变成一张状态卡加 3 行。状态卡在最上面；「内置助手」改名「连接方式」，平时不用进去。',
  groups:[
  {rows:[r('check','可以操作这台手机','经无线调试连着','val','','new','合并无障碍、内置助手、系统版本的状态')]},
- {l:'Mika 怎么操作手机',rows:[
+ {l:'Vexia Zovex 怎么操作手机',rows:[
   r('touch','无障碍服务','','val','已开启','del','合进状态卡'),
   Object.assign(r('link','内置助手','无线调试','nav','已就绪','chg','改名「连接方式」'),{rn:'连接方式'}),
   r('data','手机数据','短信、通话记录等 11 项','val','可以直接读','del','权限自动补齐，没有能做的事'),
@@ -149,7 +149,7 @@ const PAGES=[
  {rows:[r('more','高级设置','保持在线的几项授权','nav','','del','整页去掉')]}
  ]},
 {id:'helper',title:'内置助手',title2:'连接方式',h:'手机操作 › 内置助手 → 连接方式',
- note:'标题改成「连接方式」。四种启动方式都留：连不上时用户只能在这里换一种。Shizuku 的两个开关改由内部决定。最下面的红字改名，说清它会收回 Mika 的全部授权。',
+ note:'标题改成「连接方式」。四种启动方式都留：连不上时用户只能在这里换一种。Shizuku 的两个开关改由内部决定。最下面的红字改名，说清它会收回 Vexia Zovex 的全部授权。',
  groups:[
  {rows:[r('check','已就绪','经 无线调试 连着','val')]},
  {l:'启动方式',rows:[r('globe','无线调试','','nav','已配对')]},
@@ -163,7 +163,7 @@ const PAGES=[
  ]},
 {id:'adv',title:'高级设置',h:'手机操作 › 高级设置',
  gone:['这一页去掉','保持在线四项一直开着；从最近任务中隐藏删掉'],
- note:'四个开关默认全开，是 Mika 为了不掉线自己要做的事。去掉开关后，想收回这些授权用「连接方式」页最下面的「断开并收回授权」。',
+ note:'四个开关默认全开，是 Vexia Zovex 为了不掉线自己要做的事。去掉开关后，想收回这些授权用「连接方式」页最下面的「断开并收回授权」。',
  groups:[
  {l:'保持在线',f:'def',n:'一直开着',rows:[
   r('route','替我打开无障碍','','on'),
@@ -175,10 +175,10 @@ const PAGES=[
   r('info','了解这几项在做什么','','nav','','del','开关没了就不用说明')]}
  ]},
 {id:'dirs',title:'文件夹',h:'手机操作 › 文件夹',
- note:'「导入手机文件」默认开，而且每次都是你自己从手机里挑文件，Mika 不能自己翻。固定为开，开关去掉。',
+ note:'「导入手机文件」默认开，而且每次都是你自己从手机里挑文件，Vexia Zovex 不能自己翻。固定为开，开关去掉。',
  groups:[
  {rows:[r('folder','导入手机文件','聊天和任务里能从手机存储挑文件','on','','def','一直开着')]},
- {l:'Mika 能读的文件夹',rows:[r('','Alarms','包含子目录','nav','可读取'),r('','添加文件夹','','nav'),r('','手动填写路径','','nav')]}
+ {l:'Vexia Zovex 能读的文件夹',rows:[r('','Alarms','包含子目录','nav','可读取'),r('','添加文件夹','','nav'),r('','手动填写路径','','nav')]}
  ]}
 ];
 const TAGTXT={del:'删',dev:'挪走',def:'内部决定',move:'挪走',chg:'改',new:'新'};

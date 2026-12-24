@@ -34,8 +34,8 @@
 ### Task 1: #856 conservative keyguard classification
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/device/KeyguardFields.kt`, `AndroidDeviceAccess.kt` only if its fallback guard needs adjustment
-- Test: `app/src/test/java/com/wangzan101/mika/device/KeyguardFieldsTest.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/device/KeyguardFields.kt`, `AndroidDeviceAccess.kt` only if its fallback guard needs adjustment
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/device/KeyguardFieldsTest.kt`
 
 **Interfaces:**
 - Consumes/produces: existing pure `KeyguardFields.matches(...)` and `CredentialKind` classification; no new state or Android service.
@@ -48,8 +48,8 @@
 ### Task 2: #852 lock policy, bounded unlock and CPU leases
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/task/TaskGate.kt`, `RunPhoneStage.kt`, `TaskRun.kt`, `TaskLaunchOps.kt`, `TaskService.kt`, `TaskRunEndOps.kt`, `TriggerRuntime.kt`, `KeepAwake.kt`, `app/src/main/java/com/wangzan101/mika/settings/DeviceAccessSettings.kt`
-- Modify: `core/src/main/kotlin/com/wangzan101/mika/core/device/DeviceAccess.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/TaskGate.kt`, `RunPhoneStage.kt`, `TaskRun.kt`, `TaskLaunchOps.kt`, `TaskService.kt`, `TaskRunEndOps.kt`, `TriggerRuntime.kt`, `KeepAwake.kt`, `app/src/main/java/com/wangzan101/vexia_zovex/settings/DeviceAccessSettings.kt`
+- Modify: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/device/DeviceAccess.kt`
 - Test: `TaskGateTest.kt`, `core/.../DeviceAccessTest.kt`, `KeepAwakeTest.kt`, focused lock/unlock instrumentation
 
 **Interfaces:**
@@ -66,9 +66,9 @@
 ### Task 3: #853 coherent plan editor and secure credential dialogs
 
 **Files:**
-- Modify: `core/src/main/kotlin/com/wangzan101/mika/core/trigger/PlanEditor.kt`
-- Modify: `app/src/main/java/com/wangzan101/mika/task/ui/PlanEditorDialog.kt`, `PlansScreen.kt`, `app/src/main/java/com/wangzan101/mika/device/ui/DeviceAccessSection.kt`, all plan/credential resources
-- Create: `app/src/main/java/com/wangzan101/mika/task/ui/PlanTimeFormat.kt`
+- Modify: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/trigger/PlanEditor.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/ui/PlanEditorDialog.kt`, `PlansScreen.kt`, `app/src/main/java/com/wangzan101/vexia_zovex/device/ui/DeviceAccessSection.kt`, all plan/credential resources
+- Create: `app/src/main/java/com/wangzan101/vexia_zovex/task/ui/PlanTimeFormat.kt`
 - Test: `PlanEditorDialogTest.kt`, create `PlanTimeFormatTest.kt`, extend `DeviceAccessSectionTest.kt`
 
 **Interfaces:**
@@ -85,7 +85,7 @@
 ### Task 4: #804 authoritative pause and resume lifecycle
 
 **Files:**
-- Modify shell/handoff under `app/src/main/java/com/wangzan101/mika/cap/phone/setup/`: `BuiltinShellManager.kt`, `ShizukuController.kt`, `BuiltinShellRecovery.kt`, `PairingCoordinator.kt`, `RestoreWishSync.kt`; also `app/src/main/java/com/wangzan101/mika/MikaApp.kt`, `app/src/main/java/com/wangzan101/mika/settings/DeveloperSettings.kt`, `core/src/main/kotlin/com/wangzan101/mika/core/device/shell/BuiltinShellEngine.kt`, `AccessibilityRepair.kt`
+- Modify shell/handoff under `app/src/main/java/com/wangzan101/vexia_zovex/cap/phone/setup/`: `BuiltinShellManager.kt`, `ShizukuController.kt`, `BuiltinShellRecovery.kt`, `PairingCoordinator.kt`, `RestoreWishSync.kt`; also `app/src/main/java/com/wangzan101/vexia_zovex/VexiaZovexApp.kt`, `app/src/main/java/com/wangzan101/vexia_zovex/settings/DeveloperSettings.kt`, `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/device/shell/BuiltinShellEngine.kt`, `AccessibilityRepair.kt`
 - Modify work admission: `TaskRegistry.kt`, `TaskQueueOps.kt`, `FollowUpQueue.kt`, `TaskRunEndOps.kt`, `WorkflowRuntime.kt`, `TaskService.kt`, `TaskLaunchOps.kt`
 - Modify triggers: `core/.../trigger/Triggers.kt`, `TriggerRuntime.kt`, `FileTriggerStore.kt`, `LocalScheduleAdmin.kt`, `ExternalSchedule.kt`, `task/ui/PlansScreen.kt`
 - Modify channels: `core/.../run/ChannelGateway.kt`, `WechatRuntime.kt`, `WechatChannel.kt`, `WechatStore.kt`, channel queue/outbox integration
@@ -93,7 +93,7 @@
 
 **Interfaces:**
 - Produces: one app-provided persisted `paused: () -> Boolean`/StateFlow available before shell/recovery/restore startup; status `Paused` is only a projection.
-- Produces: persisted paused skip reason `TRIGGER_MIKA_PAUSED` with `TriggerWindowState.Skipped`; durable follow-up `dropAll`; and `ChannelGateway.Route.newTask(...): Admission` where `Admission` is `Accepted`, `Paused` or `Rejected`.
+- Produces: persisted paused skip reason `TRIGGER_VEXIA_ZOVEX_PAUSED` with `TriggerWindowState.Skipped`; durable follow-up `dropAll`; and `ChannelGateway.Route.newTask(...): Admission` where `Admission` is `Accepted`, `Paused` or `Rejected`.
 - Consumes: existing TaskCenter cancellation/queue APIs, trigger claim/mark atomics and Outbox Delivered/Failed/Uncertain rules.
 
 - [ ] **Step 1: Write failing shell/handoff tests.** Cover pause before start, in-flight Shizuku/root/wireless launch, attach-before/after pause, stale generation, transport switching, watchdog/repair/pairing/discovery, delayed accessibility writes, startup restore and resume with saved pairing. Assert late binders stop/detach/unbind without publishing Running and pause never forgets pairing.

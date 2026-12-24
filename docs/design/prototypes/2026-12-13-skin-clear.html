@@ -80,7 +80,7 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 </style></head><body>
 <h1>背景图片和 Logo：换回去的那一行紧跟在下面，Logo 单独一组</h1>
 <div class="lead">设了背景图片之后，取消用的「换回纯色背景」一直在、也好用，但它夹在两个滑块和一组分段之后，像一行说明文字。改后：「换回纯色背景」紧跟在「背景图片」下面；Logo 和「恢复默认 logo」从图片组里拿出来，单独一组。点了直接换回，不加确认。</div>
-<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Mika 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
+<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Vexia Zovex 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
 <div class="total" id="total" style="display:none"></div>
 <div class="toc" id="toc" style="display:none"></div>
 <div id="root"></div>
@@ -173,7 +173,7 @@ const PAGES=[
  groups:[{l:'图片',rows:[r('','背景图片','','nav','未设置'),r('','Logo','','nav','▣','move','单独一组')]},
  {f:'new',rows:[r('','Logo','悬浮胶囊和 App 里的 logo 换成这张图，桌面图标不变','nav','▣')]}]}
 ];
-const TAGTXT={del:'删',dev:'挪走',def:'Mika 自己管',move:'挪走',chg:'改',new:'新'};
+const TAGTXT={del:'删',dev:'挪走',def:'Vexia Zovex 自己管',move:'挪走',chg:'改',new:'新'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function trail(x){
  if(x.k==='on'||x.k==='off')return `<span class="sw ${x.k}"><i></i></span>`;

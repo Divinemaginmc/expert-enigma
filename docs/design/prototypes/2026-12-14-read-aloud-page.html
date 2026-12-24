@@ -124,7 +124,7 @@ button.row:active{background:rgba(0,0,0,.04)}
 </style></head><body>
 <div class="bar">
  <h1>朗读回答页：现在 vs 改后</h1>
- <p>左边是现在手机上的样子（照荣耀真机画的）；右边是改后。改后和语音输入、图片、视频页一个样子：最上面「不用」（代替「允许 Mika 说话」开关：Mika 不读回答、也不主动说话）；「这台手机」一组是系统语音合成；已接服务商里能朗读的模型一家一组；<b>选中的那一行</b>右边是「听一下」，结果写在按钮上，引擎、音色、语速挂在它下面，换模型跟着换；最下面「添加服务商」。下面一张「什么时候读」放自动朗读和主动说话，页面到这里结束。底部大按钮「说一句测试」和那句说明去掉。<br><b>改后没有「高级设置」</b>：故障转移链挪到 模型 › 高级设置 › 备用模型；流式播放不再是开关，模型支持、语速 1.0 时自动边合成边读；保存音频和图片一样，你在对话里叫它存就直接存，不再有开关和确认；单次最长字数去掉，长回答一律分段读，多长都能读完，不想听点「停止」。<br>两台都能点：选模型、听一下、改音色和语速、开关；左边还能进高级设置。上面切换几种情况。</p>
+ <p>左边是现在手机上的样子（照荣耀真机画的）；右边是改后。改后和语音输入、图片、视频页一个样子：最上面「不用」（代替「允许 Vexia Zovex 说话」开关：Vexia Zovex 不读回答、也不主动说话）；「这台手机」一组是系统语音合成；已接服务商里能朗读的模型一家一组；<b>选中的那一行</b>右边是「听一下」，结果写在按钮上，引擎、音色、语速挂在它下面，换模型跟着换；最下面「添加服务商」。下面一张「什么时候读」放自动朗读和主动说话，页面到这里结束。底部大按钮「说一句测试」和那句说明去掉。<br><b>改后没有「高级设置」</b>：故障转移链挪到 模型 › 高级设置 › 备用模型；流式播放不再是开关，模型支持、语速 1.0 时自动边合成边读；保存音频和图片一样，你在对话里叫它存就直接存，不再有开关和确认；单次最长字数去掉，长回答一律分段读，多长都能读完，不想听点「停止」。<br>两台都能点：选模型、听一下、改音色和语速、开关；左边还能进高级设置。上面切换几种情况。</p>
  <div class="scen" id="scen"></div>
 </div>
 <div class="desc" id="desc"></div>
@@ -163,8 +163,8 @@ const SCEN=[
   d:'和你手机上现在一样：只接了 DeepSeek（不能朗读），用系统语音合成。<b>现在</b>：标题叫「声音模型」，入口却叫「朗读回答」；「选择」里只有一行，叠着「这台手机 · 免费」「免费」「已验证」三层；引擎、音色、语速单独一张卡，和上面隔着「更多选择」；行上「听一下」和底部「说一句测试」是两个测试。<b>改后</b>：标题「朗读回答」；「不用」/「这台手机」两张卡；选中的那一行右边「听一下」，下面挂着引擎、音色、语速；一个测试按钮。'},
  {t:'接了百炼和硅基流动',s:{sel:'cosy',on:true,conn:['bailian','siliconflow']},
   d:'接了两家能朗读的服务商，在用 CosyVoice2。<b>现在</b>：三个模型挤在「选择」一张卡里，靠副标题「来自聊天账号 …」分；每行都有「听一下」；音色、语速在列表外面另一张卡。<b>改后</b>：一家一组，组名就是服务商；只有选中的那一行有「听一下」和音色、语速；换一个模型，这几行跟着挪过去。<b>现在</b>：「马上开始读」的模型要进高级设置手动打开「流式播放」才真的马上读（默认关）；<b>改后</b>：没有开关，自动就是。'},
- {t:'不让 Mika 说话',s:{sel:'system',on:false,conn:['bailian']},
-  d:'<b>现在</b>：关掉最上面「允许 Mika 说话」，下面的模型、音色、自动朗读照样全摆着，看不出哪些还有用。<b>改后</b>：选最上面的「不用」，副标题写明 Mika 不读回答、也不主动说话；「什么时候读」整张卡不出现。之前选的模型记着，再点它就回来。'},
+ {t:'不让 Vexia Zovex 说话',s:{sel:'system',on:false,conn:['bailian']},
+  d:'<b>现在</b>：关掉最上面「允许 Vexia Zovex 说话」，下面的模型、音色、自动朗读照样全摆着，看不出哪些还有用。<b>改后</b>：选最上面的「不用」，副标题写明 Vexia Zovex 不读回答、也不主动说话；「什么时候读」整张卡不出现。之前选的模型记着，再点它就回来。'},
  {t:'试听没成功',s:{sel:'qwen',on:true,conn:['bailian'],fail:true},
   d:'百炼的 Key 失效了。点「听一下」：<b>现在</b>：那一行下面一长串原始报错，底部大按钮试一次又是另一串。<b>改后</b>：按钮变「没成功」，那一行下面一句人话说明原因和怎么办；再点按钮重试。'},
  {t:'服务商停用了模型',s:{sel:'system',on:true,conn:[],shut:true},
@@ -205,7 +205,7 @@ class App{
 
  /* ================= 现在 ================= */
  o_main(){const s=this.s,sel=s.sel;let b='';
-  b+=card(row({a:'en',t:'允许 Mika 说话',right:sw(s.on)})+`<div class="foot" style="padding:0 16px 12px">只有点「朗读」时才会合成；自动朗读另开</div>`);
+  b+=card(row({a:'en',t:'允许 Vexia Zovex 说话',right:sw(s.on)})+`<div class="foot" style="padding:0 16px 12px">只有点「朗读」时才会合成；自动朗读另开</div>`);
   if(s.shut)b+=`<div class="oldnote">MiniMax Speech 02 已被服务商停用，朗读已改用系统语音；想换别的模型可以在下面重新选。</div><button class="oldk" data-a="gotit">知道了</button>`;
   const ch=this.models().map(id=>{const m=MODELS[id],t=this.test&&this.test.id===id?this.test.k:null,act=t==='run'||t==='play';
    let st='';if(t==='run')st=`<div class="heard" style="color:#8A8B93">正在测试…</div>`;else if(t==='play')st=`<div class="heard">正在说话…</div>`;else if(t==='bad')st=`<div class="err2">${ERR_OLD}</div>`;else if(t==='ok'||m.sys)st=`<div class="ok2">已验证</div>`;
@@ -214,26 +214,26 @@ class App{
   b+=lab('更多选择')+card(row({a:'more',icon:I.plus,t:'接入其他语音服务',chev:true}));
   const m=MODELS[sel];
   b+='<div class="gap"></div>'+card(...(m.sys?[row({a:'engine',t:'语音合成引擎',v:this.engine,chev:true})]:[]),row({a:'voice:'+sel,t:'音色',v:this.voiceLabel(sel),chev:true}),row({a:'speed',t:'语速',v:this.speed,chev:true}));
-  b+='<div class="gap"></div>'+card(row({a:'auto',t:'每条回答自动朗读',right:sw(this.auto)}),row({a:'speak',t:'允许 Mika 主动说话',right:sw(this.speak)}));
+  b+='<div class="gap"></div>'+card(row({a:'auto',t:'每条回答自动朗读',right:sw(this.auto)}),row({a:'speak',t:'允许 Vexia Zovex 主动说话',right:sw(this.speak)}));
   b+='<div class="gap"></div>'+card(row({a:'adv',t:'高级设置',s:'备援、流式播放、保存音频等',chev:true}));
   const bg=this.big,act=bg&&(bg.k==='run'||bg.k==='play');
   b+=`<button class="btn${act?' sec':''}" data-a="big">${act?'停止':'说一句测试'}</button>`;
   if(bg){if(bg.k==='run')b+=`<div class="foot">正在合成测试语音…</div>`;if(bg.k==='play')b+=`<div class="foot">正在说话…</div><div class="foot">正在播放测试语音。</div>`;if(bg.k==='bad')b+=`<div class="foot">${ERR_OLD}</div>`}
   b+=`<div class="foot" style="padding-top:10px">点「朗读」时回答会发给语音服务商；自动朗读和主动说话默认关闭。</div>`;
   return{title:'声音模型',body:b}}
- o_adv(){let b=card(row({a:'fo',icon:`<span class="ring">${I.refresh}</span>`,t:'<b style="font-weight:600">朗读回答</b> 故障转移链',s:'无备用模型 · 点击配置',right:`<span class="ring">${I.down}</span>`})+(this.fo?row({a:'foadd',icon:I.plus,t:'添加备用模型'})+`<div class="chain">朗读被限流、服务过载或迟迟没有回应时，Mika 会在开始播放前按顺序换下一个模型。备援用它自己的默认音色。</div>`:''));
+ o_adv(){let b=card(row({a:'fo',icon:`<span class="ring">${I.refresh}</span>`,t:'<b style="font-weight:600">朗读回答</b> 故障转移链',s:'无备用模型 · 点击配置',right:`<span class="ring">${I.down}</span>`})+(this.fo?row({a:'foadd',icon:I.plus,t:'添加备用模型'})+`<div class="chain">朗读被限流、服务过载或迟迟没有回应时，Vexia Zovex 会在开始播放前按顺序换下一个模型。备援用它自己的默认音色。</div>`:''));
   b+='<div class="gap"></div>'+this.advCard(MODELS[this.s.sel].stream);
   return{title:'高级设置',body:b}}
  advCard(stream){return card(...(stream?[row({a:'stream',t:'流式播放',s:'需要服务商支持流式音频，语速为 1.0。',right:sw(this.stream)})]:[]),
-   row({a:'save',t:'允许把音频存进音乐库',s:'默认关闭。保存写入 Music/Mika',right:sw(this.save)}),
+   row({a:'save',t:'允许把音频存进音乐库',s:'默认关闭。保存写入 Music/Vexia Zovex',right:sw(this.save)}),
    row({a:'ask',t:'每次保存音频前先问我',dis:!this.save,right:sw(this.ask)}),
-   row({a:'max',t:'单次最长字数',v:this.max,chev:true}))+foot('不改这里的设置，Mika 也能正常工作。')}
+   row({a:'max',t:'单次最长字数',v:this.max,chev:true}))+foot('不改这里的设置，Vexia Zovex 也能正常工作。')}
 
  /* ================= 改后 ================= */
  n_main(){const s=this.s,off=!s.on;let b='';
   if(s.shut)b+=`<div class="notice">MiniMax Speech 02 被服务商停用了，现在用系统语音合成朗读。<br><button class="k" data-a="gotit">知道了</button></div>`;
-  b+=`<div class="intro">Mika 读回答时用哪个声音。</div>`;
-  b+=card(row({a:'off',lead:radio(off),t:'不用',s:'Mika 不读回答，也不主动说话'}));
+  b+=`<div class="intro">Vexia Zovex 读回答时用哪个声音。</div>`;
+  b+=card(row({a:'off',lead:radio(off),t:'不用',s:'Vexia Zovex 不读回答，也不主动说话'}));
   const pill=id=>{const t=this.test&&this.test.id===id?this.test.k:null;
    if(t==='run')return `<span class="try" data-a="stop:${id}"><span class="spin"></span>在读…</span>`;
    if(t==='play')return `<span class="try" data-a="stop:${id}">■ 停止</span>`;
@@ -248,7 +248,7 @@ class App{
   b+=lab('这台手机')+card(opt('system'));
   s.conn.forEach(p=>{b+=lab(PROV[p])+card(...Object.keys(MODELS).filter(k=>MODELS[k].p===p).map(opt))});
   b+='<div class="gap"></div>'+card(row({a:'add',icon:I.plus,t:'添加服务商',s:'打开目录，已筛好「说」',chev:true}));
-  if(!off)b+=lab('什么时候读')+card(row({a:'auto',t:'每条回答自动朗读',right:sw(this.auto)}),row({a:'speak',t:'允许 Mika 主动说话',s:'Mika 觉得需要时自己说一句',right:sw(this.speak)}));
+  if(!off)b+=lab('什么时候读')+card(row({a:'auto',t:'每条回答自动朗读',right:sw(this.auto)}),row({a:'speak',t:'允许 Vexia Zovex 主动说话',s:'Vexia Zovex 觉得需要时自己说一句',right:sw(this.speak)}));
   return{title:'朗读回答',body:b}}
 
  click(e){const n=e.target.closest('[data-a]');if(!n)return;const a=n.dataset.a;e.stopPropagation();const s=this.s;

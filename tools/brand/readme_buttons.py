@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Mika authors
+# Copyright (c) 2026 Vexia Zovex authors
 """Generate the README button images, one light/dark SVG pair per language, into docs/media/readme/:
 
   download.<lang>.<light|dark>.svg    the big "Download for Android" button at the top (primary, filled)
@@ -47,7 +47,7 @@ STAR = {
 
 # Star card: language -> (title, subtitle)
 CARD = {
-    "en": ("If Mika saves you time, give it a star",
+    "en": ("If Vexia Zovex saves you time, give it a star",
            "Tap ★ Star at the top of the repo page so more people can find it"),
 }
 

@@ -43,11 +43,11 @@
     <!-- Large -->
     <exclude domain="file" path="library-attachments/" />
     <!-- Live-call credentials and the local background-standby grant -->
-    <exclude domain="sharedpref" path="mika_call_settings.xml" />
+    <exclude domain="sharedpref" path="vexia_zovex_call_settings.xml" />
     <!-- Speech-service credentials -->
-    <exclude domain="sharedpref" path="mika_call_voice_profiles.xml" />
+    <exclude domain="sharedpref" path="vexia_zovex_call_voice_profiles.xml" />
     <!-- Voice-model accounts -->
-    <exclude domain="sharedpref" path="mika_voice_model_accounts.xml" />
+    <exclude domain="sharedpref" path="vexia_zovex_voice_model_accounts.xml" />
     <!-- Clipboard temp backup (encrypted, local only) -->
     <exclude domain="sharedpref" path="task_recovery.xml" />
     <!-- Web login state (cookies) and web cache: credentials, large -->

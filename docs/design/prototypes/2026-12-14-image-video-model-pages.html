@@ -140,8 +140,8 @@ class App{
  /* ================= OLD ================= */
  o_image(){
    const D=this.D,img=this.kind==='img';const elig=this.canDraw();
-   let b=`<div class="intro">${img?'选一个能出图的服务、填上模型，Mika 就能在对话里生成图片。图片留在当前对话的工作区里。':'选一个能生成视频的服务、填上模型，Mika 就能按你的描述生成短视频。时长、比例在对话里说就行；每段视频由服务商计费。'}</div>`+lab('服务')
-    +card(row({lead:radio(!this.sel),t:'不使用',s:img?'Mika 不生成图片':'Mika 不生成视频',a:'osel',d:'data-p=""'}),
+   let b=`<div class="intro">${img?'选一个能出图的服务、填上模型，Vexia Zovex 就能在对话里生成图片。图片留在当前对话的工作区里。':'选一个能生成视频的服务、填上模型，Vexia Zovex 就能按你的描述生成短视频。时长、比例在对话里说就行；每段视频由服务商计费。'}</div>`+lab('服务')
+    +card(row({lead:radio(!this.sel),t:'不使用',s:img?'Vexia Zovex 不生成图片':'Vexia Zovex 不生成视频',a:'osel',d:'data-p=""'}),
       ...elig.map(id=>row({lead:radio(this.sel&&this.sel.p===id),t:D[id][0],s:'接口：'+D[id][2],a:'osel',d:`data-p="${id}"`})),
       ...(this.legacy?[row({lead:radio(this.sel&&this.sel.p==='relay'),t:'relay.example.com',s:'接口：'+(img?'OpenAI Images':'kling'),a:'osel',d:'data-p="relay"'})]:[]),
       row({icon:I.plus,t:img?'添加图片服务':'添加视频服务',s:img?'只做生图的服务、中转站':'只做视频的服务、中转站',chev:1,a:'na'}));
@@ -157,8 +157,8 @@ class App{
  /* ================= NEW ================= */
  n_image(){
    const D=this.D,img=this.kind==='img';const elig=this.canDraw();const has=elig.length||this.legacy;
-   let b=`<div class="intro">${img?'选一个能出图的模型，Mika 就能在对话里生成图片。图片留在当前对话的工作区里。':'选一个能生成视频的模型，Mika 就能按你的描述生成短视频。时长、比例在对话里说就行；每段视频由服务商计费。'}</div>`
-    +card(row({lead:radio(!this.sel),t:'不使用',s:img?'Mika 不生成图片':'Mika 不生成视频',a:'nsel',d:'data-p="" data-m=""'}));
+   let b=`<div class="intro">${img?'选一个能出图的模型，Vexia Zovex 就能在对话里生成图片。图片留在当前对话的工作区里。':'选一个能生成视频的模型，Vexia Zovex 就能按你的描述生成短视频。时长、比例在对话里说就行；每段视频由服务商计费。'}</div>`
+    +card(row({lead:radio(!this.sel),t:'不使用',s:img?'Vexia Zovex 不生成图片':'Vexia Zovex 不生成视频',a:'nsel',d:'data-p="" data-m=""'}));
    const group=(id,name,models)=>{const other=this.other[id];const custom=this.sel&&this.sel.p===id&&!models.includes(this.sel.m);
      return lab(name)+card(...models.map(m=>this.mrow(id,m)),
        other!=null?`<div class="row"><span class="radio${custom?' on':''}"></span><div class="other"><input data-f="other-${id}" placeholder="填模型名" value="${esc(other)}">${custom?this.pill():`<button class="val" style="color:#0A7CFF;font-size:14px" data-a="useother" data-p="${id}">使用</button>`}</div></div>`+(custom?this.note():'')

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Mika authors
-"""从一份几何定义生成 Mika 标志的全部资源。
+# Copyright (c) 2026 Vexia Zovex authors
+"""从一份几何定义生成 Vexia Zovex 标志的全部资源。
 
 标志:两块圆角方块,中间的缺口以整圆 U 形收口,下方一道桥把两块连起来,桥下沿两端带小圆角。
 改标志只改这里的常量,再跑一遍本脚本,所有地方一起更新:
 
-  app/src/main/res/drawable/mika_launcher_foreground.xml   桌面图标前景(自适应图标,也作主题图标的单色层)
+  app/src/main/res/drawable/vexia_zovex_launcher_foreground.xml   桌面图标前景(自适应图标,也作主题图标的单色层)
   app/src/main/res/values/colors_launcher.xml              桌面图标底色
   app/src/main/res/drawable/ic_notification.xml            通知栏小图标
-  app/src/main/res/drawable-nodpi/mika_launcher_art.png    App 内的 logo(胶囊、侧栏、欢迎页、关于页)
+  app/src/main/res/drawable-nodpi/vexia_zovex_launcher_art.png    App 内的 logo(胶囊、侧栏、欢迎页、关于页)
   docs/media/logo.svg / logo.png                           README 用的圆角方块 logo
-  companions/mika/scripts/mika_desk/mika-logo.png          电脑端页面的图标
+  companions/vexia_zovex/scripts/vexia_zovex_desk/vexia_zovex-logo.png          电脑端页面的图标
 
 PNG 需要 Pillow;矢量文件不需要。用法:python3 tools/brand/build_icons.py
 """
@@ -155,14 +155,14 @@ def write(rel, text):
 
 
 def main():
-    write("app/src/main/res/drawable/mika_launcher_foreground.xml",
+    write("app/src/main/res/drawable/vexia_zovex_launcher_foreground.xml",
           vector_xml("桌面图标前景(108dp 自适应图层),也作安卓 13+ 主题图标的单色层。", 108, 108,
                      path_data(mark_paths(108, LAUNCHER_LAYER)), MARK.replace("#", "#FF")))
     write("app/src/main/res/values/colors_launcher.xml",
           '<?xml version="1.0" encoding="utf-8"?>\n<!-- 桌面图标底色;由 tools/brand/build_icons.py 生成 -->\n'
-          f'<resources>\n    <color name="mika_launcher_background">{BACKGROUND}</color>\n</resources>\n')
+          f'<resources>\n    <color name="vexia_zovex_launcher_background">{BACKGROUND}</color>\n</resources>\n')
     write("app/src/main/res/drawable/ic_notification.xml",
-          vector_xml("通知小图标:Mika 标志;状态栏只显示形状,颜色由系统决定。", 24, 24,
+          vector_xml("通知小图标:Vexia Zovex 标志;状态栏只显示形状,颜色由系统决定。", 24, 24,
                      path_data(mark_paths(24, NOTIFICATION)), "#FFFFFFFF"))
     corner = 0.225
     write("docs/media/logo.svg",
@@ -174,9 +174,9 @@ def main():
     except ImportError:
         print("没装 Pillow,跳过 PNG")
         return
-    for rel, im in [("app/src/main/res/drawable-nodpi/mika_launcher_art.png", raster(512, VISIBLE)),
+    for rel, im in [("app/src/main/res/drawable-nodpi/vexia_zovex_launcher_art.png", raster(512, VISIBLE)),
                     ("docs/media/logo.png", raster(512, VISIBLE, rounded_corner=corner)),
-                    ("companions/mika/scripts/mika_desk/mika-logo.png", raster(108, VISIBLE))]:
+                    ("companions/vexia_zovex/scripts/vexia_zovex_desk/vexia_zovex-logo.png", raster(108, VISIBLE))]:
         im.save(ROOT / rel, optimize=True)
         print("wrote", rel)
 

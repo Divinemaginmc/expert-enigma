@@ -81,8 +81,8 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 .ta{margin:0;padding:14px 16px;min-height:84px;color:#9A9BA3;font-size:15px}
 </style></head><body>
 <h1>任务运行：三页合成一页，只放要拿主意的 7 项，其余定成默认</h1>
-<div class="lead">任务运行现在分三页（主页、高级设置、用量和上限）共 20 项，高级设置页自己写着「不改这里的设置，Mika 也能正常工作」。改后一页：只放用户真有偏好、改了感觉得到的——自主模式、放在口袋里、锁屏时运行、操作节奏、费用；其余定成默认值不再显示；「允许脚本创建定时任务」挪到 设置 › 高级 ›「其他」（开发者选项只在调试版里列出，放那里正式版就找不到了）。</div>
-<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Mika 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
+<div class="lead">任务运行现在分三页（主页、高级设置、用量和上限）共 20 项，高级设置页自己写着「不改这里的设置，Vexia Zovex 也能正常工作」。改后一页：只放用户真有偏好、改了感觉得到的——自主模式、放在口袋里、锁屏时运行、操作节奏、费用；其余定成默认值不再显示；「允许脚本创建定时任务」挪到 设置 › 高级 ›「其他」（开发者选项只在调试版里列出，放那里正式版就找不到了）。</div>
+<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Vexia Zovex 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
 <div class="total" id="total" style="display:none"></div>
 <div class="toc" id="toc" style="display:none"></div>
 <div id="root"></div>
@@ -168,7 +168,7 @@ const PAGES=[
  {rows:[r('more','高级设置','操作时的亮屏和静音、操作节奏等','nav','','del','子页去掉')]}
  ]},
 {id:'adv',title:'高级设置',h:'高级设置（现在）',gone:['整页去掉','操作节奏挪上主页；脚本建定时去 高级 › 其他；其余定成默认'],
- note:'页底自己写着：不改这里的设置，Mika 也能正常工作。',
+ note:'页底自己写着：不改这里的设置，Vexia Zovex 也能正常工作。',
  groups:[
  {l:'操作时',rows:[r('sun','屏幕保持常亮','','on','','def','一直开'),r('mute','被操作的 App 静音','','on','','def','一直开'),r('spark','关掉系统动画','整台手机生效，做完还原','off','','def','一直关'),r('touch','直接操作小画面','在对话里的小窗上点、滑','on','','def','一直开'),r('phone','同时操作手机','','val','2 个','def','自动')]},
  {l:'操作节奏',rows:[r('','快（默认）','步与步之间不停','radio0','','move','挪上主页'),r('','标准','像人打字，稍作停顿','radio0','','move',''),r('','像人','每一屏先看一会儿再点','radio','','move',''),r('','按应用设置','','nav','','move','')]},
@@ -184,7 +184,7 @@ const PAGES=[
  note:'「允许脚本创建定时任务」挪到「其他」一组，开关和默认不变。',
  groups:[{l:'其他',rows:[r('code','允许脚本创建定时任务','其他 App 可以通过广播建定时任务','off','','new','从任务运行挪来')]}]}
 ];
-const TAGTXT={del:'删',dev:'挪走',def:'Mika 自己管',move:'挪走',chg:'改',new:'新'};
+const TAGTXT={del:'删',dev:'挪走',def:'Vexia Zovex 自己管',move:'挪走',chg:'改',new:'新'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function trail(x){
  if(x.k==='on'||x.k==='off')return `<span class="sw ${x.k}"><i></i></span>`;

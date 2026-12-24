@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Mika authors
+# Copyright (c) 2026 Vexia Zovex authors
 """Tests for tools/mcp/build_logos.py — the --check comparison leaves no temp file behind."""
 
 import os

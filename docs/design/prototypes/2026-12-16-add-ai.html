@@ -65,7 +65,7 @@ td:first-child{color:#1C1C1E;font-weight:600;white-space:nowrap}
 </div>
 
 <script>
-const URL='https://mika-honor.tail1a2b.ts.net/mcp';
+const URL='https://vexia_zovex-honor.tail1a2b.ts.net/mcp';
 let v='after';
 const fld=(val,btn,cls='',copy=true)=>`<div class="fld"><div class="v ${cls}">${val}</div><div class="b" onclick="event.stopPropagation();toast('${copy?'已复制':'换了一个'}')">${btn}</div></div>`;
 const IC={
@@ -91,13 +91,13 @@ const W={
 };
 const NOTE={
  header:['填地址和令牌（原来的第三块）','AI 的 MCP 设置里能填「服务器网址 + 请求头」或粘一段 JSON 的都用这个：WorkBuddy、豆包工作、Cursor、Claude Code / Codex 的配置文件……令牌写在请求头里，每次复制都是给这个 AI 的新令牌。最通用，远程、Wi-Fi 都能用。'],
- code:['只填网址 + 授权码（原来的第一块）','只给一个「添加连接器」网址框、填不了请求头的网页版 AI 用这个：claude.ai、Claude Desktop、Today。它打开 Mika 的授权页，你输手机上的 6 位授权码，令牌由它自己拿、你碰不到。要先开远程连接（要公网 https 网址）。'],
+ code:['只填网址 + 授权码（原来的第一块）','只给一个「添加连接器」网址框、填不了请求头的网页版 AI 用这个：claude.ai、Claude Desktop、Today。它打开 Vexia Zovex 的授权页，你输手机上的 6 位授权码，令牌由它自己拿、你碰不到。要先开远程连接（要公网 https 网址）。'],
  msg:['发一段话（原来的第二块）','能自己动手配置的 Agent 用这个：Manus、Claude Code、Codex。复制一段连接说明贴到对话里，里面有地址和这个 AI 专用的令牌，它照着自己连上。你最省事，但要看那个 AI 会不会照做。'],
 };
 function render(){
  const s=document.getElementById('scr');
  if(v==='after'){
-  s.innerHTML=`<div class="intro">claude.ai、Claude Desktop、Today、Manus、Claude Code、Codex、WorkBuddy、豆包工作这些 AI 都能接上 Mika，把事交给手机去办。看它让你填什么，三种接法选一种就行。</div>
+  s.innerHTML=`<div class="intro">claude.ai、Claude Desktop、Today、Manus、Claude Code、Codex、WorkBuddy、豆包工作这些 AI 都能接上 Vexia Zovex，把事交给手机去办。看它让你填什么，三种接法选一种就行。</div>
   ${W.header()}${OR}${W.code()}${OR}${W.msg()}`;
   note();
  }else{

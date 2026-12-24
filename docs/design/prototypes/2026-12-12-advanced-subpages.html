@@ -80,7 +80,7 @@ svg{width:22px;height:22px;fill:none;stroke:#1C1C1E;stroke-width:1.7;stroke-line
 <div class="row" id="dev"></div>
 
 <h2>4. 手机操作 › 文件夹：接收「导入手机文件」</h2>
-<p class="sub2">导入手机文件决定聊天里能不能从手机存储挑文件、任务能不能把手机里的文件复制进工作区，和「Mika 能读哪些文件夹」是一件事。放在这一页顶上，发布版也能关。</p>
+<p class="sub2">导入手机文件决定聊天里能不能从手机存储挑文件、任务能不能把手机里的文件复制进工作区，和「Vexia Zovex 能读哪些文件夹」是一件事。放在这一页顶上，发布版也能关。</p>
 <div class="row" id="folders"></div>
 
 <div class="notes">
@@ -136,7 +136,7 @@ const redTitle=(t,sub,hl)=>`<div class="r noic ${hl?'hl':''}"><div class="t"><sp
 const labV=(t,v,hl)=>`<div class="lab ${hl?'':''}" style="display:flex;justify-content:space-between;${hl?'background:#FFF7D6;':''}"><span>${t}</span><span>${v}</span></div>`;
 
 /* 1. 文件与计算环境 */
-const sbBefore=card([r('link','允许脚本联网',{right:sw(true)})+warnNote('Mika 处理文件、运行脚本时默认联网。打开后脚本可以访问网络(比如查论文、查地图),也可能把对话里的文件发出去。'),
+const sbBefore=card([r('link','允许脚本联网',{right:sw(true)})+warnNote('Vexia Zovex 处理文件、运行脚本时默认联网。打开后脚本可以访问网络(比如查论文、查地图),也可能把对话里的文件发出去。'),
    `<div class="r"><svg viewBox="0 0 24 24" style="stroke:#C4352B">${I.close}</svg><div class="t"><span style="color:#C4352B">重置运行环境</span><small>出问题时用:删除后自动重新准备</small></div></div>`])
  +lab('已用空间')+card([r(null,'合计',{value:'234.3 MB'}),r(null,'运行环境',{value:'234.3 MB'}),r(null,'技能',{value:'4 KB'}),r(null,'对话的工作区',{value:'18 MB'})],'运行环境和技能随 App 自带，不在这里清理；要从头准备，用上面的「重置运行环境」。')
  +card([r(null,'帮我整理发票',{value:'12 MB',right:'<span class="v" style="color:#1C1C1E">清理</span>'}),r(null,'周报',{value:'6 MB',right:'<span class="v" style="color:#1C1C1E">清理</span>'}),r(null,'清空所有工作区',{bad:true})]);
@@ -150,7 +150,7 @@ document.getElementById('sandbox').innerHTML=
 
 /* 2. 插件 */
 const plBefore=card([r('plus','安装插件',{chev:true}),r('code','环境变量',{sub:'给插件脚本用',value:'0',chev:true})])
- +`<div style="padding:4px 22px;font-size:12.5px;line-height:1.6;color:#8A8B92">还没有插件<br><br>安装插件 zip 可以给 Mika 增加它能读的技能。只带技能的插件只是文字，读不到你的数据；带脚本工具或会改写提示词的插件，脚本以 Mika 的身份运行，能读到对话、记忆和模型密钥，也能改动 Mika 的数据和设置。只装你信得过的插件。</div>`;
+ +`<div style="padding:4px 22px;font-size:12.5px;line-height:1.6;color:#8A8B92">还没有插件<br><br>安装插件 zip 可以给 Vexia Zovex 增加它能读的技能。只带技能的插件只是文字，读不到你的数据；带脚本工具或会改写提示词的插件，脚本以 Vexia Zovex 的身份运行，能读到对话、记忆和模型密钥，也能改动 Vexia Zovex 的数据和设置。只装你信得过的插件。</div>`;
 const plEmpty=card([r('plus','安装插件',{sub:'选一个插件 zip',chev:true}),r('code','环境变量',{sub:'给插件脚本用',value:'0',chev:true})],'只装你信得过的插件。');
 const plFull=card([r('plus','安装插件',{sub:'选一个插件 zip',chev:true}),r('code','环境变量',{sub:'给插件脚本用',value:'2',chev:true})],'只装你信得过的插件。')
  +lab('已安装')+card([r('spark','翻译助手',{sub:'1.2 · 3 个技能',right:sw(true),chev:true}),r('spark','记账工具',{sub:'0.4 · 1 个技能',right:sw(false),chev:true})]);
@@ -171,9 +171,9 @@ const devBefore=lab('速度')+card([
   r(null,'新屏幕元素表格',{sub:'首次读取屏幕时，把重复字段写成表格；保留元素引用和完整界面树。',right:sw(true)}),
   r(null,'导入手机文件',{right:sw(true)}),
   r(null,'小应用库自检',{sub:'检查手机上的数据库和界面试跑',chev:true}),
-  r(null,'装入样板小应用',{sub:'装入账本、价格盯梢、取件码三个样板，然后打开账本',chev:true})],'允许 Mika 将手机共享存储中的文件复制到工作区。更改对新任务生效。')
+  r(null,'装入样板小应用',{sub:'装入账本、价格盯梢、取件码三个样板，然后打开账本',chev:true})],'允许 Vexia Zovex 将手机共享存储中的文件复制到工作区。更改对新任务生效。')
  +lab('运行记录')+card([r(null,'记录详细 Trace',{right:sw(false)}),r(null,'Trace 存储上限',{value:'100 MiB'}),r(null,'运行统计',{chev:true})],
-   'Trace 存储上限:空间不足时自动清理最早结束的记录。<br>记录详细 Trace:从下一次运行起记录，请求正文可能含隐私。关闭即停录。<br><br>这些开关影响 Mika 做事的方式和速度，一般保持默认。');
+   'Trace 存储上限:空间不足时自动清理最早结束的记录。<br>记录详细 Trace:从下一次运行起记录，请求正文可能含隐私。关闭即停录。<br><br>这些开关影响 Vexia Zovex 做事的方式和速度，一般保持默认。');
 const devAfter=lab('速度')+card([
   r(null,'先读元素，必要时看图',{sub:'读不清时才补图',right:sw(true),hl:true}),
   r(null,'操作后带回屏幕变化',{sub:'少一次单独读屏',right:sw(true),hl:true}),
@@ -190,9 +190,9 @@ document.getElementById('dev').innerHTML=
  +col('改后','有看图模型时，「实验」后面多一组「看图」（看图定位已验证）',phone('开发者选项',devAfter));
 
 /* 4. 文件夹 */
-const fdBefore=card([r(null,'Alarms',{sub:'包含子目录',value:'可读取和保存'})])+gap+card([r(null,'添加目录',{chev:true}),r(null,'手动填写路径',{chev:true})],'点「添加目录」直接打开系统的选择器，选好 Mika 就能读取、导入里面的文件；文件夹允许时，也能把文本保存进去。');
+const fdBefore=card([r(null,'Alarms',{sub:'包含子目录',value:'可读取和保存'})])+gap+card([r(null,'添加目录',{chev:true}),r(null,'手动填写路径',{chev:true})],'点「添加目录」直接打开系统的选择器，选好 Vexia Zovex 就能读取、导入里面的文件；文件夹允许时，也能把文本保存进去。');
 const fdAfter=card([r('download','导入手机文件',{sub:'聊天和任务里能从手机存储挑文件',right:sw(true),hl:true})])
- +lab('Mika 能读的文件夹')+card([r('folder','Alarms',{sub:'包含子目录',value:'可读取和保存'}),r('plus','添加文件夹',{chev:true}),r(null,'手动填写路径',{chev:true})],'选好的文件夹 Mika 能读；允许写入的也能把文本存进去。');
+ +lab('Vexia Zovex 能读的文件夹')+card([r('folder','Alarms',{sub:'包含子目录',value:'可读取和保存'}),r('plus','添加文件夹',{chev:true}),r(null,'手动填写路径',{chev:true})],'选好的文件夹 Vexia Zovex 能读；允许写入的也能把文本存进去。');
 document.getElementById('folders').innerHTML=
  col('现在（手机目录）','',phone('文件夹',fdBefore))
  +col('改后','开关在顶上；文件夹和添加放进一张卡',phone('文件夹',fdAfter));

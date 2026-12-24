@@ -150,7 +150,7 @@ svg{display:block}
 </style></head><body>
 <div class="side">
   <h1>Skydive 实时操控</h1>
-  <p>独立的一页，不进聊天记录。你一句一句指挥，ChatGPT Skydive 直接在 Mika 的虚拟屏上做，你的手机照常用。点手机里的东西走一遍，也可以用下面的按钮跳到某个状态。</p>
+  <p>独立的一页，不进聊天记录。你一句一句指挥，ChatGPT Skydive 直接在 Vexia Zovex 的虚拟屏上做，你的手机照常用。点手机里的东西走一遍，也可以用下面的按钮跳到某个状态。</p>
   <div class="now" id="nowT"></div>
   <div class="what" id="nowD"></div>
   <div class="seg" id="seg"></div>
@@ -161,7 +161,7 @@ svg{display:block}
 
   <!-- 第一层：聊天页 -->
   <div class="layer" id="chat">
-    <div class="top"><div class="gl"><div class="b" data-i="menu"></div><div class="b" data-i="edit"></div></div><div class="gl"><span class="title">Mika</span></div><div class="gl"><div class="b" data-i="wave"></div><div class="b" id="more" data-i="more"></div></div></div>
+    <div class="top"><div class="gl"><div class="b" data-i="menu"></div><div class="b" data-i="edit"></div></div><div class="gl"><span class="title">Vexia Zovex</span></div><div class="gl"><div class="b" data-i="wave"></div><div class="b" id="more" data-i="more"></div></div></div>
     <div class="msgs"><div class="ub">明天北京会下雨吗？</div><div class="mk">明天北京多云转小雨，下午 3 点后开始下，出门带把伞。</div></div>
     <div class="comp"><div class="in">发消息或按住说话</div><div class="mic" data-i="mic"></div><div class="send" data-i="up"></div></div>
     <div class="scrim" id="scrim"></div>
@@ -181,7 +181,7 @@ svg{display:block}
     <div class="empty" id="signin">
       <div class="frame"><span data-i="cursor"></span></div>
       <div class="h">用 ChatGPT Skydive 操控屏幕</div>
-      <div class="d">登录你的 ChatGPT 账号（Plus 及以上），之后说一句或打一句，它就在 Mika 的屏上直接动手。</div>
+      <div class="d">登录你的 ChatGPT 账号（Plus 及以上），之后说一句或打一句，它就在 Vexia Zovex 的屏上直接动手。</div>
       <button class="btn" id="login">用 ChatGPT 登录</button>
       <div class="n">用的是你的 ChatGPT 额度 · 不是 OpenAI 官方给第三方的接口，可能随时失效</div>
     </div>
@@ -268,9 +268,9 @@ setInterval(()=>{[...bars.children].forEach((b,i)=>b.style.height=(4+Math.random
 
 /* 说明 */
 const D={
- chat:['聊天页右上角 ⋯','菜单最上面一项是「Skydive 实时操控」，点它进独立的一页。Mika 自己做事时也可能把屏幕上的一段交给 Skydive（那是另一条路，在聊天里照常显示）。'],
+ chat:['聊天页右上角 ⋯','菜单最上面一项是「Skydive 实时操控」，点它进独立的一页。Vexia Zovex 自己做事时也可能把屏幕上的一段交给 Skydive（那是另一条路，在聊天里照常显示）。'],
  signin:['第一次进来：登录','还没登录 ChatGPT Skydive 时，页面只有这一件事。点「用 ChatGPT 登录」会打开浏览器，登录完自动回到这页。'],
- ready:['就绪','中间是 Mika 的虚拟屏，和聊天里看到的是同一块。下面一行写此刻的状态，最下面打字或点麦克风说话。顶栏小圆点绿了就是连上了。'],
+ ready:['就绪','中间是 Vexia Zovex 的虚拟屏，和聊天里看到的是同一块。下面一行写此刻的状态，最下面打字或点麦克风说话。顶栏小圆点绿了就是连上了。'],
  run:['它在做','Skydive 一边看一边点：黑圈是它的手指，落下有一圈波纹；下面一行写它这一步在做什么。右边「停下」随时能按。'],
  steer:['做的中途插一句','不用等它做完，直接打字或说话。它马上按新的要求改，不用重新开始。'],
  mine:['你自己点一下','手指碰到这块屏就是你在操作：边框变黑，Skydive 暂停等你；点「交还」它从现在的样子接着做。'],

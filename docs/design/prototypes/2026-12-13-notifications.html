@@ -82,15 +82,15 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 </style></head><body>
 <h1>通知：去掉通知页，首页「通知」一行直接去授权或系统通知设置</h1>
 <div class="lead">通知页剩下的全是系统设置的入口：「允许通知」关着时去授权、开着时去系统设置；三种任务通知各显示会不会弹出，点一行去系统里那一种通知的设置。唯一有用的是「不会弹出」的警告：首页「通知」一行本来就写「N 类不弹出」（警告色），改成点它直接打开那一种通知的系统设置。所以整页去掉，首页「通知」一行直接去系统。（这一版也包含上一轮去掉的定时任务免打扰。）</div>
-<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Mika 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
+<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Vexia Zovex 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
 <div class="total" id="total" style="display:none"></div>
 <div class="toc" id="toc" style="display:none"></div>
 <div id="root"></div>
 <section><h2>改后</h2><div class="keep">
-<b>首页「通知」一行</b>：右边照旧写状态（正常 / 已关闭 / N 类不弹出，警告色）。通知关着时点一下请求通知权限（安卓 13 起弹系统授权框，更早或系统不再弹框时打开系统通知页）；「需要你处理」或「任务结果」不会弹出时，点一下直接打开那一种通知的系统设置；其余打开系统里 Mika 的通知页，几种通知的弹出、响铃都在那里改。没有箭头进子页了。<br>
+<b>首页「通知」一行</b>：右边照旧写状态（正常 / 已关闭 / N 类不弹出，警告色）。通知关着时点一下请求通知权限（安卓 13 起弹系统授权框，更早或系统不再弹框时打开系统通知页）；「需要你处理」或「任务结果」不会弹出时，点一下直接打开那一种通知的系统设置；其余打开系统里 Vexia Zovex 的通知页，几种通知的弹出、响铃都在那里改。没有箭头进子页了。<br>
 <b>去掉</b>：通知页整页（允许通知开关、需要你处理 / 任务结果 / 任务进度三行和脚注、安卓 16 上的「实时任务通知」一行）；设置搜索里通知页下面的几项，搜「通知」落到首页这一行。<br>
-<b>不动的</b>：三种通知频道本身、Mika 发通知的方式；设置首页顶上的状态卡照旧只放挡任务的问题，通知的事不上去。<br>
-<b>要确认的</b>：安卓 16 的「实时任务通知」在 AOSP 里是系统 Mika 通知页上的一项，去掉单独一行后从那里改；手头没有安卓 16 真机，改时在模拟器上看一眼。
+<b>不动的</b>：三种通知频道本身、Vexia Zovex 发通知的方式；设置首页顶上的状态卡照旧只放挡任务的问题，通知的事不上去。<br>
+<b>要确认的</b>：安卓 16 的「实时任务通知」在 AOSP 里是系统 Vexia Zovex 通知页上的一项，去掉单独一行后从那里改；手头没有安卓 16 真机，改时在模拟器上看一眼。
 </div></section>
 <script>
 const IC={
@@ -156,11 +156,11 @@ const r=(i,t,s,k,v,f,n)=>({i,t,s,k,v,f,n});
 const BT=(v,f,n)=>({k:'btns',v,f,n});
 const PAGES=[
 {id:'home',title:'设置',h:'设置首页 · 偏好',
- note:'「通知」一行不再进子页：关着时去授权，开着时打开系统里 Mika 的通知页。',
+ note:'「通知」一行不再进子页：关着时去授权，开着时打开系统里 Vexia Zovex 的通知页。',
  groups:[
  {l:'偏好',rows:[r('moon','任务运行','','nav'),r('','悬浮胶囊','','nav','已关闭'),r('','语言与外观','','nav','跟随系统'),r('','人格','','nav','默认'),Object.assign(r('bell','通知','','nav','正常','chg','点了直接去系统'),{k2:'val',v2:'正常'})]}
  ]},
-{id:'page',title:'通知',h:'通知页',gone:['整页去掉','允许通知 = 首页这一行点了去授权；三种通知在系统的 Mika 通知页里；「不会弹出」由首页状态卡提醒'],
+{id:'page',title:'通知',h:'通知页',gone:['整页去掉','允许通知 = 首页这一行点了去授权；三种通知在系统的 Vexia Zovex 通知页里；「不会弹出」由首页状态卡提醒'],
  note:'现在：允许通知开关、三种任务通知（点一行去系统设置）、脚注；安卓 16 多一行实时任务通知。',
  groups:[
  {rows:[r('bell','允许通知','','on','','del','')]},
@@ -171,7 +171,7 @@ const PAGES=[
  note:'首页「通知」一行写「1 类不弹出」（警告色），点它直接打开那一种通知的系统设置。',
  groups:[{l:'偏好',rows:[r('bell','通知','','val','1 类不弹出')]}]}
 ];
-const TAGTXT={del:'删',dev:'挪走',def:'Mika 自己管',move:'挪走',chg:'改',new:'新'};
+const TAGTXT={del:'删',dev:'挪走',def:'Vexia Zovex 自己管',move:'挪走',chg:'改',new:'新'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function trail(x){
  if(x.k==='on'||x.k==='off')return `<span class="sw ${x.k}"><i></i></span>`;

@@ -7,7 +7,7 @@
     <string name="chat_greeting_afternoon">Good afternoon</string>
     <string name="chat_greeting_evening">Good evening</string>
     <string name="chat_greeting_night">Up late</string>
-    <string name="chat_empty_prompt">What should Mika do?</string>
+    <string name="chat_empty_prompt">What should Vexia Zovex do?</string>
     <string name="chat_example_github_star">Open https://github.com/wangzan101/mika and star the project.</string>
     <string name="chat_example_follow">Open X, search for Wang Zan (@wangzan101), and follow the account.</string>
     <string name="chat_example_group_summary">Open WhatsApp and summarize today\'s unread messages, highlighting anything that needs my reply.</string>
@@ -46,7 +46,7 @@
     <string name="chat_paused">Paused</string>
     <string name="chat_queued">Queued</string>
     <string name="chat_placeholder_busy">Add or change details…</string>
-    <string name="chat_placeholder_answer">Answer Mika’s question</string>
+    <string name="chat_placeholder_answer">Answer Vexia Zovex’s question</string>
     <string name="chat_placeholder_more">Say something more…</string>
     <string name="chat_cannot_start">Can’t start tasks yet</string>
     <string name="chat_missing">Missing: %1$s</string>
@@ -55,7 +55,7 @@
     <string name="personal_history_title">Personal Assistant</string>
     <string name="chat_new">New chat</string>
     <string name="chat_view_process">See how it went</string>
-    <string name="chat_unlock_body">Your phone is locked. Mika will continue once you unlock it.</string>
+    <string name="chat_unlock_body">Your phone is locked. Vexia Zovex will continue once you unlock it.</string>
     <string name="chat_refuse">Refuse</string>
     <string name="chat_allow_once">Allow this once</string>
     <string name="chat_continue">Continue</string>
@@ -168,7 +168,7 @@
     <string name="step_declined_not_said">Not written: not your own words</string>
     <string name="step_declined_sensitive">Not written: sensitive information</string>
     <string name="step_declined_not_asked">Not changed: you did not ask for it</string>
-    <string name="step_declined_not_requested">Not written: this message did not ask Mika to remember</string>
+    <string name="step_declined_not_requested">Not written: this message did not ask Vexia Zovex to remember</string>
     <string name="step_number">Step %1$d</string>
     <string name="source_label">Source</string>
     <string name="attach_add">Add attachment</string>
@@ -177,17 +177,17 @@
     <string name="attach_album">Photos</string>
     <string name="attach_files">Files</string>
     <string name="attach_recent">Recent photos</string>
-    <string name="attach_recent_partial">Photos you let Mika access</string>
+    <string name="attach_recent_partial">Photos you let Vexia Zovex access</string>
     <string name="attach_all">All photos</string>
     <string name="attach_more">More</string>
     <string name="attach_change">Change access</string>
     <string name="attach_no_photos">No photos yet</string>
-    <string name="attach_need_access">To pick photos here, allow Mika to access your photos</string>
+    <string name="attach_need_access">To pick photos here, allow Vexia Zovex to access your photos</string>
     <string name="attach_grant">Allow photo access</string>
     <string name="attach_grant_hint">You can also tap “Photos” above to use the system photo picker</string>
     <string name="attach_full">Up to %1$d attachments at a time</string>
     <string name="attach_no_camera">No camera app available</string>
-    <string name="attach_camera_denied">Camera access was denied, so Mika can’t take a photo</string>
+    <string name="attach_camera_denied">Camera access was denied, so Vexia Zovex can’t take a photo</string>
     <string name="attach_gone">This attachment is no longer there</string>
     <string name="attach_importing">Adding attachments…</string>
     <string name="attach_remove">Remove %1$s</string>
@@ -204,10 +204,10 @@
     <string name="attach_file_and_more">%1$s and %2$d more files</string>
     <string name="screen_tag">Your screen right now</string>
     <string name="screen_blocked">Couldn’t capture: this page doesn’t allow screenshots</string>
-    <string name="screen_camera">Capture this screen for Mika</string>
+    <string name="screen_camera">Capture this screen for Vexia Zovex</string>
     <string name="screen_remove">Remove this screenshot</string>
-    <string name="screen_send">Send your current screen to Mika</string>
-    <string name="pip_screen">Mika’s virtual screen</string>
+    <string name="screen_send">Send your current screen to Vexia Zovex</string>
+    <string name="pip_screen">Vexia Zovex’s virtual screen</string>
     <string name="collapse">Collapse</string>
     <string name="no_app_for_link">No app can open this link</string>
     <string name="source_none">No source was saved for this answer</string>
@@ -237,7 +237,7 @@
     <string name="chat_quote_remove">Remove quote</string>
     <string name="chat_quote_note_hint">Add a note</string>
     <string name="chat_quote_select">Quote &amp; annotate</string>
-    <string name="chat_quoting_mika">Quoting Mika: %1$s</string>
+    <string name="chat_quoting_vexia_zovex">Quoting Vexia Zovex: %1$s</string>
     <string name="chat_quoting_you">Quoting you: %1$s</string>
     <string name="chat_edit_message">Edit message</string>
     <string name="chat_withdraw_message">Withdraw message</string>
@@ -298,8 +298,8 @@
     <string name="chat_auto_read_off">Off</string>
     <string name="chat_stop_reading">Stop reading</string>
     <string name="plus_clipboard">Clipboard</string>
-    <string name="plus_sub_teach">Show it once and Mika learns</string>
-    <string name="plus_skills_empty">No personal skills yet. Skills Mika learns from finished tasks appear here.</string>
+    <string name="plus_sub_teach">Show it once and Vexia Zovex learns</string>
+    <string name="plus_skills_empty">No personal skills yet. Skills Vexia Zovex learns from finished tasks appear here.</string>
     <string name="plus_clipboard_empty">Nothing to paste from the clipboard</string>
     <string name="plus_skill_directive">Use the “%1$s” skill: </string>
     <string name="drawer_calls">AI calls</string>
@@ -314,8 +314,8 @@
     <string name="chat_idea_screenshot">Find my most recent screenshot</string>
     <string name="chat_idea_meeting">Add a meeting tomorrow at 3 pm</string>
     <!-- One-line blurb on the empty-conversation promo card; tapping it fills the composer with the full prompt -->
-    <string name="chat_example_share_title">Share Mika with a friend</string>
-    <string name="chat_example_share">Share the Mika project link https://github.com/wangzan101/mika with a friend, and tell them it can operate the phone for them.</string>
+    <string name="chat_example_share_title">Share Vexia Zovex with a friend</string>
+    <string name="chat_example_share">Share the Vexia Zovex project link https://github.com/wangzan101/mika with a friend, and tell them it can operate the phone for them.</string>
     <string name="chat_video">Video</string>
     <string name="chat_video_play">Play</string>
     <string name="chat_editing_message">Editing message</string>
@@ -332,7 +332,7 @@
     <string name="recommendations_edit_list">Edit</string>
     <string name="drawer_nav_drag_hint">Long-press to reorder</string>
     <string name="drawer_update">Update</string>
-    <string name="plus_no_attach">This phone can\'t send photos or files: the runtime Mika uses for files only supports 64-bit ARM phones.</string>
+    <string name="plus_no_attach">This phone can\'t send photos or files: the runtime Vexia Zovex uses for files only supports 64-bit ARM phones.</string>
     <string name="chat_source_mcp">From a computer</string>
     <string name="chat_source_via">via %1$s</string>
     <string name="chat_source_channel">From a channel</string>

@@ -78,18 +78,18 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 .note{display:flex;align-items:center;gap:10px;font-size:13px;color:#9A9BA3;padding:4px 20px;line-height:18px}.note span{flex:1}.note b{color:#1C1C1E;font-weight:500}.note.f-del{background:#FBEBEA;text-decoration:line-through}.note.f-new{background:#EAF5EC}.note.f-chg{background:#FBF3E2}
 </style></head><body>
 <h1>连接电脑：一个大按钮交给电脑上的 AI，自己动手连改成看文档，Wi-Fi 地址写在开关下面</h1>
-<div class="lead">连接电脑让电脑上的 AI 工具（Claude Code、Codex）或你自己在终端里，把事情交给手机上的 Mika 去办。页面上「复制给电脑上的 AI」和「自己动手连」子页是同一件事做两遍：子页摊开 2×3 种组合、每种几步命令，真正只有手机能给的只是 Wi-Fi 地址。改后大按钮照旧，自己动手连改成一行打开文档，Wi-Fi 地址直接写在开关下面；监听端口、偏技术的脚注去掉。</div>
-<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Mika 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
+<div class="lead">连接电脑让电脑上的 AI 工具（Claude Code、Codex）或你自己在终端里，把事情交给手机上的 Vexia Zovex 去办。页面上「复制给电脑上的 AI」和「自己动手连」子页是同一件事做两遍：子页摊开 2×3 种组合、每种几步命令，真正只有手机能给的只是 Wi-Fi 地址。改后大按钮照旧，自己动手连改成一行打开文档，Wi-Fi 地址直接写在开关下面；监听端口、偏技术的脚注去掉。</div>
+<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Vexia Zovex 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
 <div class="total" id="total" style="display:none"></div>
 <div class="toc" id="toc" style="display:none"></div>
 <div id="root"></div>
 <section><h2>改后</h2><div class="keep">
 <b>状态卡</b>：照旧——没连过时一句用途、大按钮「复制给电脑上的 AI」，按钮下面的提示收成一句；连过之后显示最近一次请求，下面「电脑交来的任务」。端口被占时的「换个端口」照旧。<br>
-<b>自己动手连</b>：去掉子页（在电脑上用什么 2 选 1、怎么连 3 选 1、按组合出几步命令），改成一行，点开 GitHub 上的「从电脑使用 Mika」文档；连过之后的「再连一台电脑」组里也一样。<br>
+<b>自己动手连</b>：去掉子页（在电脑上用什么 2 选 1、怎么连 3 选 1、按组合出几步命令），改成一行，点开 GitHub 上的「从电脑使用 Vexia Zovex」文档；连过之后的「再连一台电脑」组里也一样。<br>
 <b>允许电脑</b>：四个开关不动（经 USB、经 Wi-Fi、查看历史记录、远程亮屏与解锁）。<b>打开经 Wi-Fi 连接后，开关下面多一行本机地址</b>，点一下复制（几个地址都列出）；USB 那句脚注去掉，Wi-Fi 的安全提醒和远程解锁的说明留着。<br>
 <b>更多</b>：访问令牌、远程网关不动；<b>监听端口去掉</b>（默认 8765，被占时状态卡上「换个端口」照旧）；外网网关的配置步骤原来在子页里，挪进「远程网关」自己那一页。<br>
 <b>电脑连接通知（要你定）</b>：这一行只是跳到系统的通知频道设置，任何安卓手机上长按那条常驻通知也能关；它是用户反馈（#957）后加的，按规则要你点头才去掉。demo 里按去掉画。<br>
-<b>不动的</b>：三种入口（Skill、mika 命令、MCP）、三种连法、令牌、任务台、电脑交来的任务页、远程解锁的凭据、付款和确认只能在手机上。
+<b>不动的</b>：三种入口（Skill、vexia_zovex 命令、MCP）、三种连法、令牌、任务台、电脑交来的任务页、远程解锁的凭据、付款和确认只能在手机上。
 </div></section>
 <script>
 const IC={
@@ -158,7 +158,7 @@ const PAGES=[
  note:'自己动手连从子页变成一行文档链接；监听端口去掉；USB 那句脚注去掉。',
  groups:[
  {rows:[r('desktop','等待电脑连接','','val'),
-   Object.assign(r('','电脑上的 AI 工具（比如 Claude Code、Codex）可以把事情交给手机上的 Mika 去办，查进度、拿结果。','','val'),{}),
+   Object.assign(r('','电脑上的 AI 工具（比如 Claude Code、Codex）可以把事情交给手机上的 Vexia Zovex 去办，查进度、拿结果。','','val'),{}),
    r('','复制给电脑上的 AI','','btn','复制'),
    Object.assign(r('','发给它，它会自己装好工具、连上这台手机。手机用数据线连着电脑最省事。','','val','','chg','收成一句'),{rn:'发给它，它会自己装好工具、连上这台手机。'}),
    r('list','电脑交来的任务','','nav','2 条')]},
@@ -177,12 +177,12 @@ const PAGES=[
  {l:'更多',rows:[r('key','访问令牌','a1b2c3…9f0e','val'),r('','复制 · 重新生成','','act'),r('hash','监听端口','','nav','8765','del',''),r('bell','电脑连接通知','','nav','','del','要你定'),r('cloud','远程网关','','nav','未配对')]}
  ]},
 {id:'manual',title:'自己动手连',h:'「自己动手连」子页（现在）',
- gone:['子页去掉','这一行改成打开 GitHub 上的「从电脑使用 Mika」文档；Wi-Fi 地址挪到开关下面，外网网关的步骤挪进「远程网关」页'],
+ gone:['子页去掉','这一行改成打开 GitHub 上的「从电脑使用 Vexia Zovex」文档；Wi-Fi 地址挪到开关下面，外网网关的步骤挪进「远程网关」页'],
  note:'2 × 3 种组合，每种 2～4 步：这些就是大按钮复制给 AI 的那段指引里写的，文档里也有，而且更全。',
  groups:[
- {l:'在电脑上用什么',rows:[r('','终端命令或 Skill','mika 命令；Skill 带着同样的脚本','radio','','del',''),r('','MCP 客户端','Claude Desktop、Cursor 这类支持 MCP 的应用','radio0','','del','')]},
+ {l:'在电脑上用什么',rows:[r('','终端命令或 Skill','vexia_zovex 命令；Skill 带着同样的脚本','radio','','del',''),r('','MCP 客户端','Claude Desktop、Cursor 这类支持 MCP 的应用','radio0','','del','')]},
  {l:'手机怎么连电脑',rows:[r('','数据线（推荐）','电脑装了 adb，手机开了 USB 调试','radio','','del',''),r('','同一个 Wi-Fi','或同一个私有 VPN','radio0','','del',''),r('','外网网关','要自己在服务器上部署网关','radio0','','move','步骤挪进远程网关页')]},
- {l:'步骤',rows:[r('','1. 准备电脑端工具','把安装指引发给电脑上的 AI 助手，或在电脑按指南手动安装。','btn','复制安装指引','del',''),r('','2. 连接手机','mika connect','btn','复制命令','del','')]}
+ {l:'步骤',rows:[r('','1. 准备电脑端工具','把安装指引发给电脑上的 AI 助手，或在电脑按指南手动安装。','btn','复制安装指引','del',''),r('','2. 连接手机','vexia_zovex connect','btn','复制命令','del','')]}
  ]},
 {id:'relay',title:'远程网关',h:'远程网关（改后自己一页）',
  note:'原来点「更多 › 远程网关」是进「自己动手连」并预选外网网关；改后进它自己的一页，内容就是原来那一段（配对、开关、复制配置），不改。',
@@ -190,7 +190,7 @@ const PAGES=[
  {rows:[r('cloud','远程网关','要自己在服务器上部署网关','val'),r('','配对、开关和复制配置','照原来自己动手连里那一段','nav')]}
  ]}
 ];
-const TAGTXT={del:'删',dev:'挪走',def:'Mika 自己管',move:'挪走',chg:'改',new:'新'};
+const TAGTXT={del:'删',dev:'挪走',def:'Vexia Zovex 自己管',move:'挪走',chg:'改',new:'新'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function trail(x){
  if(x.k==='on'||x.k==='off')return `<span class="sw ${x.k}"><i></i></span>`;

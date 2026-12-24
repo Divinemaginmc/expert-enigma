@@ -1,6 +1,6 @@
 # 沙箱脚本
 
-技能和网站知识可以带脚本,放在各自目录的 `scripts/` 下。打包后这些目录出现在沙箱的 `/opt/mika/skills/` 下,
+技能和网站知识可以带脚本,放在各自目录的 `scripts/` 下。打包后这些目录出现在沙箱的 `/opt/vexia_zovex/skills/` 下,
 由 `run_bundled_script` 在沙箱里运行。参数:
 
 - `source`:脚本所在的目录,也就是 `knowledge_read`、`skill_read` 结果里给出的 `scriptSource`,例如 `skills/documents`;
@@ -12,12 +12,12 @@
 
 ## 导入的技能
 
-从别处导入的技能(见 `architecture.md`「导入别处的技能」)同步在 `/opt/mika/skills/imported/<名字>/`,`source` 写 `imported/<名字>`。
-它们原样保存、没有自己写的清单,Mika 导入时替它生成一份(`SkillDeps.manifest`,只放在沙箱里那份,原文不动):
+从别处导入的技能(见 `architecture.md`「导入别处的技能」)同步在 `/opt/vexia_zovex/skills/imported/<名字>/`,`source` 写 `imported/<名字>`。
+它们原样保存、没有自己写的清单,Vexia Zovex 导入时替它生成一份(`SkillDeps.manifest`,只放在沙箱里那份,原文不动):
 
 - 解释器按扩展名,没有扩展名的看 shebang(python、node、bash、sh),写在清单项的 `interpreter` 里。
 - 依赖从脚本里扫:Python 的 import(去掉标准库和技能自带的模块,常见的 import 名换成 pip 名,如 `PIL` → `pillow`)、`requirements.txt`、`package.json` 的 dependencies、JS 的 `require` / `import`,还有正文里提到的命令(如 `markitdown`、`bash`)。写成 `apk:<包>`、`py:<pip 名>=<import 名>`、`npm:<包>`。
-- 头一次跑这份技能的任一脚本时补装:`apk add`,Alpine 有对应 `py3-<名>` 的优先用它,其余 `pip install --break-system-packages`;npm 包装在 `/opt/mika/node_modules`,技能目录往上找得到。装好的记在进程里,这次运行内不再装;装不上就说缺了什么。装东西要联网,和别的命令一样受「允许脚本联网」管(默认打开);关着时装不上,会提示去打开。
+- 头一次跑这份技能的任一脚本时补装:`apk add`,Alpine 有对应 `py3-<名>` 的优先用它,其余 `pip install --break-system-packages`;npm 包装在 `/opt/vexia_zovex/node_modules`,技能目录往上找得到。装好的记在进程里,这次运行内不再装;装不上就说缺了什么。装东西要联网,和别的命令一样受「允许脚本联网」管(默认打开);关着时装不上,会提示去打开。
 
 
 目前仓库里有一个脚本:

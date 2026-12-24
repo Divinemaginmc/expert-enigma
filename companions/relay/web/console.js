@@ -11,7 +11,7 @@ const tx = {
       tokenRejected: "The token was rejected, or remote access is off.",
       needsYou: "Needs you", step: "Step {n}", turns: "{n} turns",
       updated: "Updated {t}", answerEmpty: "(no answer)", screen: "[screen]",
-      unsupported: "This Mika build does not expose the read-only console endpoints yet. Update the phone app to a build that includes them, then reload this page.",
+      unsupported: "This Vexia Zovex build does not expose the read-only console endpoints yet. Update the phone app to a build that includes them, then reload this page.",
       unsupportedShort: "Phone update required",
     };
 const statusText = { running: "Running", queued: "Queued", paused: "Paused", waiting_for_answer: "Waiting for you", waiting_on_phone: "On the phone", starting: "Starting", done: "Done", failed: "Failed", cancelled: "Cancelled" };
@@ -301,7 +301,7 @@ function renderTurn(turn) {
   const wrap = el("div", "turn");
   wrap.appendChild(el("div", "bubble user", clean(turn.user_text)));
   for (const steer of turn.steers || []) wrap.appendChild(el("div", "steer", clean(steer)));
-  const answer = el("div", "bubble mika" + (turn.status === "failed" ? " failed" : ""), clean(turn.outcome) || tx.answerEmpty);
+  const answer = el("div", "bubble vexia_zovex" + (turn.status === "failed" ? " failed" : ""), clean(turn.outcome) || tx.answerEmpty);
   wrap.appendChild(answer);
   const meta = el("div", "turn-meta");
   const chip = el("span", "status " + statusClass(turn.status), statusText[turn.status] || turn.status);

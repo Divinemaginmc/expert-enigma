@@ -104,7 +104,7 @@ th{background:#F7F7F9;font-weight:600}
 <tr><td>已收到电脑请求 / 上次请求 14:03</td><td>已连上电脑 / 上次请求 14:03 · 经 USB</td></tr>
 <tr><td>远程任务记录（单独一张卡）</td><td>状态卡底部一行「电脑交来的任务 · 12 条 ›」，点进去还是原来的子页（有记录才出现）</td></tr>
 <tr><td>电脑端用法 CLI / Skill · MCP；连接方式 USB · Wi-Fi / VPN · 远程</td><td>子页「自己动手连」：在电脑上用什么 × 手机怎么连电脑</td></tr>
-<tr><td>1. 准备电脑端工具 / 复制安装指引</td><td>首屏主按钮「复制给电脑上的 AI」；子页里的「装好 mika 命令」</td></tr>
+<tr><td>1. 准备电脑端工具 / 复制安装指引</td><td>首屏主按钮「复制给电脑上的 AI」；子页里的「装好 vexia_zovex 命令」</td></tr>
 <tr><td>高级设置 › 经 USB 连接、Wi-Fi 和私有网络</td><td>允许电脑 › 经 USB 连接、经 Wi-Fi 连接</td></tr>
 <tr><td>高级设置 › 允许电脑查看历史记录</td><td>允许电脑 › 查看历史记录</td></tr>
 <tr><td>高级设置 › 远程亮屏与解锁 › 允许…、锁屏凭据</td><td>允许电脑 › 远程亮屏与解锁（开了才显示锁屏凭据）</td></tr>
@@ -162,7 +162,7 @@ const before=`<div class="rel">${pin(2,18)}${card([row('desktop','等待电脑�
 <div class="rel">${pin(1,24)}${lab('电脑端用法')}</div><div class="seg"><div>CLI / Skill</div><div class="on">MCP</div></div>
 ${lab('连接方式')}<div class="rel">${pin(4,8)}<div class="seg"><div class="on">USB（推荐）</div><div>Wi-Fi / VPN</div><div>远程</div></div></div>
 <div style="height:12px"></div>
-${oldStep('1. 在电脑启动连接','手机连接电脑并授权 USB 调试后，在电脑终端运行。','adb shell sh /sdcard/Android/data/com.wangzan101.mika/files/connect-computer.sh','复制命令')}
+${oldStep('1. 在电脑启动连接','手机连接电脑并授权 USB 调试后，在电脑终端运行。','adb shell sh /sdcard/Android/data/com.wangzan101.vexia_zovex/files/connect-computer.sh','复制命令')}
 ${oldStep('2. 转发连接','在同一台电脑运行，把客户端连接转发到手机。','adb forward tcp:8765 tcp:8765','复制命令')}
 <div class="rel">${pin(3,18)}${oldStep('3. 设置 MCP 客户端','启动命令会在电脑显示地址和令牌。填入客户端并连接，确认顶部请求时间更新。','','复制设置说明')}</div>
 <div style="height:12px"></div><div class="rel">${pin(5,18)}${card([row('gear','收起高级设置')])}</div><div style="height:12px"></div>
@@ -177,7 +177,7 @@ ${note('默认关闭。凭据加密保存在本机，不发送给模型或电脑
 document.getElementById('before').innerHTML=col('现在 · MCP + USB，展开高级设置','两组选项共 6 种组合，各一套步骤；高级设置展开后约三屏长',phone('连接电脑',before));
 
 /* ---------- 改后 ---------- */
-const intro='电脑上的 AI 工具（Claude Code、Codex 这类）可以把事情交给手机上的 Mika 去办，查进度、拿结果。';
+const intro='电脑上的 AI 工具（Claude Code、Codex 这类）可以把事情交给手机上的 Vexia Zovex 去办，查进度、拿结果。';
 const allow=(o)=>lab('允许电脑')+card([
   row('usb','经 USB 连接',{sub:'数据线连着、开了 USB 调试的电脑',toggle:true}),
   row('wifi','经 Wi-Fi 连接',{sub:o.wifi?'同一 Wi-Fi 或私有 VPN 里的电脑，要带令牌':'同一 Wi-Fi 或私有 VPN 里的电脑',toggle:o.wifi}),
@@ -212,26 +212,26 @@ const radio=(t,sub,on,fn)=>`<div class="r ${on?'sel':''}" style="cursor:pointer"
 function stepsFor(){
   const cli=S.use===0;
   if(S.via===2) return card(`<div class="step" style="padding-bottom:6px"><b><i>1</i>在网关网页生成配对码</b><p>网关要你自己在公网服务器上部署，它把电脑的请求转到手机上。</p></div>`+
-    `<div class="field"><span>网关地址</span><em>https://mika.example.com</em></div><div class="field"><span>配对码</span><em>网关生成的一次性配对码</em></div>`+acts(btn('配对网关','sm'))+
+    `<div class="field"><span>网关地址</span><em>https://vexia_zovex.example.com</em></div><div class="field"><span>配对码</span><em>网关生成的一次性配对码</em></div>`+acts(btn('配对网关','sm'))+
     `<div class="step"><b><i>2</i>${cli?'在电脑上连接':'添加到 MCP 客户端'}</b><p>配对成功后这里出现${cli?'连接命令和令牌':'「复制配置」'}。</p></div>`);
   if(S.via===1&&!S.wifi) return card(step(1,'打开「经 Wi-Fi 连接」','电脑和手机要在同一个 Wi-Fi 或私有 VPN 里。连接不加密，只在家里、自己的热点这类网络里开。',acts(`<span class="btn sm" onclick="S.wifi=true;draw()">打开</span>`))+
     `<div class="step" style="opacity:.4"><b><i>2</i>选电脑能访问的地址</b><p></p></div><div class="step" style="opacity:.4"><b><i>3</i>${cli?'在电脑上连接':'添加到 MCP 客户端'}</b><p></p></div>`);
   if(S.via===1){
     const addr=`<div style="margin:0 0 8px 32px">${['192.168.1.23:8765','100.64.0.5:8765（私有 VPN）'].map((a,i)=>`<div class="r ${i?'':'sel'}" style="padding:6px 0;min-height:0;font-size:14px;gap:10px"><div class="radio"></div><span>${a}</span></div>`).join('')}</div>`;
     return card(step(1,'已打开「经 Wi-Fi 连接」','在上一页「允许电脑」里可以关掉。')+step(2,'选电脑能访问的地址','',addr)+
-      (cli?step(3,'在电脑上连接','先把令牌存进电脑上的一个文件，再运行下面的命令；成功后上一页顶部变成「已连上电脑」。',cmd('mika connect --url http://192.168.1.23:8765 --token-file ~/.mika-token')+acts(btn('复制命令','sm'),btn('复制令牌','sm tonal')))
+      (cli?step(3,'在电脑上连接','先把令牌存进电脑上的一个文件，再运行下面的命令；成功后上一页顶部变成「已连上电脑」。',cmd('vexia_zovex connect --url http://192.168.1.23:8765 --token-file ~/.vexia_zovex-token')+acts(btn('复制命令','sm'),btn('复制令牌','sm tonal')))
           :step(3,'添加到 MCP 客户端','复制的配置里带着地址和令牌，粘到客户端的 MCP 设置里。',acts(btn('复制配置','sm'),btn('看一眼配置','sm tonal')))));
   }
-  if(cli) return card(step(1,'装好 mika 命令','按安装指南在电脑上装；用 Skill 的话不用另装，它自带同样的脚本。',acts(btn('复制安装指南链接','sm')))+
-    step(2,'插着数据线运行','它会自己打开手机这边的连接，并验证能不能用。',cmd('mika connect')+acts(btn('复制命令','sm'))));
-  return card(step(1,'在电脑上启动连接','手机插着数据线、允许了 USB 调试，在电脑终端运行。',cmd('adb shell sh /sdcard/Android/data/com.wangzan101.mika/files/connect-computer.sh')+acts(btn('复制命令','sm')))+
+  if(cli) return card(step(1,'装好 vexia_zovex 命令','按安装指南在电脑上装；用 Skill 的话不用另装，它自带同样的脚本。',acts(btn('复制安装指南链接','sm')))+
+    step(2,'插着数据线运行','它会自己打开手机这边的连接，并验证能不能用。',cmd('vexia_zovex connect')+acts(btn('复制命令','sm'))));
+  return card(step(1,'在电脑上启动连接','手机插着数据线、允许了 USB 调试，在电脑终端运行。',cmd('adb shell sh /sdcard/Android/data/com.wangzan101.vexia_zovex/files/connect-computer.sh')+acts(btn('复制命令','sm')))+
     step(2,'把端口转到手机','在同一台电脑上运行。',cmd('adb forward tcp:8765 tcp:8765')+acts(btn('复制命令','sm')))+
     step(3,'添加到 MCP 客户端','地址填 http://127.0.0.1:8765/mcp，令牌用第 1 步在电脑上打印出来的那个。',acts(btn('复制设置说明','sm'))));
 }
 function draw(){
   document.getElementById('manual').innerHTML=`<div class="top">自己动手连</div>`+
   lab('在电脑上用什么')+card([
-    radio('终端命令或 Skill','mika 命令；Skill 带着同样的脚本',S.use===0,'S.use=0;draw()'),
+    radio('终端命令或 Skill','vexia_zovex 命令；Skill 带着同样的脚本',S.use===0,'S.use=0;draw()'),
     radio('MCP 客户端','Claude Desktop、Cursor 这类支持 MCP 的应用',S.use===1,'S.use=1;draw()')])+
   lab('手机怎么连电脑')+card([
     radio('数据线（推荐）','电脑上装了 adb，手机开了 USB 调试',S.via===0,'S.via=0;draw()'),
@@ -248,6 +248,6 @@ document.getElementById('variants').innerHTML=
  hero('check','ok','已连上电脑','上次请求 14:03 · 经 USB')+
  hero('off','','电脑访问已关闭','下面「允许电脑」里的连接方式都关着，电脑连不上。打开其中一个就行。')+
  hero('warn','bad','没能开启','端口 8765 被手机上别的服务占着。',`<span class="btn sm" style="margin-top:12px">换个端口</span>`)+
- hero('cloud','','正在重连远程网关','连接断开了，Mika 会自己重连。');
+ hero('cloud','','正在重连远程网关','连接断开了，Vexia Zovex 会自己重连。');
 </script>
 </body></html>

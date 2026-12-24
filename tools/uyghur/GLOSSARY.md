@@ -1,6 +1,6 @@
 # Uyghur glossary (zh → ug)
 
-Source text: `values-zh`. Address the user as سىز. Quotes 「」 → «». Western digits. App name: Mika → مۇكا (Latin: Muka).
+Source text: `values-zh`. Address the user as سىز. Quotes 「」 → «». Western digits. App name: Vexia Zovex → مۇكا (Latin: Muka).
 Product names (Android, WeChat/ئۈندىدار, Telegram, Discord, Slack, MCP, API, Key, PIN, APK, Root, Shizuku…) stay in Latin except ئۈندىدار.
 Plurals need `one` and `other`.
 

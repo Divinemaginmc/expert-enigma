@@ -121,7 +121,7 @@ const row=(icon,t,sub,right='',cls='',icls='')=>`<div class="r ${cls}">${ic(icon
 const v=(t,c='')=>`<span class="v ${c}">${t}</span>`;
 const gl=t=>`<div class="gl">${t}</div>`;
 const shell=(title,body)=>`<div class="sb"><span>01:40</span><span>100</span></div><div class="top">${ic('back')}${title}</div><div class="body">${body}</div><div class="navh"></div>`;
-const usb='<div class="outnote">「USB 调试」要一直开着；重启后 Mika 会自动重连<a>› 详情</a></div>';
+const usb='<div class="outnote">「USB 调试」要一直开着；重启后 Vexia Zovex 会自动重连<a>› 详情</a></div>';
 const above=gl('操作时')+`<div class="card">${row('phone','自动跳过开屏广告','你打开 App 时出现开屏广告，自动点「跳过」','<span class="sw on"></span>')}</div>`;
 
 let shz='installed', root=false, prefer=true, only=false;
@@ -134,10 +134,10 @@ function render(){
   const shzCard=`<div class="card mark">${row('shield','Shizuku','已经装着 Shizuku 的手机用：不用再配对无线调试',chev,'',shz==='ready'?'ico-ok':'')}
     <div class="sub"><div class="t">状态<i></i></div>${v(st[0],st[1])}</div>
     <div class="sub ${can?'':'dim'}"><div class="t">优先用 Shizuku 启动<i>Shizuku 就绪时用它，没就绪时照旧用无线调试</i></div><span class="sw ${prefer&&can?'on':''} ${can?'':'off-dis'}" id="swPrefer"></span></div>
-    ${prefer&&can?`<div class="sub"><div class="t">不打开无线调试<i>只用 Shizuku；它没运行时 Mika 就停着，不自己打开无线调试</i></div><span class="sw ${only?'on':''}" id="swOnly"></span></div>`:''}
+    ${prefer&&can?`<div class="sub"><div class="t">不打开无线调试<i>只用 Shizuku；它没运行时 Vexia Zovex 就停着，不自己打开无线调试</i></div><span class="sw ${only?'on':''}" id="swOnly"></span></div>`:''}
   </div>`;
   document.getElementById('c').innerHTML=shell('其他启动方式',
-    `<div class="intro">Mika 平时用无线调试启动内置助手。下面几种是给特殊情况准备的，用不上就不用管。</div>`+
+    `<div class="intro">Vexia Zovex 平时用无线调试启动内置助手。下面几种是给特殊情况准备的，用不上就不用管。</div>`+
     gl('没有无线调试的手机')+`<div class="card mark">${row('desktop','用电脑启动（USB）','插上数据线，在电脑上运行一条命令',chev)}</div>`+
     gl('已经装着 Shizuku')+shzCard+
     (root?gl('手机有 root')+`<div class="card mark">${row('key','用 root 启动','在 高级 › root 里设置',chev)}</div>`:''));

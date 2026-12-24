@@ -33,8 +33,8 @@
 ### Task 1：core 多段类型 + compose/parseQuotes（纯 Kotlin，TDD）
 
 **Files:**
-- Modify: `core/src/main/kotlin/com/wangzan101/mika/core/agent/QuoteMessage.kt`
-- Test: `core/src/test/kotlin/com/wangzan101/mika/core/agent/QuoteMessageTest.kt`
+- Modify: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/agent/QuoteMessage.kt`
+- Test: `core/src/test/kotlin/com/wangzan101/vexia_zovex/core/agent/QuoteMessageTest.kt`
 
 **Interfaces:**
 - Consumes: 现有 `From`、`MAX_CHARS`、`clip`。
@@ -55,7 +55,7 @@
   ```
   标记：条目行 `> N. `；多行引文的续行 `> ` + 3 空格 + 文本；批注行 `> ` + 3 空格 + `批注：`（空批注整行省略）。
 
-- [ ] **1.1 写失败测试**（`QuoteMessageTest` 追加）：单条无批注的 `compose(Quotes(Mika,[AnnotatedQuote("明天…")]), words)` 与旧 `compose(Quote(Mika,"明天…"), words)` 字节相等；多条 round-trip `parseQuotes(compose(q, words))` 还原 `q` 与 `words`；空批注不产生 `批注：` 行；多行引文/首行以 `1. ` 开头的条目 round-trip 不串行；累计超 1000 字按 `clip` 截断；`parseQuotes` 读旧单条格式 → `Quotes(from,[AnnotatedQuote(text)])`；`parseQuotes("查天气")` → `quotes==null, words=="查天气"`。
+- [ ] **1.1 写失败测试**（`QuoteMessageTest` 追加）：单条无批注的 `compose(Quotes(Vexia Zovex,[AnnotatedQuote("明天…")]), words)` 与旧 `compose(Quote(Vexia Zovex,"明天…"), words)` 字节相等；多条 round-trip `parseQuotes(compose(q, words))` 还原 `q` 与 `words`；空批注不产生 `批注：` 行；多行引文/首行以 `1. ` 开头的条目 round-trip 不串行；累计超 1000 字按 `clip` 截断；`parseQuotes` 读旧单条格式 → `Quotes(from,[AnnotatedQuote(text)])`；`parseQuotes("查天气")` → `quotes==null, words=="查天气"`。
 - [ ] **1.2 跑测试确认失败**。Run：`./gradlew :core:test --tests "*QuoteMessageTest"`，期望 FAIL（类型不存在）。
 - [ ] **1.3 实现** `AnnotatedQuote`/`Quotes`/`compose`/`parseQuotes` 于 `QuoteMessage.kt`；旧 `Quote`/`compose(Quote,…)`/`parse` 原样保留（旧消费者不动）。
 - [ ] **1.4 跑测试确认通过**。
@@ -64,11 +64,11 @@
 ### Task 2：状态迁移 ChatUi.quote → Quotes? 与发送（app，TDD）
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/ChatUiState.kt`（`:266`、`:274`、`:282`、`:287`、`:330`）
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/ChatSendOps.kt`（`quote`/`clearQuote`/`send` 及编辑路径里所有 `quote`）
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/ChatViewModel.kt`（`:518`）
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/ChatComposer.kt`、`ChatScreen.kt`、`ChatDraftOps.kt`（所有 `quote` 引用，`rg "\.quote\b"` 定位）
-- Test: `app/src/test/java/com/wangzan101/mika/chat/ui/` 下 `ChatSendOps` 相关测试（若已有则追加）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatUiState.kt`（`:266`、`:274`、`:282`、`:287`、`:330`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatSendOps.kt`（`quote`/`clearQuote`/`send` 及编辑路径里所有 `quote`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatViewModel.kt`（`:518`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatComposer.kt`、`ChatScreen.kt`、`ChatDraftOps.kt`（所有 `quote` 引用，`rg "\.quote\b"` 定位）
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/chat/ui/` 下 `ChatSendOps` 相关测试（若已有则追加）
 
 **Interfaces:**
 - `ChatUi.quote`、`ComposerDraft.quote` 类型改为 `Quotes?`（`applyTo`/`draft()`/`rebuildForConversation` 跟着改）。
@@ -88,8 +88,8 @@
 ### Task 3：输入区列表 UI（QuoteChip → QuoteList，app）
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/MessageMenu.kt`（`QuoteChip` `:187`）
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/ChatComposer.kt`（渲染 `QuoteChip` 处）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/MessageMenu.kt`（`QuoteChip` `:187`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatComposer.kt`（渲染 `QuoteChip` 处）
 
 **Interfaces:**
 - `@Composable fun QuoteList(quotes: Quotes, onRemove: (Int) -> Unit, onNote: (Int, String) -> Unit, modifier: Modifier = Modifier)`
@@ -105,8 +105,8 @@
 ### Task 4：发送侧显示（SentQuote 渲染多段，app）
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/MessageMenu.kt`（`SentQuote` `:214`）
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/ChatTurn.kt`（`:242`，`parse` → `parseQuotes`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/MessageMenu.kt`（`SentQuote` `:214`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatTurn.kt`（`:242`，`parse` → `parseQuotes`）
 
 **Interfaces:**
 - `@Composable fun SentQuote(quotes: Quotes, maxWidth: Dp)`：气泡上方淡色块，逐条渲染「引文（`maxLines=2`）+ 批注（有则一行小字）」；单条无批注时视觉与现在一致。
@@ -121,8 +121,8 @@
 ### Task 5：选区入口（自定义选区工具栏 + 引用并批注，app）
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/MessageMenu.kt`（选择文字模式提供 `LocalTextToolbar`）
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/ChatScreen.kt`（动作回调到 `vm.addAnnotated`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/MessageMenu.kt`（选择文字模式提供 `LocalTextToolbar`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatScreen.kt`（动作回调到 `vm.addAnnotated`）
 
 **Interfaces:**
 - 按 Task 0 结论：自定义 `TextToolbar`（或浮动按钮）加「引用并批注」动作；动作从 `TextRange` + `MessageTarget.text` 切片得到选中文字，调 `addAnnotated(from, 选中文字, note = "")` 追加后退出选择模式。

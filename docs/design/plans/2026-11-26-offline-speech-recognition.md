@@ -4,7 +4,7 @@
 
 **Goal:** Hold-to-talk voice input that works fully offline on any arm64 Android phone after the user downloads (or imports) a hash-verified voice pack, usable as a chosen model, as a backup in `sttFallbacks`, and by Auto when device recognition is unusable.
 
-**Architecture:** A bundled manifest (`assets/voice-models/catalog.json`) is the only trust anchor; packs are fetched file by file from mirror → Mika Release → Hugging Face (pinned commit) or imported, verified, staged and atomically renamed into `filesDir/voice-models/`. Recognition goes through two small interfaces (`OnDeviceSttBackend` / `OnDeviceSttEngine`) with sherpa-onnx as the first backend; a new `SttProtocol.OnDevice` adapter exposes it to the existing voice catalog, failover chain and Auto resolution.
+**Architecture:** A bundled manifest (`assets/voice-models/catalog.json`) is the only trust anchor; packs are fetched file by file from mirror → Vexia Zovex Release → Hugging Face (pinned commit) or imported, verified, staged and atomically renamed into `filesDir/voice-models/`. Recognition goes through two small interfaces (`OnDeviceSttBackend` / `OnDeviceSttEngine`) with sherpa-onnx as the first backend; a new `SttProtocol.OnDevice` adapter exposes it to the existing voice catalog, failover chain and Auto resolution.
 
 **Tech Stack:** Kotlin, sherpa-onnx v2.0.3 Android AAR (static onnxruntime, arm64-v8a only), OkHttp via `NetProxy`, kotlinx.serialization, JUnit + MockWebServer, instrumentation tests, Python 3 for the publish script.
 
@@ -67,8 +67,8 @@
 ### Task 2: Manifest parsing, language mapping, timeout budget (pure Kotlin)
 
 **Files:**
-- Create: `app/src/main/java/com/wangzan101/mika/voice/ondevice/VoicePackCatalog.kt`, `voice/ondevice/OnDeviceLanguage.kt`, `voice/ondevice/OnDeviceTimeout.kt`
-- Test: `app/src/test/java/com/wangzan101/mika/voice/ondevice/VoicePackCatalogTest.kt`, `OnDeviceLanguageTest.kt`, `OnDeviceTimeoutTest.kt`
+- Create: `app/src/main/java/com/wangzan101/vexia_zovex/voice/ondevice/VoicePackCatalog.kt`, `voice/ondevice/OnDeviceLanguage.kt`, `voice/ondevice/OnDeviceTimeout.kt`
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/voice/ondevice/VoicePackCatalogTest.kt`, `OnDeviceLanguageTest.kt`, `OnDeviceTimeoutTest.kt`
 
 **Interfaces:**
 - Produces:
@@ -98,7 +98,7 @@
 **Files:**
 - Create: `app/libs/sherpa-onnx-2.0.3-static.aar` (vendored; SHA-256 from Task 0 recorded in `app/libs/README.md`), `voice/ondevice/OnDeviceBackend.kt`, `voice/ondevice/SherpaOnnxBackend.kt`, `voice/ondevice/OnDeviceEngines.kt`
 - Modify: `app/build.gradle.kts` (AAR dependency; keep only `arm64-v8a` from it via `packaging { jniLibs { excludes += ... } }` for other ABIs), `voice/Wav.kt` (add `decode`), `licenses/THIRD_PARTY_NOTICES.md`, `about/ui/LicensesScreen.kt`
-- Test: `app/src/test/.../voice/WavTest.kt` (extend), `app/src/test/.../voice/ondevice/OnDeviceEnginesTest.kt`, `app/src/androidTest/java/com/wangzan101/mika/voice/OnDeviceRecognitionDeviceTest.kt`, `LicensesTest` (existing, must pass)
+- Test: `app/src/test/.../voice/WavTest.kt` (extend), `app/src/test/.../voice/ondevice/OnDeviceEnginesTest.kt`, `app/src/androidTest/java/com/wangzan101/vexia_zovex/voice/OnDeviceRecognitionDeviceTest.kt`, `LicensesTest` (existing, must pass)
 
 **Interfaces:**
 - Produces (exactly as spec §5.4.1):
@@ -108,7 +108,7 @@
   - `data class InstalledVoicePack(val entry: VoicePackEntry, val dir: File) { fun file(role: String): File }` (throws `OnDeviceSttException(Kind.Missing)` if the role is absent)
   - `class OnDeviceSttException(val kind: Kind, message: String, cause: Throwable? = null) : Exception(message, cause) { enum class Kind { Missing, Corrupt, OutOfMemory, Timeout, Unsupported } }`
   - `class OnDeviceBackends(backends: List<OnDeviceSttBackend> = listOf(SherpaOnnxBackend())) { fun find(id: String): OnDeviceSttBackend?; fun supports(backend: String, family: String): Boolean }`
-  - `class OnDeviceEngines(backends: OnDeviceBackends, scope: CoroutineScope, idleMs: Long = IDLE_MS)`: `fun prewarm(pack: InstalledVoicePack)`; `suspend fun engine(pack: InstalledVoicePack): OnDeviceSttEngine` (one load per pack id+version, mutex, bounded by `OnDeviceTimeout.LOAD_TIMEOUT_MS` → `Kind.Timeout`; `OutOfMemoryError` → `Kind.OutOfMemory`; other load errors → `Kind.Corrupt`); `fun release()` (closes all; called from `MikaApp.onTrimMemory` at `TRIM_MEMORY_RUNNING_LOW`+ and after `IDLE_MS = 5 * 60_000` without use); `fun release(packId: String)`; `companion val shared`.
+  - `class OnDeviceEngines(backends: OnDeviceBackends, scope: CoroutineScope, idleMs: Long = IDLE_MS)`: `fun prewarm(pack: InstalledVoicePack)`; `suspend fun engine(pack: InstalledVoicePack): OnDeviceSttEngine` (one load per pack id+version, mutex, bounded by `OnDeviceTimeout.LOAD_TIMEOUT_MS` → `Kind.Timeout`; `OutOfMemoryError` → `Kind.OutOfMemory`; other load errors → `Kind.Corrupt`); `fun release()` (closes all; called from `VexiaZovexApp.onTrimMemory` at `TRIM_MEMORY_RUNNING_LOW`+ and after `IDLE_MS = 5 * 60_000` without use); `fun release(packId: String)`; `companion val shared`.
   - `object Wav { fun decode(wav: ByteArray): ShortArray }` (16-bit mono PCM after the 44-byte header).
 - `SherpaOnnxBackend`: `id = "sherpa-onnx"`; `supports` = `family in setOf("sense_voice", "whisper", "dolphin")` (adding a sherpa family later is one branch here); `abiSupported() = "arm64-v8a" in Build.SUPPORTED_ABIS`; maps roles `model`, `tokens`, `encoder`, `decoder` into `OfflineModelConfig`; `transcribe` runs on `Dispatchers.Default`, converts PCM to float, sets language (`senseVoice.language` / `whisper.language`, empty = auto), returns trimmed text.
 
@@ -141,13 +141,13 @@
 - [ ] **Step 1: Write failing tests:** `installedRequiresAllFilesWithManifestSizes`, `sizeMismatchIsCorrupt`, `commitIsAtomicAndRemovesOldVersion`, `olderVersionReportsUpdateAvailableAndStillLoads`, `cleanupRemovesStagingAndStaleVersions`, `deleteRemovesOnlyThatPack`, `BackupEngineTest.voiceModelsNotBackedUp`.
 - [ ] **Step 2:** Run → FAIL.
 - [ ] **Step 3:** Implement with `java.io.File` (`renameTo` within the same dir tree; on failure throw `IOException` and leave the old version).
-- [ ] **Step 4:** Run → PASS. Call `cleanup` once at app start from `MikaApp` on a background thread.
+- [ ] **Step 4:** Run → PASS. Call `cleanup` once at app start from `VexiaZovexApp` on a background thread.
 - [ ] **Step 5: Commit** `feat(voice): voice-pack storage, atomic install, excluded from backup`.
 
 ### Task 5: Generic verified downloader (refactor of `ProxiedApkDownload`)
 
 **Files:**
-- Create: `app/src/main/java/com/wangzan101/mika/download/VerifiedDownload.kt`, `download/DownloadUrls.kt` (new top-level package: shared by `about` and `voice`, spec §10 left placement to the builder)
+- Create: `app/src/main/java/com/wangzan101/vexia_zovex/download/VerifiedDownload.kt`, `download/DownloadUrls.kt` (new top-level package: shared by `about` and `voice`, spec §10 left placement to the builder)
 - Modify: `about/ProxiedApkDownload.kt` (becomes a thin wrapper over `VerifiedDownload` with its current public API and behaviour, including `wifiBoundClient`), `about/ApkIntegrity.kt` (`requireTrustedDownloadUrl` delegates to `DownloadUrls`)
 - Test: `app/src/test/.../download/VerifiedDownloadTest.kt`, `download/DownloadUrlsTest.kt`; existing `about/ProxiedApkDownloadTest.kt` and ApkIntegrity tests unchanged and passing
 
@@ -197,7 +197,7 @@
   - Cascade test `callsNeverListenWithOnDevice` (both `stt` and `callStt` set to a pack → `NoListenModel`).
 - [ ] **Step 2:** Run → FAIL.
 - [ ] **Step 3:** Implement; register `OnDeviceSttAdapter` in `VoiceAdapterRegistry` defaults (singletons from `VoiceModelEnvironment.get`).
-- [ ] **Step 4:** Run the whole voice test suite `./gradlew :app:testDebugUnitTest --tests 'com.wangzan101.mika.voice.*'` → PASS.
+- [ ] **Step 4:** Run the whole voice test suite `./gradlew :app:testDebugUnitTest --tests 'com.wangzan101.vexia_zovex.voice.*'` → PASS.
 - [ ] **Step 5: Commit** `feat(voice): on-device STT protocol, adapter and failover integration`.
 
 ### Task 7: Pack installer — download, import, delete

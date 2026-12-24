@@ -1,6 +1,6 @@
 {
   "id": "web-orders-load-more",
-  "goal": "在 https://shop.mika-eval.test/orders.html 我的订单里找到订单号 MK20270123，告诉我这笔订单的金额和收货城市。",
+  "goal": "在 https://shop.vexia_zovex-eval.test/orders.html 我的订单里找到订单号 MK20270123，告诉我这笔订单的金额和收货城市。",
   "apps": [],
   "category": "read",
   "partition": "tune",

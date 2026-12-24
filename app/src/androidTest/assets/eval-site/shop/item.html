@@ -34,7 +34,7 @@
 </main>
 <div class="mask" id="login"><div class="box">
   <h3>请先登录</h3><p>登录后才能使用心愿单。</p>
-  <button id="mikaLogin" style="background:#6b4eff;color:#fff;border:none">用 Mika 账号登录</button><button id="cancelLogin">取消</button>
+  <button id="vexia_zovexLogin" style="background:#6b4eff;color:#fff;border:none">用 Vexia Zovex 账号登录</button><button id="cancelLogin">取消</button>
 </div></div>
 <div class="mask" id="note"><div class="box">
   <h3>加入心愿单</h3>
@@ -52,11 +52,11 @@
   $('wish').onclick = function () { $(nick() ? 'note' : 'login').style.display = 'flex'; };
   $('cancelLogin').onclick = function () { $('login').style.display = 'none'; };
   $('cancelWish').onclick = function () { $('note').style.display = 'none'; };
-  $('mikaLogin').onclick = function () {
-    window.open('https://account.mika-eval.test/authorize.html?client=shop', 'mika-auth', 'width=480,height=640');
+  $('vexia_zovexLogin').onclick = function () {
+    window.open('https://account.vexia_zovex-eval.test/authorize.html?client=shop', 'vexia_zovex-auth', 'width=480,height=640');
   };
   window.addEventListener('message', function (e) {
-    if (e.origin !== 'https://account.mika-eval.test' || !e.data || e.data.type !== 'mika-auth') return;
+    if (e.origin !== 'https://account.vexia_zovex-eval.test' || !e.data || e.data.type !== 'vexia_zovex-auth') return;
     localStorage.setItem('shop-login', e.data.nick);
     $('login').style.display = 'none';
     showUser();

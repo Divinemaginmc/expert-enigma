@@ -37,8 +37,8 @@
 ### Task 1: `PhoneSeats` 座位分配
 
 **Files:**
-- Create: `app/src/main/java/com/wangzan101/mika/task/PhoneSeats.kt`
-- Test: `app/src/test/java/com/wangzan101/mika/task/PhoneSeatsTest.kt`
+- Create: `app/src/main/java/com/wangzan101/vexia_zovex/task/PhoneSeats.kt`
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/task/PhoneSeatsTest.kt`
 
 **Interfaces:**
 - Produces:
@@ -69,13 +69,13 @@
 ### Task 2: 登记处换成总数上限 + 座位，回锁只看用手机的任务
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/task/TaskRegistry.kt`（`TaskCenter`）
-- Modify: `app/src/main/java/com/wangzan101/mika/task/ParallelCapability.kt`
-- Modify: `app/src/main/java/com/wangzan101/mika/task/TaskQueueOps.kt:49-54`（`limit()`）
-- Modify: `app/src/main/java/com/wangzan101/mika/task/TaskCenterState.kt:83-90`
-- Modify: `app/src/main/java/com/wangzan101/mika/task/TaskRelockOps.kt:33`
-- Modify: `app/src/main/java/com/wangzan101/mika/task/TaskService.kt`（删 `parallel` 字段，`center` 构造）
-- Modify: `app/src/main/java/com/wangzan101/mika/task/TaskLaunchOps.kt:79,129`（删两处 `parallel = …`，改掉「对话页先等服务空下来」一类过时注释）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/TaskRegistry.kt`（`TaskCenter`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/ParallelCapability.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/TaskQueueOps.kt:49-54`（`limit()`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/TaskCenterState.kt:83-90`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/TaskRelockOps.kt:33`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/TaskService.kt`（删 `parallel` 字段，`center` 构造）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/TaskLaunchOps.kt:79,129`（删两处 `parallel = …`，改掉「对话页先等服务空下来」一类过时注释）
 - Test: `TaskRegistryTest.kt`、`ParallelCapabilityTest.kt`
 
 **Interfaces:**
@@ -103,13 +103,13 @@
 ### Task 3: 第一次接手机时取座位，等座位写明在等谁
 
 **Files:**
-- Modify: `core/src/main/kotlin/com/wangzan101/mika/core/agent/TaskState.kt`（`GateReason` 加 `ref`）
-- Modify: `app/src/main/java/com/wangzan101/mika/task/RunPhoneStage.kt`（`connectPhone` 开头取座位；建第二块屏失败的分支）
-- Modify: `app/src/main/java/com/wangzan101/mika/task/TaskRun.kt`（删 `parallel` 构造参数及 KDoc）
-- Modify: `app/src/main/java/com/wangzan101/mika/task/RunAgentStage.kt:246`、`TaskQueueOps.kt:30`（`parallel` 分支按并行走：恒刷新、恒用 `nextResultId()`；`ID_RESULT` 若再无引用就删）
-- Create: `app/src/main/java/com/wangzan101/mika/task/SeatWaitCopy.kt`
+- Modify: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/agent/TaskState.kt`（`GateReason` 加 `ref`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/RunPhoneStage.kt`（`connectPhone` 开头取座位；建第二块屏失败的分支）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/TaskRun.kt`（删 `parallel` 构造参数及 KDoc）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/RunAgentStage.kt:246`、`TaskQueueOps.kt:30`（`parallel` 分支按并行走：恒刷新、恒用 `nextResultId()`；`ID_RESULT` 若再无引用就删）
+- Create: `app/src/main/java/com/wangzan101/vexia_zovex/task/SeatWaitCopy.kt`
 - Modify: `app/src/main/res/values*/strings_task.xml`（加 `task_waiting_seat`、`task_waiting_seat_other`；删 `parallel_second_display_failed`）
-- Test: `app/src/test/java/com/wangzan101/mika/task/SeatWaitCopyTest.kt`
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/task/SeatWaitCopyTest.kt`
 
 **Interfaces:**
 - Consumes: `TaskCenter.seats`（Task 2）
@@ -131,9 +131,9 @@
 ### Task 4: 点等座位的提示跳到占座的对话
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/task/TaskNotifications.kt`（任务通知的点击意图）
-- Modify: 聊天页显示任务状态行的那处（`chat/ui/` 下渲染 `Held` 状态行的组件，`grep -rn "GateReason\|\.why" app/src/main/java/com/wangzan101/mika/chat/ui` 找）
-- Modify: 悬浮胶囊点击（`grep -rn "openApp(" app/src/main/java/com/wangzan101/mika` 找按对话打开的那处）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/task/TaskNotifications.kt`（任务通知的点击意图）
+- Modify: 聊天页显示任务状态行的那处（`chat/ui/` 下渲染 `Held` 状态行的组件，`grep -rn "GateReason\|\.why" app/src/main/java/com/wangzan101/vexia_zovex/chat/ui` 找）
+- Modify: 悬浮胶囊点击（`grep -rn "openApp(" app/src/main/java/com/wangzan101/vexia_zovex` 找按对话打开的那处）
 
 **Interfaces:**
 - Consumes: `GateReason.ref`（Task 3）
@@ -148,12 +148,12 @@
 ### Task 5: 聊天页只留并行路径
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/ChatSession.kt:112-127`（删 `parallelOn`、`parallel()`、`refreshParallel()`、`parallelFlag`；`ownTask()` 改为 `shownTask.value?.first == _ui.value.conversationId`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatSession.kt:112-127`（删 `parallelOn`、`parallel()`、`refreshParallel()`、`parallelFlag`；`ownTask()` 改为 `shownTask.value?.first == _ui.value.conversationId`）
 - Modify: `ChatViewModel.kt:102-103`（删 `parallelFlag` 参数）、`:355`（删不分对话套状态的 collect）、`:356`（去掉 `session.parallel()` 条件）、`:427`（删 `canSwitch()` 及调用方的灰掉逻辑，调用方按「恒可切」简化）
 - Modify: `ChatConversationOps.kt`（`switchTo` 删串行回退；`openConversation` 直接 `return switchTo(id)` 之后的串行代码删掉，保留开头 `deskParent` 与 `clearUnnumberedMainChoice`；`newConversation` 只留并行分支；`:323` 恒 `store.newConversation()`）
 - Modify: `ChatSendOps.kt:307-…`（删「等前一个任务做完」整段及 `pendingStart` 若因此无用）、`:428`（`act` 只留 scoped 路径，删 `serial` 参数并改所有调用点）
 - Modify: `ChatLiveFollow.kt:240`（恒 `unpark(id)`）
-- Modify: `MikaApp.kt:581`（删 `parallelFlag = …`）
+- Modify: `VexiaZovexApp.kt:581`（删 `parallelFlag = …`）
 - Modify: `res/values*/` 删 `chat_wait_previous_task`（若无其他引用）
 - Modify: PR #928 加的 `DrawerBusyHint.kt` 不在 main 上，不涉及；侧栏/顶栏里依 `canSwitch()` 的 `enabled` 改为恒 true 或删参数（`grep -rn "canSwitch" app/src/main`）
 - Test: `ChatViewModelTest.kt`、`DeskChatOpsTest.kt`
@@ -171,9 +171,9 @@
 ### Task 6: 设置与开关
 
 **Files:**
-- Modify: `core/src/main/kotlin/com/wangzan101/mika/core/agent/SpeedFlags.kt:10,19,51`（删 `parallelTasks`；解析时旧存储里的键被忽略）
-- Modify: `app/src/main/java/com/wangzan101/mika/settings/ui/DeveloperOptionsScreen.kt:38`（删开关行）；删字符串 `dev_parallel`、`dev_parallel_sub`
-- Modify: `app/src/main/java/com/wangzan101/mika/settings/ui/SettingsScreen.kt:193,257-262`（`parallel` 恒为 `ParallelSetting(parallelMax, detect(sdk, lowRam, parallelMax))`，删 `runtimeLimit` 相关第二块屏判断）
+- Modify: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/agent/SpeedFlags.kt:10,19,51`（删 `parallelTasks`；解析时旧存储里的键被忽略）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/settings/ui/DeveloperOptionsScreen.kt:38`（删开关行）；删字符串 `dev_parallel`、`dev_parallel_sub`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/settings/ui/SettingsScreen.kt:193,257-262`（`parallel` 恒为 `ParallelSetting(parallelMax, detect(sdk, lowRam, parallelMax))`，删 `runtimeLimit` 相关第二块屏判断）
 - Modify: `DuringWorkScreen.kt` 的 `parallel: ParallelSetting?` 改为非空（若只有这一个调用方）
 - Modify: `res/values*/strings_settings.xml` 的 `settings_parallel`、`settings_parallel_sub` 改为 Global Constraints 里的文案；`strings_task.xml` 的 `parallel_needs_14`、`parallel_low_ram` 改成说「同时操作手机」（中文：「同时操作手机需要安卓 14 或更新的系统」「这台手机内存较小，一次只操作一个 App」）
 - Modify: `FeatureFlags.kt:60` KDoc 改为座位含义

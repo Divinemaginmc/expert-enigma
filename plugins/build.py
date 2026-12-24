@@ -42,7 +42,7 @@ REQUIRED_KEYS = ("id", "version")
 # SemVer。手写的清单写成 "com.example/x" 或 "1.0" 时,App 是拒收的(invalid_id /
 # invalid_version),而打包这边原来会拿它去拼路径 —— 拼出来的要么是跑出错外的栈,要么把
 # 产物写到 dist 外面,两种都比一句人话难查。正则抄的是 PluginManifest.ID 和 SemVer.RE。
-ID_PATTERN = re.compile(r"^[a-z0-9]+(\.[a-z0-9_-]+)+$")
+ID_PATTERN = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_-]+)+$")
 VERSION_PATTERN = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?"

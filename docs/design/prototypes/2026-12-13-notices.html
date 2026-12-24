@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>读取通知只留开关、值得提醒和读哪些 App：归纳出来的东西交给 Mika 自己用</title><style>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>读取通知只留开关、值得提醒和读哪些 App：归纳出来的东西交给 Vexia Zovex 自己用</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;background:#e4e4e8;color:#1C1C1E;padding:28px 32px 80px}
 h1{font-size:22px;font-weight:600;margin-bottom:6px}
@@ -77,19 +77,19 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 .empty{padding:18px 16px;text-align:center;color:#9A9BA3;font-size:14.5px}
 .note{display:flex;align-items:center;gap:10px;font-size:13px;color:#9A9BA3;padding:4px 20px;line-height:18px}.note span{flex:1}.note b{color:#1C1C1E;font-weight:500}.note.f-del{background:#FBEBEA;text-decoration:line-through}.note.f-new{background:#EAF5EC}.note.f-chg{background:#FBF3E2}
 </style></head><body>
-<h1>读取通知只留开关、值得提醒和读哪些 App：归纳出来的东西交给 Mika 自己用</h1>
-<div class="lead">读取通知替你看通知：挑出值得提醒的放在胶囊上，原文存两天、写成每天每周每月的归纳，任务里你一问「今天谁找过我」它自己去查。页面上除了开关和读哪些 App，还摆着「Mika 知道了什么」（归纳、话题、联系人、清除，一整套内部的东西）、打开时的模型确认框和一大段详细说明。改后只留你要拿主意的。</div>
-<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Mika 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
+<h1>读取通知只留开关、值得提醒和读哪些 App：归纳出来的东西交给 Vexia Zovex 自己用</h1>
+<div class="lead">读取通知替你看通知：挑出值得提醒的放在胶囊上，原文存两天、写成每天每周每月的归纳，任务里你一问「今天谁找过我」它自己去查。页面上除了开关和读哪些 App，还摆着「Vexia Zovex 知道了什么」（归纳、话题、联系人、清除，一整套内部的东西）、打开时的模型确认框和一大段详细说明。改后只留你要拿主意的。</div>
+<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Vexia Zovex 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
 <div class="total" id="total" style="display:none"></div>
 <div class="toc" id="toc" style="display:none"></div>
 <div id="root"></div>
 <section><h2>改后</h2><div class="keep">
 <b>读取通知页</b>：开关和一行状态（没授权时一个「授权」按钮；没配模型时写一句去配）；值得提醒（有没看的才出现）；读哪些 App（写个数）；页尾一句「通知文字会发给你选的模型，原文存在手机上最多 2 天」。<br>
-<b>Mika 知道了什么</b>：整页去掉，连同每天、每周、每月的归纳、话题（合并）、联系人（改关系）、按 App 清除、全部清除。归纳照旧在后台写、照旧给判定和任务里的 <code>notices_read</code> 用；你想知道就在对话里问。<br>
+<b>Vexia Zovex 知道了什么</b>：整页去掉，连同每天、每周、每月的归纳、话题（合并）、联系人（改关系）、按 App 清除、全部清除。归纳照旧在后台写、照旧给判定和任务里的 <code>notices_read</code> 用；你想知道就在对话里问。<br>
 <b>关掉开关</b>：不再读、不再发；存着的原文、没处理完的通知，<b>连同归纳出的话题、联系人和各级归纳一起删掉</b>（原来只删原文）。系统的通知使用权照旧要你自己去系统设置收回。<br>
 <b>模型确认框（要你定）</b>：打开时不再弹「把通知发给模型？」，直接用你在模型页选好的模型（有轻量模型用轻量模型）；「还没确认把通知发给哪个模型」这条状态跟着去掉。<br>
 <b>详细说明</b>：弹框去掉，内容留在开发文档。<br>
-<b>不动的</b>：读哪些 App 子页、自动勾选、值得提醒、胶囊上的条数和点开写成消息、每日 Token 上限由 Mika 定、敏感类推断不做、开发者选项里的「读取通知诊断」。
+<b>不动的</b>：读哪些 App 子页、自动勾选、值得提醒、胶囊上的条数和点开写成消息、每日 Token 上限由 Vexia Zovex 定、敏感类推断不做、开发者选项里的「读取通知诊断」。
 </div></section>
 <script>
 const IC={
@@ -149,12 +149,12 @@ const r=(i,t,s,k,v,f,n)=>({i,t,s,k,v,f,n});
 const BT=(v,f,n)=>({k:'btns',v,f,n});
 const PAGES=[
 {id:'main',title:'读取通知',h:'读取通知页',
- note:'Mika 知道了什么、详细说明去掉；状态行里「还没确认模型」跟着确认框去掉。',
+ note:'Vexia Zovex 知道了什么、详细说明去掉；状态行里「还没确认模型」跟着确认框去掉。',
  groups:[
  {rows:[r('','开启','','on'),r('','正在工作 · 今天收到 37 条通知','','val')]},
  {l:'',rows:[r('','值得提醒（3）','看过 12 · 没看就处理了 2','nav')]},
  {l:'',rows:[r('','读哪些 App','','nav','5 个')]},
- {l:'',f:'def',n:'整页去掉，归纳照旧给 Mika 用',rows:[r('','Mika 知道了什么','话题 12 · 联系人 8','nav','','def','')]},
+ {l:'',f:'def',n:'整页去掉，归纳照旧给 Vexia Zovex 用',rows:[r('','Vexia Zovex 知道了什么','话题 12 · 联系人 8','nav','','def','')]},
  {rows:[Object.assign(r('','通知文字会发给你确认过的模型；原文加密存在手机上，最多 2 天。','','val','','chg','改成「发给你选的模型」'),{rn:'通知文字会发给你选的模型；原文加密存在手机上，最多 2 天。'}),r('','详细说明','','act','','del','')]}
  ]},
 {id:'status',title:'读取通知',h:'状态行的几种情况',
@@ -169,8 +169,8 @@ const PAGES=[
  groups:[{rows:[
   r('','把通知发给模型？','你选的 App 的通知文字（标题、正文和最近的消息）会发给 DeepSeek 的模型 deepseek-chat，用来判定哪些值得提醒，并从中归纳简短的话题，以及和你聊天的人和群的名字、猜测的关系……','val','','def','要你定：去掉'),
   r('','确认','','act','','def',''),r('','取消','','act','','def','')]}]},
-{id:'known',title:'Mika 知道了什么',h:'Mika 知道了什么（现在）',
- gone:['这一页去掉','归纳、话题、联系人照旧在后台给 Mika 用；关掉开关时一起删'],
+{id:'known',title:'Vexia Zovex 知道了什么',h:'Vexia Zovex 知道了什么（现在）',
+ gone:['这一页去掉','归纳、话题、联系人照旧在后台给 Vexia Zovex 用；关掉开关时一起删'],
  note:'每一层都能点进去：某一天的每条归纳、某条归纳的来源、话题合并、联系人改关系、按 App 清除。',
  groups:[
  {l:'每天',rows:[r('','今天','14 条 · 微信、短信','nav','','del',''),r('','昨天','22 条 · 微信、钉钉','nav','','del',''),r('','还有 5 天','','act','','del','')]},
@@ -183,7 +183,7 @@ const PAGES=[
  note:'发哪些字段、带最多 30 个话题名、日周月归纳怎么写……是给开发者看的，留在开发文档。',
  groups:[{rows:[r('','详细说明','发给模型的：你选的 App 的通知标题、正文和最近的消息，一次只发一个 App 的，发给你确认过的那个模型；另带 App 包名、是群聊还是私聊、每条通知你点开还是划掉了，以及最多 30 个已有话题的名字……','val','','del','弹框去掉'),r('','知道了','','act','','del','')]}]}
 ];
-const TAGTXT={del:'删',dev:'挪走',def:'Mika 自己管',move:'挪走',chg:'改',new:'新'};
+const TAGTXT={del:'删',dev:'挪走',def:'Vexia Zovex 自己管',move:'挪走',chg:'改',new:'新'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function trail(x){
  if(x.k==='on'||x.k==='off')return `<span class="sw ${x.k}"><i></i></span>`;

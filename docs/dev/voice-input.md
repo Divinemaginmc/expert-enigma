@@ -53,17 +53,17 @@
   通常只有一个服务时仍只试默认入口。
   对 `SystemSpeech.serviceCompatibility` 限定的设备(设备档案认出安卓 14 起的 HyperOS),即使只登记一个服务也保留点名候选,默认入口回客户端错误、手还按着且尚未听到字时改试下一个;松开或已有文字时只收尾,不再新开录音。
   客户端初始化失败说明「自带识别未能启动」,不再归为麦克风被占用。
-  诊断信息的 `[Speech]` 一段列出选择、自带识别的情况和手机上登记的识别服务(组件名、开不开放、要的权限)。 Mika 是默认数字助理时,系统的默认识别是 Mika 的占位服务,这时不试默认入口、直接点名试其余的(`SystemSpeech.defaultIsSelf`,见 [assistant.md](assistant.md))。
+  诊断信息的 `[Speech]` 一段列出选择、自带识别的情况和手机上登记的识别服务(组件名、开不开放、要的权限)。 Vexia Zovex 是默认数字助理时,系统的默认识别是 Vexia Zovex 的占位服务,这时不试默认入口、直接点名试其余的(`SystemSpeech.defaultIsSelf`,见 [assistant.md](assistant.md))。
 - **服务商转文字与记住的方式**:`Transcriber` 按 `TranscribeMethod` 发请求,只按协议、不按模型名特判,报错走和对话模型同一套 `ModelHttp` 映射。
   五种形态:音频转写接口上传文件(`TranscribeMethod.AudioTranscriptions`)、对话接口里裸 base64 的 `input_audio` 加一句转写指令(`TranscribeMethod.ChatInputAudio`)、同样但 `data` 用 data URI(`TranscribeMethod.ChatInputAudioUri`)、Gemini 的 inline 数据(`TranscribeMethod.GeminiInline`)、对话接口里 data URI 的 `input_audio` 且只发音频不带指令(`TranscribeMethod.ChatInputAudioOnly`)。
   方法(`method`)是选择的一部分:旧选择里存的 `SpeechChoice.Provider.method` 迁移进目录时映射成 `SttBinding`(音频转写/裸 base64/URI/Gemini 各自对应一种绑定),运行时适配器再从绑定得出 `TranscribeMethod`(`ProviderSttAdapter.spec`),每次转写直接用它,不再按模型名猜。
   枚举只能往后加、不能改名或删,旧设置才读得回来。
   设置页选模型即触发试转,通了才选上并返回;列表里没有的可以手填模型名。
 - **点名服务的前台能力兼容**:只在上述限定构建的点名路径上,由 `SpeechServiceLease` 暂时绑定调用方本来就有权访问的公开服务,携带调用方已有的前台能力;识别仍经 `SpeechRecognizer`,不调用私有 Binder 协议,不更改系统默认服务或权限。连接建立后才开始听,连接同样限时3秒;松开时若还没连上就结束,正常识别则等最终结果/收尾超时后再解绑。切换、失败、取消都清连接,旧识别器和旧连接的迟到回调不能作用于新会话。
-- **识别服务自己没有录音权限**:识别服务是另一个应用,有它自己的录音权限;Mika 的给了、它的没给,它照样录不了音,报的是「没有权限」。
-  这时让用户去 Mika 的权限页是指错了地方。
-  `SystemSpeechSession` 收到这个错误时问 `SpeechServiceMic.missing`:Mika 自己有录音权限、这次用的是哪个服务认得出来(点名的就是它;没点名的看系统设的默认识别服务;本机识别认不出来,不拿登记的第一个去猜)、那个应用申请了录音权限却没拿到——三样都确定才报 `SpeechFailure.ServiceNoPermission`,带着它的包名和系统里的名字;有一样不确定就照原来的 `NoPermission`。
-  对话页弹的说明写明是哪个应用缺权限,「去设置」打开的是它的应用详情页(打不开时提示到系统的应用管理里找);悬浮胶囊给一句提示、点了回 Mika。
+- **识别服务自己没有录音权限**:识别服务是另一个应用,有它自己的录音权限;Vexia Zovex 的给了、它的没给,它照样录不了音,报的是「没有权限」。
+  这时让用户去 Vexia Zovex 的权限页是指错了地方。
+  `SystemSpeechSession` 收到这个错误时问 `SpeechServiceMic.missing`:Vexia Zovex 自己有录音权限、这次用的是哪个服务认得出来(点名的就是它;没点名的看系统设的默认识别服务;本机识别认不出来,不拿登记的第一个去猜)、那个应用申请了录音权限却没拿到——三样都确定才报 `SpeechFailure.ServiceNoPermission`,带着它的包名和系统里的名字;有一样不确定就照原来的 `NoPermission`。
+  对话页弹的说明写明是哪个应用缺权限,「去设置」打开的是它的应用详情页(打不开时提示到系统的应用管理里找);悬浮胶囊给一句提示、点了回 Vexia Zovex。
   只查询,不替别的应用申请或授予权限;回来后不自己重新录音,下次按住时重新判断。
   诊断信息的 `[Speech]` 一段另写出系统设的默认识别服务,和每个登记的服务自己的录音权限。
 
@@ -82,10 +82,10 @@
 - **听到的字太多**:按着时卡片里放不下(输入框 6 行、胶囊 5 行)时,按真实排版量行数,从前面去掉已经说完的整句(句号、问号等之后断开)、前面加「…」,最新的字一直看得见;只剩还在说的那句也放不下时留它的末尾(`VoiceCopy.fitHeard`;显示的那段在 `voice/ui/VoiceHold.kt`,输入框和胶囊共用)。只改显示,交出去的文字不变。
 - **60 秒封顶**:输入框和胶囊都是一次最多听 60 秒(`MAX_MS`),到点当松开处理,不会憋着不发;输入框最后 10 秒卡片右下角倒数。`HoldToTalk.tick` 到点调 `release`,因为录音到点自己停、不另外通知,不收尾字就丢了。例外是边说边传、不攒整段录音的会话(`SpeechSession.unlimited`,目前是「千问实时语音识别」的自建和百炼):按住多久都行,不倒数、不到点收尾,录音器也不留整段录音(`PcmRecorder` 的 `unbounded`);字太多时预览按上一条去掉前面说完的句子。
 - **录音权限**:只在第一次按住时才要(`RECORD_AUDIO`)。
-  输入框里:没有权限时弹系统框;拒过且系统不再弹框时,改弹说明,按钮直达系统里 Mika 的权限页。
-  已经允许录音、识别服务仍报没有权限,或报录音出错(`ERROR_AUDIO`,`SpeechFailure.AudioError`)时,改弹另一则说明:快捷设置里的麦克风使用总开关(安卓 12 起)有没有关、系统权限管理里 Mika 的麦克风有没有被单独关掉,也可能正被别的应用占用;按钮仍打开系统里 Mika 的应用详情。
+  输入框里:没有权限时弹系统框;拒过且系统不再弹框时,改弹说明,按钮直达系统里 Vexia Zovex 的权限页。
+  已经允许录音、识别服务仍报没有权限,或报录音出错(`ERROR_AUDIO`,`SpeechFailure.AudioError`)时,改弹另一则说明:快捷设置里的麦克风使用总开关(安卓 12 起)有没有关、系统权限管理里 Vexia Zovex 的麦克风有没有被单独关掉,也可能正被别的应用占用;按钮仍打开系统里 Vexia Zovex 的应用详情。
   识别服务报客户端出错、开始听时抛错、服务商那条路的录音起不来,照旧只提示麦克风可能被别的应用占着。
-  胶囊里:没有权限不开始,弹一条提示、点开回 Mika(`capsule_voice_need_mic`)去授权。
+  胶囊里:没有权限不开始,弹一条提示、点开回 Vexia Zovex(`capsule_voice_need_mic`)去授权。
   `VoiceInput.start` 在没权限、引擎用不了时返回只发一个 `Failed` 的会话,界面按同一套失败处理,不用各自判断。
 
 ## 本机离线识别(语音包)
@@ -94,7 +94,7 @@
 
 - **识别库**:sherpa-onnx 2.0.3 静态链接 onnxruntime 的 AAR,放在 `app/libs/`(校验值见 `app/libs/README.md`),打包时排除 arm64-v8a 以外的 sherpa/onnxruntime 库。模型权重不进 APK,也不从网络下载可执行代码。
 - **清单**(`voice/ondevice/VoicePackCatalog.kt`):随 APK 发布的 `assets/voice-models/catalog.json` 是唯一的信任锚,App 不从网络读清单。
-  顶层是 `schema`(当前 1,对不上算打包错误)、`release`(Mika 仓库 `voice-models-v1` 发布的下载前缀)和 `packs`。
+  顶层是 `schema`(当前 1,对不上算打包错误)、`release`(Vexia Zovex 仓库 `voice-models-v1` 发布的下载前缀)和 `packs`。
   每个包:`id`、`version`、`backend`(推理后端,如 `sherpa-onnx`)、`family`(后端里的模型类型:`sense_voice`、`whisper`、`dolphin`)、`displayName`、`languages`(模型能识别的语言,ISO 639 语言部分)、`recommendedFor`(推荐给哪些界面语言,`AppLanguage` 的代码)、`files`(每个文件的 `name`、`role`、`size`、`sha256`;不在 `upstream + name` 的文件另带绝对地址 `url`,如许可证原文)、`license`(`name`、`file`、`attribution`)、`upstream`(HuggingFace 固定提交的 `resolve/<提交>/` 目录)。
   许可证文件也是 `files` 里的一项,一起校验、一起安装。
   解析时丢掉后端不在注册表里、`supports(family)` 为假、或包 id/文件名不是安全单段名字的包,其余照常。

@@ -19,7 +19,7 @@
 
 - `kind=notifications` 读通知栏里现有的通知。通知访问连着时从监听服务读，与主动能力开没开无关；没连上时，由内置助手跑 `dumpsys notification --noredact` 去读。
 - `kind=system_audio` 录手机正在放的声音，`seconds` 为 1–600 秒。内置助手以 shell 身份向 media_projection 服务要一个投屏（不弹框），用 AudioPlaybackCapture 录，扬声器照常出声；拿不到投屏时退回 REMOTE_SUBMIX，录音期间扬声器可能没声。安卓 14 的荣耀真机上 shell 没有 MANAGE_MEDIA_PROJECTION，走的就是 REMOTE_SUBMIX。
-  - 录好的 WAV 存在「音乐/Mika」里，模型用 copy_media_to_workspace 拷进工作区，再交给 audio_transcribe 转写。
+  - 录好的 WAV 存在「音乐/Vexia Zovex」里，模型用 copy_media_to_workspace 拷进工作区，再交给 audio_transcribe 转写。
   - 声明了不许被录（allowAudioPlaybackCapture=false）的 App，它的声音录不到。
 
 ## 权限：增强，不退步
@@ -27,7 +27,7 @@
 - 清单里声明了所需权限（READ_SMS、SEND_SMS、通话记录、联系人、位置、媒体、MANAGE_EXTERNAL_STORAGE、PACKAGE_USAGE_STATS、WRITE_SETTINGS、QUERY_ALL_PACKAGES、health.*）。
 - 每次调用前，`ShellBroker.ensure` 让内置助手（无线调试或 Shizuku 的 shell 身份）用 `pm grant` 或 `appops set` 补上缺的权限。授上一次后，之后不再经过助手。
 - 权限操作（appops）设过一次就记下，之后不再经过助手；读写碰到 SecurityException 时不信这个记录，再补一次、再试一次（用户或系统可能把它又关掉了）。
-- 读已装应用（`apps`、`app_storage`）时，列表里只有 Mika 自己不算读到：任何安卓上至少还有系统组件，只看得见自己说明系统不让读应用列表。这时抛 SecurityException，走上面的补授权重试，仍不行报 `permission_missing`。
+- 读已装应用（`apps`、`app_storage`）时，列表里只有 Vexia Zovex 自己不算读到：任何安卓上至少还有系统组件，只看得见自己说明系统不让读应用列表。这时抛 SecurityException，走上面的补授权重试，仍不行报 `permission_missing`。
 - 有的系统另加「读取应用列表」运行时权限（`com.android.permission.GET_INSTALLED_APPS`，努比亚、小米等）：系统里定义了这项权限时，`Apps`、`Usage` 两组把它算进去，由助手 `pm grant` 补上；原版安卓没有这项权限，不算。努比亚安卓 16 上实测：没授权时 `getInstalledApplications` 只返回自己，`queryIntentActivities`（桌面入口）不受影响。
 - 内置助手每次连上，`PhoneDataAutoGrant` 就经它把各组权限一次补齐，不占设置里的一行。
 - 标准接口写不进去的，改由助手以 shell 身份去做，例如非默认短信 App 写短信库、`settings put`、`svc`、`pm`、`cmd`、`dumpsys notification`。

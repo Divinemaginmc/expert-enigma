@@ -5,7 +5,7 @@
 
 ## 意图与为什么
 
-手机操作目前强依赖「Mika 自己的隐藏虚拟屏」:App 开在虚拟屏上、无障碍读虚拟屏窗口、输入注入到虚拟屏。这套虚拟屏只在 Android 12(API 31)及以上、且 shell 能以非 root 身份建屏时可用(需要 `ADD_TRUSTED_DISPLAY`、`OWN_DISPLAY_GROUP` 等可信屏能力)。结果是:
+手机操作目前强依赖「Vexia Zovex 自己的隐藏虚拟屏」:App 开在虚拟屏上、无障碍读虚拟屏窗口、输入注入到虚拟屏。这套虚拟屏只在 Android 12(API 31)及以上、且 shell 能以非 root 身份建屏时可用(需要 `ADD_TRUSTED_DISPLAY`、`OWN_DISPLAY_GROUP` 等可信屏能力)。结果是:
 
 - App 本身最低支持 Android 10(`minSdk 29`),但 **Android 10 / 11 完全做不了手机任务**——`connectPhone` 直接抛 `TOO_OLD`。
 - 即便在 Android 12+,**Shizuku root 模式**下 UserService 是 uid 0,也建不了虚拟屏。

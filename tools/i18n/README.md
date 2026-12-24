@@ -23,7 +23,7 @@ Exit codes are **0** for success, **1** for reported translation differences and
 This tool does **not** replace `app/src/test/.../StringResourcesTest.kt`. The JVM tests remain authoritative for exact placeholder sets where applicable, CLDR plural categories and app language registration. Folder discovery alone cannot prove that a language is registered by the app. Run the JVM tests after editing translations:
 
 ```sh
-./gradlew :app:testDebugUnitTest --tests 'com.wangzan101.mika.i18n.StringResourcesTest'
+./gradlew :app:testDebugUnitTest --tests 'com.wangzan101.vexia_zovex.i18n.StringResourcesTest'
 ```
 
 ## Reference CSV

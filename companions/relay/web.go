@@ -47,7 +47,7 @@ func normalizeLanguage(tag string) string {
 	return ""
 }
 func pageLanguage(r *http.Request) string {
-	if c, err := r.Cookie("mika_language"); err == nil && translations[c.Value] != nil {
+	if c, err := r.Cookie("vexia_zovex_language"); err == nil && translations[c.Value] != nil {
 		return c.Value
 	}
 	type choice struct {
@@ -88,7 +88,7 @@ func (g *gateway) render(w http.ResponseWriter, r *http.Request, status int, mes
 	lang := pageLanguage(r)
 	data := pageData{Lang: lang, Copy: translations[lang], Message: message, Code: code, Bad: bad, Confirm: confirm}
 	data.Preference = "auto"
-	if c, err := r.Cookie("mika_language"); err == nil && translations[c.Value] != nil {
+	if c, err := r.Cookie("vexia_zovex_language"); err == nil && translations[c.Value] != nil {
 		data.Preference = c.Value
 	}
 	var b bytes.Buffer
@@ -145,7 +145,7 @@ func (g *gateway) language(w http.ResponseWriter, r *http.Request) {
 		failure(w, 400, "invalid_language")
 		return
 	}
-	cookie := &http.Cookie{Name: "mika_language", Value: lang, Path: "/", Secure: strings.HasPrefix(g.base, "https://"), HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 365 * 24 * 60 * 60}
+	cookie := &http.Cookie{Name: "vexia_zovex_language", Value: lang, Path: "/", Secure: strings.HasPrefix(g.base, "https://"), HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 365 * 24 * 60 * 60}
 	if lang == "auto" {
 		cookie.MaxAge = -1
 	}
@@ -207,7 +207,7 @@ func (g *gateway) admin(w http.ResponseWriter, r *http.Request) {
 }
 
 // oauthUnavailable answers the consent page when the phone cannot: offline, remote access off, or an
-// older Mika that does not serve OAuth. It is plain HTML so the browser shows something readable.
+// older Vexia Zovex that does not serve OAuth. It is plain HTML so the browser shows something readable.
 func oauthUnavailable(w http.ResponseWriter, r *http.Request, status int, code string) {
 	lang := pageLanguage(r)
 	words := translations[lang]
@@ -220,7 +220,7 @@ func oauthUnavailable(w http.ResponseWriter, r *http.Request, status int, code s
 		`<title>` + template.HTMLEscapeString(words["oauthOfflineTitle"]) + `</title><style>` +
 		`body{margin:0;font-family:-apple-system,"PingFang SC","Noto Sans SC",Roboto,sans-serif;background:#F2F2F5;color:#1C1C1E;line-height:1.5}` +
 		`main{max-width:420px;margin:0 auto;padding:40px 22px}p{font-size:13px;color:#8A8B93}.brand{margin-bottom:18px}h1{font-size:20px;font-weight:600;margin:0 0 8px}` +
-		`@media (prefers-color-scheme:dark){body{background:#000;color:#F2F2F5}}</style></head><body><main><p class="brand">Mika</p><h1>` +
+		`@media (prefers-color-scheme:dark){body{background:#000;color:#F2F2F5}}</style></head><body><main><p class="brand">Vexia Zovex</p><h1>` +
 		template.HTMLEscapeString(words["oauthOfflineTitle"]) + `</h1><p>` + template.HTMLEscapeString(body) + `</p></main></body></html>`
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Language", lang)

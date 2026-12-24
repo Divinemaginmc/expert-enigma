@@ -189,7 +189,7 @@ class FilenameFieldTest(BrokenManifestTest):
 
     def test_the_real_plugins_still_build(self):
         # 卡形状不能把仓库里现有的插件挡在外面:两个官方插件的清单都要过。
-        for name in ("com.mika.purge-lite", "mika.translate"):
+        for name in ("com.vexia_zovex.purge-lite", "vexia_zovex.translate"):
             manifest = os.path.join(os.path.dirname(os.path.abspath(__file__)), name, "manifest.json")
             self.assertTrue(os.path.isfile(manifest), manifest)
             with open(manifest, encoding="utf-8") as f:

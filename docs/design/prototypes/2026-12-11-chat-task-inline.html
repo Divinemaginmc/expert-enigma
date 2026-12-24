@@ -266,7 +266,7 @@ function taskCard(t, state){
       <span class="chev" style="transform:rotate(${open?180:0}deg)">${I.chev}</span>
     </div>
     ${need ? `<div class="tb"><div class="ask"><div class="q">${t.ask.q}</div><div class="qd">${t.ask.d}</div>
-        <div class="btns"><button class="btn pri" onclick="go('done')">只同意这一次</button><button class="btn" onclick="toast('任务停在这里,Mika 会说明没付款')">不同意</button></div></div></div>` : ''}
+        <div class="btns"><button class="btn pri" onclick="go('done')">只同意这一次</button><button class="btn" onclick="toast('任务停在这里,Vexia Zovex 会说明没付款')">不同意</button></div></div></div>` : ''}
     ${open ? `<div class="tb">${stepsHtml(t,state)}</div>` : ''}
     <div class="tf"><button class="stop" onclick="toast('停止这件事')">停止</button><button class="det" onclick="toast('进运行记录(详细过程)')">查看过程 ›</button></div>
   </div>`;
@@ -348,7 +348,7 @@ function screen(){
     <div class="topfade"></div>
     <div class="top">
       <div class="tgrp glass"><button class="rb">${I.menu}</button><button class="rb">${I.edit}</button></div>
-      <div class="tpill glass"><b>Mika</b>${sub}</div>
+      <div class="tpill glass"><b>Vexia Zovex</b>${sub}</div>
       <div class="tgrp glass"><button class="rb">${I.phone}</button><button class="rb" onclick="S.menu=!S.menu;render()">${I.more}</button></div>
     </div>
     ${menu}
@@ -386,7 +386,7 @@ const NOTES = {
     ask:[], tryit:'往上滚,看底部胶囊怎么合并两件事。'},
   menu:{t:'6. 顶栏与 ⋯ 菜单', d:'只删真正重复的入口,别的不动。',
     before:['「新对话」有三处:顶栏铅笔、⋯ 菜单第一项、侧栏'],
-    after:['⋯ 菜单去掉「新对话」(顶栏铅笔和侧栏都还在)','顶栏电话图标是「和 Mika 语音通话」,侧栏「AI 电话」是让 AI 给别人打电话,两者不是重复,保留','输入栏里的模型标签和「＋」面板里的「换模型」先不动,等你定'],
+    after:['⋯ 菜单去掉「新对话」(顶栏铅笔和侧栏都还在)','顶栏电话图标是「和 Vexia Zovex 语音通话」,侧栏「AI 电话」是让 AI 给别人打电话,两者不是重复,保留','输入栏里的模型标签和「＋」面板里的「换模型」先不动,等你定'],
     ask:['输入栏里的模型标签要不要只留在「＋」面板里?'], tryit:'点右上角 ⋯ 看菜单;切到「改前」对比。'},
 };
 function notes(){

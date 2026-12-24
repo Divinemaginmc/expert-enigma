@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 用户在「语言与外观」里从相册选一张图，App 内和悬浮胶囊的 Mika 标志当场换成它，可恢复默认；关于页保持原 logo。
+**Goal:** 用户在「语言与外观」里从相册选一张图，App 内和悬浮胶囊的 Vexia Zovex 标志当场换成它，可恢复默认；关于页保持原 logo。
 
-**Architecture:** 照搬背景图片（`ui/theme/SkinImage.kt`）：图存 `files/logo/logo.webp`，`FeatureFlags` 存版本号并提供变化流；一个 `rememberMikaLogoPainter()` 按版本号读图，没有就用 `R.drawable.mika_launcher_art`，所有要跟着换的地方都用它。
+**Architecture:** 照搬背景图片（`ui/theme/SkinImage.kt`）：图存 `files/logo/logo.webp`，`FeatureFlags` 存版本号并提供变化流；一个 `rememberVexiaZovexLogoPainter()` 按版本号读图，没有就用 `R.drawable.vexia_zovex_launcher_art`，所有要跟着换的地方都用它。
 
 **Tech Stack:** Kotlin、Jetpack Compose、`ImageDecoder`、SharedPreferences（`FeatureFlags`）、JUnit（app 单元测试用 `FeatureFlagsCapsuleTest.MemoryPrefs`）。
 
@@ -31,10 +31,10 @@
 ### Task 1: 存储——版本号与导入
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/settings/FeatureFlags.kt`（挨着 skin 那段加；companion 里加键）
-- Create: `app/src/main/java/com/wangzan101/mika/ui/theme/LogoImage.kt`
-- Test: `app/src/test/java/com/wangzan101/mika/settings/FeatureFlagsLogoTest.kt`
-- Test: `app/src/test/java/com/wangzan101/mika/ui/theme/LogoImageTest.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/settings/FeatureFlags.kt`（挨着 skin 那段加；companion 里加键）
+- Create: `app/src/main/java/com/wangzan101/vexia_zovex/ui/theme/LogoImage.kt`
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/settings/FeatureFlagsLogoTest.kt`
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/ui/theme/LogoImageTest.kt`
 
 **Interfaces:**
 - Produces（`FeatureFlags`）：`fun logoVersion(): Long`、`fun logoVersionChanges(): Flow<Long>`（`callbackFlow` + `distinctUntilChanged`，同 `skinChanges`）、`fun setLogoVersion(version: Long)`（`commit()`）。
@@ -80,27 +80,27 @@ Expected: PASS
 - [ ] **Step 5: 提交**
 
 ```bash
-git add app/src/main/java/com/wangzan101/mika/settings/FeatureFlags.kt app/src/main/java/com/wangzan101/mika/ui/theme/LogoImage.kt app/src/test/java/com/wangzan101/mika/settings/FeatureFlagsLogoTest.kt app/src/test/java/com/wangzan101/mika/ui/theme/LogoImageTest.kt
+git add app/src/main/java/com/wangzan101/vexia_zovex/settings/FeatureFlags.kt app/src/main/java/com/wangzan101/vexia_zovex/ui/theme/LogoImage.kt app/src/test/java/com/wangzan101/vexia_zovex/settings/FeatureFlagsLogoTest.kt app/src/test/java/com/wangzan101/vexia_zovex/ui/theme/LogoImageTest.kt
 git commit -m "自定义 logo：存图与版本号"
 ```
 
 ### Task 2: 显示——各处换用可变 logo
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/ui/components/Logo.kt`
-- Modify: `app/src/main/java/com/wangzan101/mika/chat/ui/AppNebula.kt:93`
-- Modify: `app/src/main/java/com/wangzan101/mika/setup/ui/WelcomeScreen.kt:54`
-- 不改：`app/src/main/java/com/wangzan101/mika/about/ui/AboutScreen.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/ui/components/Logo.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/AppNebula.kt:93`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/setup/ui/WelcomeScreen.kt:54`
+- 不改：`app/src/main/java/com/wangzan101/vexia_zovex/about/ui/AboutScreen.kt`
 
 **Interfaces:**
 - Consumes：Task 1 的 `FeatureFlags.logoVersionChanges()`、`LogoImage.load(...)`。
-- Produces：`@Composable fun rememberMikaLogoPainter(): Painter`（在 `Logo.kt`）。`MikaLogo` 签名不变。
+- Produces：`@Composable fun rememberVexiaZovexLogoPainter(): Painter`（在 `Logo.kt`）。`VexiaZovexLogo` 签名不变。
 
-- [ ] **Step 1: 在 `Logo.kt` 加 `rememberMikaLogoPainter()`，`MikaLogo` 改用它**
+- [ ] **Step 1: 在 `Logo.kt` 加 `rememberVexiaZovexLogoPainter()`，`VexiaZovexLogo` 改用它**
 
-按版本号 `produceState` 在 IO 线程 `LogoImage.load`，拿到就 `BitmapPainter`，否则 `painterResource(R.drawable.mika_launcher_art)`。
+按版本号 `produceState` 在 IO 线程 `LogoImage.load`，拿到就 `BitmapPainter`，否则 `painterResource(R.drawable.vexia_zovex_launcher_art)`。
 
-- [ ] **Step 2: `AppNebula.kt`、`WelcomeScreen.kt` 的 `painterResource(R.drawable.mika_launcher_art)` 换成 `rememberMikaLogoPainter()`**
+- [ ] **Step 2: `AppNebula.kt`、`WelcomeScreen.kt` 的 `painterResource(R.drawable.vexia_zovex_launcher_art)` 换成 `rememberVexiaZovexLogoPainter()`**
 
 - [ ] **Step 3: 编译**
 
@@ -110,20 +110,20 @@ Expected: BUILD SUCCESSFUL
 - [ ] **Step 4: 提交**
 
 ```bash
-git add app/src/main/java/com/wangzan101/mika/ui/components/Logo.kt app/src/main/java/com/wangzan101/mika/chat/ui/AppNebula.kt app/src/main/java/com/wangzan101/mika/setup/ui/WelcomeScreen.kt
+git add app/src/main/java/com/wangzan101/vexia_zovex/ui/components/Logo.kt app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/AppNebula.kt app/src/main/java/com/wangzan101/vexia_zovex/setup/ui/WelcomeScreen.kt
 git commit -m "自定义 logo：App 内与悬浮胶囊跟着换"
 ```
 
 ### Task 3: 设置入口与真机验证
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/settings/ui/LanguageScreen.kt`（背景图片组之后）
-- Modify: `app/src/main/java/com/wangzan101/mika/settings/ui/SettingsFocusKey.kt`（加 `LOGO`）
-- Modify: `app/src/main/java/com/wangzan101/mika/settings/ui/SettingsSearchIndex.kt`（照 `BACKGROUND_SKIN` 那条加一条）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/settings/ui/LanguageScreen.kt`（背景图片组之后）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/settings/ui/SettingsFocusKey.kt`（加 `LOGO`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/settings/ui/SettingsSearchIndex.kt`（照 `BACKGROUND_SKIN` 那条加一条）
 - Modify: 13 个 `app/src/main/res/values*/strings_settings.xml`
 
 **Interfaces:**
-- Consumes：Task 1 的 `LogoImage.import/clear`、`FeatureFlags.logoVersionChanges()`；Task 2 的 `MikaLogo`。
+- Consumes：Task 1 的 `LogoImage.import/clear`、`FeatureFlags.logoVersionChanges()`；Task 2 的 `VexiaZovexLogo`。
 
 - [ ] **Step 1: 加字符串（中文原文；英文及其他语言照意翻译，繁体对应简体）**
 
@@ -138,7 +138,7 @@ git commit -m "自定义 logo：App 内与悬浮胶囊跟着换"
 
 - [ ] **Step 2: 在 `LanguageScreen` 加「Logo」组**
 
-一行：没换过 `logo_pick`，换过 `logo_change`，行尾 `MikaLogo(28.dp)` 预览；换过时再加一行 `logo_reset` 调 `LogoImage.clear`；组下 `FooterNote(logo_about)`。选图用 `PickVisualMedia.ImageOnly`，`import` 返回 false 时 Toast `logo_failed`。组加 `focusHighlightTarget(SettingsFocusKey.LOGO)`。
+一行：没换过 `logo_pick`，换过 `logo_change`，行尾 `VexiaZovexLogo(28.dp)` 预览；换过时再加一行 `logo_reset` 调 `LogoImage.clear`；组下 `FooterNote(logo_about)`。选图用 `PickVisualMedia.ImageOnly`，`import` 返回 false 时 Toast `logo_failed`。组加 `focusHighlightTarget(SettingsFocusKey.LOGO)`。
 
 - [ ] **Step 3: 跑字符串和设置相关测试**
 
@@ -152,6 +152,6 @@ Expected: PASS
 - [ ] **Step 5: 提交**
 
 ```bash
-git add app/src/main/java/com/wangzan101/mika/settings/ui app/src/main/res
+git add app/src/main/java/com/wangzan101/vexia_zovex/settings/ui app/src/main/res
 git commit -m "自定义 logo：语言与外观里可选图、恢复默认"
 ```

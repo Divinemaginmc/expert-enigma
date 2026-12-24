@@ -87,7 +87,7 @@
       <div class="status"><span>02:20</span><span>100%</span></div>
       <div class="top"><span class="back">‹</span><div class="t">配置模型</div></div>
       <div class="scroll">
-        <div class="lead">Mika 用你自己的模型服务商来思考。先连一家服务商，再给每件事选模型。</div>
+        <div class="lead">Vexia Zovex 用你自己的模型服务商来思考。先连一家服务商，再给每件事选模型。</div>
         <div class="search">⌕ 搜服务商名字</div>
         <div class="chips"><span class="chip on">全部</span><span class="chip">聊天</span><span class="chip">出图</span><span class="chip">视频</span><span class="chip">语音</span></div>
         <div class="ways"><span class="way">用账号登录</span><span class="way">本地模型</span><span class="way">自定义接口</span></div>
@@ -123,7 +123,7 @@
       <div class="screen on" data-screen="model">
         <div class="top"><span class="back">‹</span><div class="t">配置模型</div></div>
         <div class="scroll">
-          <div class="lead">Mika 用你自己的模型服务商来思考。先连一家服务商，再给每件事选模型。</div>
+          <div class="lead">Vexia Zovex 用你自己的模型服务商来思考。先连一家服务商，再给每件事选模型。</div>
           <div class="search">⌕ 搜服务商名字</div>
           <div class="chips"><span class="chip on">全部</span><span class="chip">聊天</span><span class="chip">出图</span><span class="chip">视频</span><span class="chip">语音</span></div>
           <div class="ways"><span class="way">用账号登录</span><span class="way">本地模型</span><span class="way">自定义接口</span></div>
@@ -157,12 +157,12 @@
           <div class="card">
             <div class="row" style="align-items:flex-start"><div class="stepnum cur">1</div><div class="m"><div class="n" style="font-weight:600">打开开发者选项</div><div class="d" style="font-size:12.5px;color:#555">设置 › 关于手机，连点「版本号」7 次。</div><span class="small-btn">打开关于手机</span><br><span class="link">已打开，下一步</span><span class="link">遇到问题？</span></div></div>
             <div class="row gray"><div class="stepnum">2</div><div class="m"><div class="n">打开 USB 调试</div><div class="d">断开 Wi-Fi 时也能继续操作</div></div></div>
-            <div class="row gray"><div class="stepnum">3</div><div class="m"><div class="n">打开无障碍</div><div class="d">配对时由 Mika 自己读出配对码</div></div></div>
+            <div class="row gray"><div class="stepnum">3</div><div class="m"><div class="n">打开无障碍</div><div class="d">配对时由 Vexia Zovex 自己读出配对码</div></div></div>
             <div class="row gray"><div class="stepnum">4</div><div class="m"><div class="n">打开无线调试</div><div class="d">连着 Wi-Fi 就行，不需要能上网</div></div></div>
             <div class="row gray"><div class="stepnum">5</div><div class="m"><div class="n">用配对码配对</div><div class="d">填 6 位配对码，只要配一次</div></div></div>
             <div class="row gray"><div class="stepnum">6</div><div class="m"><div class="n">自动连接</div><div class="d">配对好后自己连上</div></div></div>
           </div>
-          <div class="note">配对一次，之后 Mika 自动连接，不需要电脑。</div>
+          <div class="note">配对一次，之后 Vexia Zovex 自动连接，不需要电脑。</div>
         </div>
         <div class="bottom">
           <div class="dots"><i></i><i></i><i class="on"></i></div>
@@ -174,13 +174,13 @@
       <div class="screen" data-screen="chat" style="background:#fff">
         <div class="chatbar">
           <div class="glass">☰ <span>✎</span></div>
-          <div class="glass" style="font-weight:600">Mika</div>
+          <div class="glass" style="font-weight:600">Vexia Zovex</div>
           <div class="glass">⫶ <span>⋯</span></div>
         </div>
         <div class="scroll" id="chatBody" style="padding:0;display:flex;flex-direction:column">
           <div id="empty" style="margin:auto;text-align:center">
             <div style="font-size:22px;font-weight:700">夜深了</div>
-            <div style="font-size:12.5px;color:var(--ink2);margin-top:6px">说一句话，Mika 帮你把事办成</div>
+            <div style="font-size:12.5px;color:var(--ink2);margin-top:6px">说一句话，Vexia Zovex 帮你把事办成</div>
           </div>
         </div>
         <div class="composer">
@@ -225,7 +225,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.
 function ready(){document.getElementById('sendBtn').classList.toggle('ready',!!document.getElementById('inp').value.trim())}
 function resetChat(){
   const body=document.getElementById('chatBody');
-  body.innerHTML='<div id="empty" style="margin:auto;text-align:center"><div style="font-size:22px;font-weight:700">夜深了</div><div style="font-size:12.5px;color:var(--ink2);margin-top:6px">说一句话，Mika 帮你把事办成</div></div>';
+  body.innerHTML='<div id="empty" style="margin:auto;text-align:center"><div style="font-size:22px;font-weight:700">夜深了</div><div style="font-size:12.5px;color:var(--ink2);margin-top:6px">说一句话，Vexia Zovex 帮你把事办成</div></div>';
   document.getElementById('inp').value='帮我查一下明天的天气';ready();
 }
 function send(){

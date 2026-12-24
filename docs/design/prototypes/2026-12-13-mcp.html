@@ -83,7 +83,7 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 <section><h2>改后</h2><div class="keep">
 <b>从上到下</b>：一句说明 → 自定义 MCP 服务器 → 已添加 · N（加过才出现）→ 服务目录 · 74（搜索框 + 全部服务）。<br>
 <b>已添加</b>：和现在一样，每行开关、一句状态（可用 · 几个工具 / 失败原因 / 已关闭），点进去管理。<br>
-<b>状态怎么来</b>：打开页面时 Mika 把开着的服务器测一遍，测的时候那一行写「正在测试…」；去掉「测试全部」按钮。<br>
+<b>状态怎么来</b>：打开页面时 Vexia Zovex 把开着的服务器测一遍，测的时候那一行写「正在测试…」；去掉「测试全部」按钮。<br>
 <b>服务目录</b>：搜索框下面是分类小标签（全部、AI、数据、开发工具……），和现在一样可以按名字、说明搜，也可以按类筛。加过的那一条右边写「已添加」，点了照旧进连接流程。<br>
 <b>不变的</b>：点目录里一条进引导式连接；点已添加的进管理页；自定义的填写页不动；返回键从这些页回到 MCP 服务器页。
 </div></section>
@@ -143,10 +143,10 @@ const BACK='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="
    去向: del dev move chg new；空=保留 */
 const r=(i,t,s,k,v,f,n)=>({i,t,s,k,v,f,n});
 const PAGES=[
-{id:'empty',title:'MCP 服务器',h:'还没添加过服务器时',intro2:'添加外部 MCP 服务器，把它的工具交给 Mika。',
+{id:'empty',title:'MCP 服务器',h:'还没添加过服务器时',intro2:'添加外部 MCP 服务器，把它的工具交给 Vexia Zovex。',
  note:'现在要先点「浏览服务目录」才看得到能接什么。改后打开就是目录，自定义放最上面；空状态卡换成一句说明。',
  groups:[
- {rows:[r('link','还没有 MCP 服务器','添加外部 MCP 服务器，把它的工具交给 Mika。','val','','del','换成页面上方一句说明')]},
+ {rows:[r('link','还没有 MCP 服务器','添加外部 MCP 服务器，把它的工具交给 Vexia Zovex。','val','','del','换成页面上方一句说明')]},
  {rows:[r('','浏览服务目录','','nav','','del','目录直接列在这一页'),r('','自定义服务器','','nav','','del','挪到最上面')]},
  {f:'new',rows:[r('link','自定义 MCP 服务器','','nav','','new','放最上面')]},
  {l:'服务目录 · 74',f:'new',search:'搜索服务',chips:1,rows:[
@@ -154,7 +154,7 @@ const PAGES=[
   r('data','PostgreSQL','查询和管理数据库','nav'),r('globe','Puppeteer','自动化网页浏览器','nav'),
   r('search','Brave Search','搜索网页','nav'),r('route','Google Maps','地图与地理定位','nav'),r('chats','Slack','发送和阅读消息','nav')]}
  ]},
-{id:'added',title:'MCP 服务器',h:'添加过服务器时',intro2:'添加外部 MCP 服务器，把它的工具交给 Mika。',
+{id:'added',title:'MCP 服务器',h:'添加过服务器时',intro2:'添加外部 MCP 服务器，把它的工具交给 Vexia Zovex。',
  note:'已添加的照旧在上面，每行开关和状态；下面接着就是目录。「测试全部」改成打开页面时自动测一遍开着的服务器。',
  groups:[
  {f:'new',rows:[r('link','自定义 MCP 服务器','','nav','','new','放最上面')]},

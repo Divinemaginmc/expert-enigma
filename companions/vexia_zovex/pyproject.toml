@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vexia_zovex-phone-cli"
+dynamic = ["version"]
+description = "Command-line client for Vexia Zovex's Android task API"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.scripts]
+vexia_zovex = "vexia_zovex_cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "vexia_zovex_cli.VERSION"}
+
+[tool.setuptools]
+py-modules = ["vexia_zovex_cli", "vexia_zovex_notifications"]
+packages = ["vexia_zovex_desk"]
+package-dir = {"" = "scripts"}
+
+[tool.setuptools.package-data]
+vexia_zovex_desk = ["*.html", "*.css", "*.js", "vexia_zovex-logo.png"]

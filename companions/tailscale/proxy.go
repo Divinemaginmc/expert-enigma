@@ -9,13 +9,13 @@ import (
 	"time"
 )
 
-// Headers Mika trusts only from this process. Whatever a caller sends under these names is dropped.
+// Headers Vexia Zovex trusts only from this process. Whatever a caller sends under these names is dropped.
 const (
-	headerSecret = "X-Mika-Tailscale"
-	headerCaller = "X-Mika-Caller"
+	headerSecret = "X-Vexia Zovex-Tailscale"
+	headerCaller = "X-Vexia Zovex-Caller"
 )
 
-// newProxy forwards every request unchanged to Mika's loopback endpoint, adding the shared secret and
+// newProxy forwards every request unchanged to Vexia Zovex's loopback endpoint, adding the shared secret and
 // the real caller address. Responses stream back as they come (no buffering), so SSE works.
 func newProxy(upstream, secret string) http.Handler {
 	target := &url.URL{Scheme: "http", Host: upstream}
@@ -24,7 +24,7 @@ func newProxy(upstream, secret string) http.Handler {
 			r.SetURL(target)
 			r.Out.Host = r.In.Host
 			for name := range r.Out.Header {
-				if strings.HasPrefix(strings.ToLower(name), "x-mika-tailscale") || strings.EqualFold(name, headerCaller) {
+				if strings.HasPrefix(strings.ToLower(name), "x-vexia_zovex-tailscale") || strings.EqualFold(name, headerCaller) {
 					r.Out.Header.Del(name)
 				}
 			}
@@ -35,14 +35,14 @@ func newProxy(upstream, secret string) http.Handler {
 		},
 		FlushInterval: -1,
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
-			// The caller giving up (its own timeout) also lands here; the reason tells it apart from Mika not answering.
+			// The caller giving up (its own timeout) also lands here; the reason tells it apart from Vexia Zovex not answering.
 			log.Printf("%s %s failed: %v", r.Method, r.URL.Path, err)
-			http.Error(w, "Mika is not answering", http.StatusBadGateway)
+			http.Error(w, "Vexia Zovex is not answering", http.StatusBadGateway)
 		},
 	}
 }
 
-// logRequests writes one line per request to stderr (Mika keeps it in tailscale.log): method, path, status, time.
+// logRequests writes one line per request to stderr (Vexia Zovex keeps it in tailscale.log): method, path, status, time.
 // No headers or bodies, so tokens never reach the log.
 func logRequests(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

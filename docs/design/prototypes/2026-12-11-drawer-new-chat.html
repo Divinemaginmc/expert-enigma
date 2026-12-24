@@ -85,7 +85,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <li>正在搜索（输入框有字或在输入）时按钮藏起来，搜索框占满整行；退出搜索再出现。</li>
       <li>还没有任何对话时不显示搜索框（没东西可搜），这一行只留按钮，靠右。</li>
       <li>多选、看归档时和现在一样，这一行整个收起。</li>
-      <li>顶上标志那一行只剩标志和 Mika。</li>
+      <li>顶上标志那一行只剩标志和 Vexia Zovex。</li>
     </ul>
   </div>
 </div>
@@ -105,12 +105,12 @@ const P={
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
 let mark=true;
-const tiles=[['clock','定时任务'],['apps','小应用'],['clip','文件'],['star','常用任务'],['globe','浏览器'],['hand','教 Mika'],['handset','AI 电话'],['heart','记忆与技能']];
+const tiles=[['clock','定时任务'],['apps','小应用'],['clip','文件'],['star','常用任务'],['globe','浏览器'],['hand','教 Vexia Zovex'],['handset','AI 电话'],['heart','记忆与技能']];
 const grid=`<div class="grid">${tiles.map(([i,t])=>`<div>${ic(i)}${t}</div>`).join('')}</div>`;
 const recent=['查看手机电量','查看设置各项状态','屏幕亮度调整','查看电池电量','每日八点天气查询计划','明早6点查手机电量','每日早8点天气提醒','应用存储占用排名','青柠商城售后政策查询'];
 const rec=n=>'<div class="lbl">项目<span>＋ 新建项目</span></div><div class="lbl">最近</div><div class="rec">'+recent.slice(0,n).map((t,i)=>`<div>${t}<i>${i?'昨天':'0:16'}</i></div>`).join('')+'</div>';
 const foot=`<div class="foot"><b>${ic('gear')}设置</b><span>一切就绪</span></div>`;
-const logo='<div class="logo"><i></i>Mika</div>';
+const logo='<div class="logo"><i></i>Vexia Zovex</div>';
 const m=()=>mark?' mark':'';
 const frame=inner=>`<div class="sb"><span>00:47</span><span>100</span></div><div class="peek"></div><div class="drawer">${inner}${foot}</div><div class="navh"></div>`;
 function render(){

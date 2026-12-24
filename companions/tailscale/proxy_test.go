@@ -13,14 +13,14 @@ import (
 func TestProxyAddsSecretAndCallerAndDropsSpoofedHeaders(t *testing.T) {
 	var got http.Header
 	var path string
-	mika := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	vexia_zovex := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		got, path = r.Header.Clone(), r.URL.RequestURI()
 		w.Header().Set("Location", "https://claude.ai/cb?code=1")
 		w.WriteHeader(http.StatusFound)
 	}))
-	defer mika.Close()
+	defer vexia_zovex.Close()
 
-	front := httptest.NewUnstartedServer(newProxy(strings.TrimPrefix(mika.URL, "http://"), strings.Repeat("s", 43)))
+	front := httptest.NewUnstartedServer(newProxy(strings.TrimPrefix(vexia_zovex.URL, "http://"), strings.Repeat("s", 43)))
 	front.Config.ConnContext = func(ctx context.Context, c net.Conn) context.Context {
 		return context.WithValue(ctx, callerKey{}, "203.0.113.7")
 	}
@@ -28,8 +28,8 @@ func TestProxyAddsSecretAndCallerAndDropsSpoofedHeaders(t *testing.T) {
 	defer front.Close()
 
 	req, _ := http.NewRequest("POST", front.URL+"/oauth/token?x=1", strings.NewReader("a=b"))
-	req.Header.Set("X-Mika-Tailscale", "forged")
-	req.Header.Set("X-Mika-Caller", "127.0.0.1")
+	req.Header.Set("X-Vexia Zovex-Tailscale", "forged")
+	req.Header.Set("X-Vexia Zovex-Caller", "127.0.0.1")
 	req.Header.Set("Authorization", "Bearer t")
 	req.Header.Set("Accept-Language", "zh-CN")
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -46,10 +46,10 @@ func TestProxyAddsSecretAndCallerAndDropsSpoofedHeaders(t *testing.T) {
 	if path != "/oauth/token?x=1" {
 		t.Fatalf("path %q", path)
 	}
-	if v := got.Values("X-Mika-Tailscale"); len(v) != 1 || v[0] != strings.Repeat("s", 43) {
+	if v := got.Values("X-Vexia Zovex-Tailscale"); len(v) != 1 || v[0] != strings.Repeat("s", 43) {
 		t.Fatalf("secret %q", v)
 	}
-	if v := got.Values("X-Mika-Caller"); len(v) != 1 || v[0] != "203.0.113.7" {
+	if v := got.Values("X-Vexia Zovex-Caller"); len(v) != 1 || v[0] != "203.0.113.7" {
 		t.Fatalf("caller %q", v)
 	}
 	if got.Get("Authorization") != "Bearer t" || got.Get("Accept-Language") != "zh-CN" {
@@ -57,7 +57,7 @@ func TestProxyAddsSecretAndCallerAndDropsSpoofedHeaders(t *testing.T) {
 	}
 }
 
-func TestProxyAnswers502WhenMikaIsDown(t *testing.T) {
+func TestProxyAnswers502WhenVexiaZovexIsDown(t *testing.T) {
 	l, _ := net.Listen("tcp", "127.0.0.1:0")
 	addr := l.Addr().String()
 	l.Close()

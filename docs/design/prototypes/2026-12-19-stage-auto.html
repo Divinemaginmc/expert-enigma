@@ -66,7 +66,7 @@ svg{display:block}
 /* 字幕一行 + 停下 */
 .cap{position:absolute;left:20px;right:110px;bottom:98px;height:22px;font-size:14px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none;align-items:center;gap:6px;z-index:5}
 .phone.call .cap{bottom:126px}
-.cap.mika{color:#5F6068}
+.cap.vexia_zovex{color:#5F6068}
 .cap .ld{width:6px;height:6px;border-radius:3px;background:#5F6068;flex:none;animation:blink 1s infinite}
 .cap .caret{display:inline-block;width:1.5px;height:15px;background:#1C1C1E;margin-left:2px;vertical-align:-2px;animation:blink .8s infinite}
 .chip{position:absolute;right:16px;bottom:94px;z-index:6;font:inherit;font-size:13px;font-weight:500;height:30px;padding:0 14px;border-radius:15px;background:#1C1C1E;color:#fff;border:none;cursor:pointer;white-space:nowrap;transition:opacity .2s}
@@ -161,7 +161,7 @@ svg{display:block}
 
 <div class="side">
   <h1>舞台自动变身</h1>
-  <p>对话是常态，操作手机只是其中一段。平常就是现在的聊天页；Mika 一动手点屏幕，页面自己变成舞台；整件事做完，再收回成一条消息。文字聊天和语音通话是同一种变化。</p>
+  <p>对话是常态，操作手机只是其中一段。平常就是现在的聊天页；Vexia Zovex 一动手点屏幕，页面自己变成舞台；整件事做完，再收回成一条消息。文字聊天和语音通话是同一种变化。</p>
   <div class="now" id="nowT"></div>
   <div class="what" id="nowD"></div>
   <div class="seg" id="seg"></div>
@@ -244,7 +244,7 @@ let form='chat',phase='idle',view='conv',mode='run',collapsed=false,idx=0,steere
 /* 电平条与通话时长 */
 const bars=$('#bars');for(let i=0;i<34;i++)bars.appendChild(document.createElement('i'));
 let level='quiet';
-setInterval(()=>{[...bars.children].forEach((b,i)=>{const a=level==='you'?24:level==='mika'?16:3;b.style.height=(4+Math.random()*a*Math.sin(Math.PI*i/33))+'px'});bars.classList.toggle('mk',level==='mika')},120);
+setInterval(()=>{[...bars.children].forEach((b,i)=>{const a=level==='you'?24:level==='vexia_zovex'?16:3;b.style.height=(4+Math.random()*a*Math.sin(Math.PI*i/33))+'px'});bars.classList.toggle('mk',level==='vexia_zovex')},120);
 let sec=12;setInterval(()=>{sec++;$('#clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},1000);
 
 /* 顶栏 */
@@ -258,7 +258,7 @@ function drawTop(){$('#tL').innerHTML=form==='chat'?B('menu')+B('edit'):B('chev'
 function drawCenter(){const c=$('#center');
   if(phase==='task'){c.className='gl sw';c.innerHTML=`<span data-v="conv" class="${view==='conv'?'on':''}">对话</span><span data-v="stage" class="${view==='stage'?'on':''}"><i class="lv ${mode==='need'?'w':''}"></i>屏幕</span>`;
     c.querySelectorAll('span').forEach(s=>s.onclick=()=>{auto=false;setView(s.dataset.v,true)})}
-  else{c.className='gl';c.innerHTML=`<span class="title">${form==='chat'?'Mika':'语音通话'}</span>`}}
+  else{c.className='gl';c.innerHTML=`<span class="title">${form==='chat'?'Vexia Zovex':'语音通话'}</span>`}}
 
 /* 舞台几何：同一块屏，三种位置 */
 const G={chat:{stage:[57,98,246],pip:[272,100,76],gone:[150,600,60]},call:{stage:[64,96,232],pip:[272,96,76],gone:[150,330,60]}};
@@ -284,12 +284,12 @@ async function tap(id,sel,t){step(t);const[x,y]=at(sel);moveTo(x,y);await w(id,5
 
 /* 字幕、聊天记录 */
 function you(t,caret){cap.className='cap';cap.innerHTML=t+(caret?'<span class="caret"></span>':'')}
-function stepCap(t){cap.className='cap mika';cap.innerHTML='<span class="ld"></span>'+t}
-function say(t){cap.className='cap mika';cap.textContent=t;if(form==='call'){level='mika';setTimeout(()=>{if(level==='mika')level='quiet'},1400)}}
+function stepCap(t){cap.className='cap vexia_zovex';cap.innerHTML='<span class="ld"></span>'+t}
+function say(t){cap.className='cap vexia_zovex';cap.textContent=t;if(form==='call'){level='vexia_zovex';setTimeout(()=>{if(level==='vexia_zovex')level='quiet'},1400)}}
 function add(cls,html){const d=document.createElement('div');d.className=cls;d.innerHTML=html;msgs.appendChild(d);return d}
 function taskLine(t,warn){let e=$('#tl');if(!e){e=add('tl','<i></i><span id="tlx"></span>');e.id='tl'}e.classList.toggle('w',!!warn);$('#tlx').textContent='点一杯生椰拿铁 · '+t}
 function inStage(){return phase==='task'&&view==='stage'}
-function mikaSays(t,hist){if(form==='chat'&&!inStage())add('mk',t);else say(t);if(form==='chat'&&inStage()&&hist)add('mk',t)}
+function vexia_zovexSays(t,hist){if(form==='chat'&&!inStage())add('mk',t);else say(t);if(form==='chat'&&inStage()&&hist)add('mk',t)}
 function step(t){taskLine(t);if(Date.now()>asideUntil&&mode==='run')stepCap(t)}
 function setChip(t){if(!t){chip.classList.add('hide');return}chip.textContent=t;chip.classList.remove('hide')}
 function setTag(t){tag.textContent=t||'';tag.classList.toggle('show',!!t)}
@@ -320,14 +320,14 @@ const STEPS=[
 async function loop(){const id=++run;looping=true;try{while(idx<STEPS.length&&mode==='run'){await STEPS[idx](id);idx++}}catch(e){quiet(e)}finally{if(id===run)looping=false}}
 
 /* 各段对话 */
-async function talkFlow(id){desc('talk');await userSays(id,T.ask);talked=true;await w(id,600);mikaSays('明天多云转小雨，下午三点以后可能下，出门带把伞。')}
-async function afterDispatch(id){desc('start');await w(id,500);mikaSays('好，我来点。');phase='prep';if(form==='chat')taskLine('准备中');await w(id,1300);loop()}
+async function talkFlow(id){desc('talk');await userSays(id,T.ask);talked=true;await w(id,600);vexia_zovexSays('明天多云转小雨，下午三点以后可能下，出门带把伞。')}
+async function afterDispatch(id){desc('start');await w(id,500);vexia_zovexSays('好，我来点。');phase='prep';if(form==='chat')taskLine('准备中');await w(id,1300);loop()}
 async function steerFlow(id){desc('steer');asideUntil=Infinity;await userSays(id,T.steer);await w(id,400);applySteer(true)}
 function applySteer(inLoop){steered=true;asideUntil=Date.now()+1300;say('好，冰的、少糖');if(form==='chat'&&!inStage())add('mk','好，冰的、少糖');desc('steer');
   if(idx>6)$('#spec').textContent='冰 / 少糖';
   if(!inLoop&&mode==='run'&&idx===5){idx=6;loop()}}
 async function asideFlow(id){asked=true;asideUntil=Infinity;desc('aside');await userSays(id,T.aside);await w(id,700);asideAnswer()}
-function asideAnswer(){asideUntil=Date.now()+2600;mikaSays('明早 10 点周会，在 3 楼大会议室。',true)}
+function asideAnswer(){asideUntil=Date.now()+2600;vexia_zovexSays('明早 10 点周会，在 3 楼大会议室。',true)}
 
 /* 停下、接手、确认、做完 */
 function need(){mode='need';run++;const[x,y]=at('#submit');moveTo(x,y);dot.classList.add('dim');frame('need');setTag('等你确认');setChip();taskLine('等你确认下单',true);
@@ -336,7 +336,7 @@ function need(){mode='need';run++;const[x,y]=at('#submit');moveTo(x,y);dot.class
   if(auto){const id=run;sleep(1900).then(()=>{if(id===run&&auto)pay(true)})}}
 function pay(autoGo){takeover('轮到你点「提交订单」付款');setTag('轮到你付款');
   if(autoGo){const id=run;sleep(1500).then(()=>{if(id!==run)return;const[x,y]=at('#submit');ripple(x,y,true);setTimeout(()=>{if(id===run)finish()},450)})}}
-function takeover(t){mode='mine';run++;dot.classList.remove('show');frame('mine');setTag('你在操作');setChip('交还 Mika');you(t||'你在操作，Mika 等着');taskLine('你在操作');geo();desc('mine')}
+function takeover(t){mode='mine';run++;dot.classList.remove('show');frame('mine');setTag('你在操作');setChip('交还 Vexia Zovex');you(t||'你在操作，Vexia Zovex 等着');taskLine('你在操作');geo();desc('mine')}
 function pause(){mode='paused';run++;dot.classList.add('dim');frame();setTag('已停下');setChip('继续');stepCap('停下了，说「继续」接着做');taskLine('已停下');desc('paused')}
 function resume(){const was=mode;mode='run';frame();setTag();setChip('停下');stepCap(was==='mine'?'我先看看你改了什么':'继续');geo();desc('act');
   const id=++run;sleep(was==='mine'?1100:400).then(()=>{if(id===run)loop()})}
@@ -358,7 +358,7 @@ $('#cYes').onclick=()=>{auto=false;pay(false)};
 $('#cNo').onclick=()=>{auto=false;mode='run';pause();setTag('已停下');frame();geo();stepCap('好，先不下单，东西留在购物车')};
 function suggestion(){if(phase==='idle'&&mode!=='done')return talked?T.dispatch:T.ask;if(phase==='task'){if(!steered)return T.steer;if(!asked)return T.aside}return ''}
 function manualSend(t){if(!t)return;auto=false;post(t);
-  if(t===T.ask){talked=true;desc('talk');setTimeout(()=>mikaSays('明天多云转小雨，下午三点以后可能下，出门带把伞。'),600)}
+  if(t===T.ask){talked=true;desc('talk');setTimeout(()=>vexia_zovexSays('明天多云转小雨，下午三点以后可能下，出门带把伞。'),600)}
   else if(t===T.dispatch){const id=++run;afterDispatch(id).catch(quiet)}
   else if(t===T.steer)setTimeout(()=>applySteer(false),400);
   else if(t===T.aside){asked=true;asideUntil=Infinity;desc('aside');setTimeout(asideAnswer,700)}}
@@ -368,13 +368,13 @@ bars.onclick=()=>{const t=suggestion();if(!t)return;level='you';you(t);setTimeou
 
 /* 侧栏说明 */
 const D={
- talk:['平常聊天','没有手机任务时，就是现在的页面：顶栏中间写「Mika」，没有屏幕，也没有切换。问天气、问问题、写东西都在这里。<br><br>点输入框会填好下一句，点发送试试。'],
- start:['派出手机任务','你说「帮我点…」，Mika 回一句，出一行任务进度，页面先不变。<br><br>等它真的动手点屏幕的第一下才变身。查网页、读文件、后台定时任务、电脑发来的任务都不变。'],
+ talk:['平常聊天','没有手机任务时，就是现在的页面：顶栏中间写「Vexia Zovex」，没有屏幕，也没有切换。问天气、问问题、写东西都在这里。<br><br>点输入框会填好下一句，点发送试试。'],
+ start:['派出手机任务','你说「帮我点…」，Vexia Zovex 回一句，出一行任务进度，页面先不变。<br><br>等它真的动手点屏幕的第一下才变身。查网页、读文件、后台定时任务、电脑发来的任务都不变。'],
  act:['变成舞台','第一个屏幕动作一来，舞台从任务那一行长出来：虚拟屏放大到页面中间，聊天记录退到后面。下面一行字幕写它正在做的这一步，输入框留在原处。<br><br>顶栏中间变成「对话 / 屏幕」，绿点表示在做。你正在打字时先不变，等你发出去。'],
- steer:['中途插话','直接在输入框打「要冰的，少糖」（通话里直接说）。字幕先显示你的话，Mika 当场改，正在做的那一步被打断，不用重来。'],
- aside:['做事时问别的','问一句和任务无关的话，回答出现在字幕这一行，舞台不动，Mika 手上的事接着做。<br><br>这段问答也记进聊天记录，回到对话就看得到。'],
+ steer:['中途插话','直接在输入框打「要冰的，少糖」（通话里直接说）。字幕先显示你的话，Vexia Zovex 当场改，正在做的那一步被打断，不用重来。'],
+ aside:['做事时问别的','问一句和任务无关的话，回答出现在字幕这一行，舞台不动，Vexia Zovex 手上的事接着做。<br><br>这段问答也记进聊天记录，回到对话就看得到。'],
  collapse:['收回对话','点顶栏「对话」，舞台缩回右上角的小窗，任务照样在跑，聊天记录回来，可以聊别的。<br><br>收起之后这件事不再自动弹出来。点小窗或「屏幕」回到舞台。'],
- mine:['你接手','在舞台上碰一下，Mika 立刻停手，边框变黑，左上角写「你在操作」。<br><br>点「交还 Mika」，它先重读屏幕，看你改了什么再接着做。'],
+ mine:['你接手','在舞台上碰一下，Vexia Zovex 立刻停手，边框变黑，左上角写「你在操作」。<br><br>点「交还 Vexia Zovex」，它先重读屏幕，看你改了什么再接着做。'],
  paused:['停下','按「停下」或说「停」，本地直接停，触点变淡停在原处。按「继续」接着做。'],
  need:['要你确认','到付款这一步，舞台亮起橙色光圈，确认卡盖在屏幕下半。这时舞台不会收回。<br><br>如果你之前收起了，小窗和顶栏的点变橙，等你点开再看。付款照旧由你自己点。'],
  done:['做完收回','整件事做完才收回：舞台缩回成一条结果消息，顶栏变回原样，回到平常聊天。<br><br>中途先查网页再点 App 这种来回，页面不跟着闪。'],

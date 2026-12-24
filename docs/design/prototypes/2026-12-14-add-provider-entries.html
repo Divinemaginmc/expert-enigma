@@ -201,7 +201,7 @@ const MODELS = {
 const modelsFor = (vid,name) => MODELS[vid] || [M((name||vid).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-pro',['工具调用','128K']),M((name||vid).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-flash',['工具调用','128K'])];
 const KEY_SITE = {deepseek:1,bailian:1,ark:1,zhipu:1,kimi:1,siliconflow:1,openai:1,gemini:1,anthropic:1,xai:1,mistral:1,groq:1,openrouter:1};
 const SIGNIN = {
- chatgpt:{label:'ChatGPT',row:'用 Plus / Pro 套餐的额度',title:'用你的 ChatGPT 套餐',body:'用你 ChatGPT Plus / Pro 套餐里的额度，Mika 不另外收费。',start:'使用 ChatGPT 继续',keyVendor:'openai'},
+ chatgpt:{label:'ChatGPT',row:'用 Plus / Pro 套餐的额度',title:'用你的 ChatGPT 套餐',body:'用你 ChatGPT Plus / Pro 套餐里的额度，Vexia Zovex 不另外收费。',start:'使用 ChatGPT 继续',keyVendor:'openai'},
  xai:{label:'xAI / Grok',row:'用 SuperGrok 或 X Premium+ 订阅',title:'用 xAI 账号登录',body:'不用另买 API 额度，请求直接发给 xAI。',risk:'借用 xAI 命令行工具的登录入口，xAI 可能限制。提示 403 时请改用 API Key。',start:'继续登录',keyVendor:'xai'},
  openrouter:{label:'OpenRouter',row:'一个账号接几百个模型，用你自己的余额',title:'用 OpenRouter 账号登录',body:'去 OpenRouter 同意授权，用量从你的 OpenRouter 余额里扣。',info:'Key 只加密存在这台手机上。',start:'去 OpenRouter 授权',keyVendor:'openrouter'},
 };
@@ -295,7 +295,7 @@ class App {
  }
  roleLine(role){ const r=this.roles[role]; if(!r) return null; const p=this.providers.find(x=>x.id===r.pid); return p?`${r.model} · ${p.name}`:null; }
 
- r_welcome(){ return {tb:false, body:`<div class="welcome" style="height:640px"><div class="logo">M</div><h2>你好，我是 Mika</h2><p>能帮你操作手机的 AI 助手</p></div>`,
+ r_welcome(){ return {tb:false, body:`<div class="welcome" style="height:640px"><div class="logo">M</div><h2>你好，我是 Vexia Zovex</h2><p>能帮你操作手机的 AI 助手</p></div>`,
    bottom:`<div class="dots"><i class="on"></i><i></i><i></i><i></i></div><button class="btn" data-a="go" data-pg="setup">开始</button>`}; }
 
  r_models(){
@@ -327,7 +327,7 @@ class App {
    if(!this.providers.length){
      if(!this.isNew) return {title:'服务商', body:this.oldFormBody(this.top)};
      return {title:'服务商', body:'<div class="gap"></div>'+card(
-        row({t:'还没有服务商',s:'Mika 用你自己的模型服务来思考。接一家服务商，就能选模型了。'}),
+        row({t:'还没有服务商',s:'Vexia Zovex 用你自己的模型服务来思考。接一家服务商，就能选模型了。'}),
         row({icon:I.plus,t:'添加服务商',chev:1,a:'dir',d:'data-filter="all"',cls:'hl'}))+foot('API Key 只保存在这台手机上，加密存放。')};
    }
    return {title:'服务商', body: card(
@@ -487,14 +487,14 @@ class App {
    const roles = card(row({icon:I.spark,t:'主模型',s:this.roleLine('main')||'未选',chev:1,a:'pick',d:'data-role="main"'}),
                       row({icon:I.eye,t:'看图模型',s:this.roleLine('vision')||'不用 · 只靠文字读屏',chev:1,a:'pick',d:'data-role="vision"'}));
    if(!this.isNew){
-     let body=`<div class="intro">Mika 用你自己的模型服务来思考。先连一家服务商，再给每件事选模型。</div>`;
+     let body=`<div class="intro">Vexia Zovex 用你自己的模型服务来思考。先连一家服务商，再给每件事选模型。</div>`;
      if(this.providers.length) body+=card(...this.providers.map(p=>this.providerRow(p)),row({icon:I.plus,t:'添加服务商',a:'oldadd'}));
      else body+=this.oldFormBody(pg);
      body+=lab('用途')+roles+foot('只有主模型必须选，看图模型可以以后再说。');
      return {title:'配置模型', back:1, body, bottom};
    }
    if(!this.providers.length){
-     return {title:'配置模型', back:1, body:`<div class="intro hl" style="border-radius:12px;padding:8px 10px;margin-bottom:8px">Mika 用你自己的模型服务来思考。先选一家服务商，填上它的 API Key。</div>`+this.dirBody(pg,true), bottom:dots+`<button class="btn dis">下一步</button>`};
+     return {title:'配置模型', back:1, body:`<div class="intro hl" style="border-radius:12px;padding:8px 10px;margin-bottom:8px">Vexia Zovex 用你自己的模型服务来思考。先选一家服务商，填上它的 API Key。</div>`+this.dirBody(pg,true), bottom:dots+`<button class="btn dis">下一步</button>`};
    }
    return {title:'配置模型', back:1, body:`<div class="intro">接好了。主模型已经按测试结果选好，也可以换一个。</div>`+lab('服务商')+card(...this.providers.map(p=>this.providerRow(p)),row({icon:I.plus,t:'添加服务商',chev:1,a:'dir',d:'data-filter="chat"'}))
        +lab('用途')+roles+foot('只有主模型必须选，看图模型可以以后再说。'), bottom};
@@ -602,7 +602,7 @@ const SCEN = [
  {name:'④ 服务商全删光', withDeepSeek:false, stack:[{t:'models'},{t:'providers'}],
   desc:'一家服务商都没有时打开「服务商」页。左边：页面里直接摊开旧大表单；右边：一句说明加一行「添加服务商」，点了进目录。'},
  {name:'⑤ 首次上手', withDeepSeek:false, onboarding:1, stack:[{t:'welcome'}],
-  desc:'新用户第一次打开 Mika：点「开始」进「配置模型」。左边：旧大表单在最上面，下面是用途；右边：整页就是目录，点一家进填 Key 页，存好点「完成」回来，变成「服务商 + 用途 + 下一步」，主模型已经选好。'},
+  desc:'新用户第一次打开 Vexia Zovex：点「开始」进「配置模型」。左边：旧大表单在最上面，下面是用途；右边：整页就是目录，点一家进填 Key 页，存好点「完成」回来，变成「服务商 + 用途 + 下一步」，主模型已经选好。'},
  {name:'⑥ 目录 · 其他接法', stack:[{t:'models'},{t:'providers'},{t:'dir',filter:'all'}], hlOther:1, scrollBottom:1,
   desc:'目录最底下「其他接法」三行。<b>用账号登录</b>：左边进整张旧大表单，右边弹出只有三个账号的小面板，点一个直接登录。<b>本地模型 / 自定义接口</b>（还有列表里的 Cloudflare）：左边是筛过的旧表单，右边是和别家一样的填 Key 页，地址能改。'},
  {name:'⑦ 已接的一家', stack:[{t:'models'},{t:'providers'},{t:'dir',filter:'all'}], hlAdded:1,

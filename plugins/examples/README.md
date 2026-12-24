@@ -9,7 +9,7 @@
 
 ## 和官方飞书连接器的关系
 
-官方飞书连接器跑在电脑上（`mika-feishu` / `/api/v1`），负责把飞书私聊转成 Mika 任务、再把结果发回飞书。按规格，它属于 `kind: "connector"`，**不把代码搬进 App**。
+官方飞书连接器跑在电脑上（`vexia_zovex-feishu` / `/api/v1`），负责把飞书私聊转成 Vexia Zovex 任务、再把结果发回飞书。按规格，它属于 `kind: "connector"`，**不把代码搬进 App**。
 
 `com.example.feishu/` 是另一条路：一个装在 App 里的能力包，提供飞书操作技能，并可选用自定义机器人 webhook 直接发消息。两者可以并存：
 
@@ -32,11 +32,11 @@
 
 ## 工具版
 
-App 已经支持插件带工具（官方插件 [`mika.translate`](../mika.translate/) 就是一个能装的工具插件，照它写）。`build.py` 同时生成的 `com.example.feishu-full-0.2.0.zip` 还是早期写的形状，现行校验会拒收：工具脚本必须是 `.sh`（`script_not_sh`，示例是 `send.py`），权限只认 `run-scripts`、`rewrite-prompt`（`invalid_permission`，示例写的是 `sandbox.run`、`network`）。要让它能装，按 `mika.translate` 的写法把脚本换成 `.sh`、权限换成 `run-scripts`。
+App 已经支持插件带工具（官方插件 [`vexia_zovex.translate`](../vexia_zovex.translate/) 就是一个能装的工具插件，照它写）。`build.py` 同时生成的 `com.example.feishu-full-0.2.0.zip` 还是早期写的形状，现行校验会拒收：工具脚本必须是 `.sh`（`script_not_sh`，示例是 `send.py`），权限只认 `run-scripts`、`rewrite-prompt`（`invalid_permission`，示例写的是 `sandbox.run`、`network`）。要让它能装，按 `vexia_zovex.translate` 的写法把脚本换成 `.sh`、权限换成 `run-scripts`。
 
 ## connector 样例
 
-`com.example.feishu-connector/manifest.json` 里的 `installDocs`/`command`/`statusApi` 来自计划中的形状。官方飞书连接器已经在仓库里（[`companions/mika-feishu`](../../companions/mika-feishu/)，用法见 [`docs/feishu.md`](../../docs/feishu.md)），走电脑端 `/api/v1`，不经插件安装。校验器只接受 `kind: "capability"`，所以这份样例不能安装，只作形状参考。
+`com.example.feishu-connector/manifest.json` 里的 `installDocs`/`command`/`statusApi` 来自计划中的形状。官方飞书连接器已经在仓库里（[`companions/vexia_zovex-feishu`](../../companions/vexia_zovex-feishu/)，用法见 [`docs/feishu.md`](../../docs/feishu.md)），走电脑端 `/api/v1`，不经插件安装。校验器只接受 `kind: "capability"`，所以这份样例不能安装，只作形状参考。
 
 ## 安全约定
 

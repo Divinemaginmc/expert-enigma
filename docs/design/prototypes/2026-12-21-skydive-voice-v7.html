@@ -143,7 +143,7 @@ svg{display:block}
 .orb.paused{background:#fff;box-shadow:0 0 0 1px #E6E6EA,0 4px 14px rgba(0,0,0,.06)}
 .orb.paused .bars{display:none}.orb .play{display:none;width:0;height:0;border-left:16px solid #1C1C1E;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
 .orb.paused .play{display:block}
-.orb.mika .bars i{background:rgba(255,255,255,.55)}
+.orb.vexia_zovex .bars i{background:rgba(255,255,255,.55)}
 .cap .step .spk{display:inline-flex;gap:2px;align-items:center;height:12px}
 .cap .step .spk b{display:block;width:2px;border-radius:1px;background:#1C1C1E;height:4px;animation:sp .5s ease-in-out infinite alternate}
 .cap .step .spk b:nth-child(2){animation-delay:.15s}.cap .step .spk b:nth-child(3){animation-delay:.3s}
@@ -265,7 +265,7 @@ document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=IC[e.dataset.i]);
 const ph=$('#phone'),vs=$('#vs'),cur=$('#cur'),cap=$('#cap');
 let level=0,mode='listen';
 /* 圆钮跟着声音跳 */
-setInterval(()=>{const lv=mode==='talk'?0.4+Math.random()*0.6:mode==='listen'?Math.random()*0.12:mode==='voice'?0.3+Math.random()*0.6:mode==='mika'?0.2+Math.random()*0.4:0;
+setInterval(()=>{const lv=mode==='talk'?0.4+Math.random()*0.6:mode==='listen'?Math.random()*0.12:mode==='voice'?0.3+Math.random()*0.6:mode==='vexia_zovex'?0.2+Math.random()*0.4:0;
   [...$('#bars').children].forEach((b,i)=>b.style.height=(6+lv*18*Math.sin(Math.PI*(i+1)/6)*(0.7+Math.random()*0.6))+'px');
   $('#l1').style.transform=`scale(${1+lv*0.35})`;$('#l1').style.opacity=lv>0.05?0.6:0;$('#l2').style.transform=`scale(${1+lv*0.7})`;$('#l2').style.opacity=lv>0.05?0.3:0},110);
 const D={first:['第一次进来','只有前几次，「说吧，我在听」下面多一行灰色小字：「点中间的圆钮可以暂停，暂停不耗额度」。用过几次就不再出现，平时那行干干净净。'],
@@ -296,10 +296,10 @@ setInterval(island,150);
 setInterval(()=>{[...$('#imb').children].forEach((b,i)=>{const lv=mode==='talk'?0.5+Math.random()*0.5:mode==='listen'?Math.random()*0.15:0;b.style.height=(4+lv*9*(0.6+Math.random()*0.6))+'px'})},120);
 function note(t){$('#capStep').textContent=t}
 function hint(t){if(t){note(t)}}
-function orbCls(k){const o=$('#orb');o.classList.toggle('paused',k==='paused');o.classList.toggle('mika',k==='voice')}
+function orbCls(k){const o=$('#orb');o.classList.toggle('paused',k==='paused');o.classList.toggle('vexia_zovex',k==='voice')}
 function reset(){orbCls('');screen('launcher');cur.classList.remove('show');$('#capYou').textContent='';step('');$('#q').textContent='搜索商家或商品';$('#search').classList.remove('typed','focus');$('#mask').style.display='none';$('#vsheet').style.display='none';$('#cartbar').style.display='none';
  ['#hot','#s0'].forEach(s=>$(s).classList.add('sel'));['#ice','#s1','#s2'].forEach(s=>$(s).classList.remove('sel'));$('#lv').className='lv'}
-async function say(id,t){mode='talk';cls('listen');note('');for(let i=1;i<=t.length;i++){you(t.slice(0,i),true);await w(id,85)}await w(id,350);you(t);mode='mika'}
+async function say(id,t){mode='talk';cls('listen');note('');for(let i=1;i<=t.length;i++){you(t.slice(0,i),true);await w(id,85)}await w(id,350);you(t);mode='vexia_zovex'}
 async function work(id,from){cls('act');$('#lv').className='lv run';
  if(from<=0){step('打开外卖');const[x,y]=at('#icF');moveTo(x,y);await w(id,560);ripple(x,y);await w(id,260);screen('splash');await w(id,650);screen('home');await w(id,350)}
  if(from<=1){await tap(id,'#search','点搜索框');$('#search').classList.add('focus','typed');step('输入「生椰拿铁」');const q=$('#q'),t='生椰拿铁';for(let i=1;i<=t.length;i++){q.textContent=t.slice(0,i);await w(id,150)}await w(id,200);await tap(id,'#go','点搜索');screen('res');await w(id,450)}

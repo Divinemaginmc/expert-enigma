@@ -217,7 +217,7 @@ class App{
    return `<div class="pk"><div class="n">${p.name}${p.rec?'<span class="rec">推荐</span>':''}</div><div class="m">${p.langs} · ${p.mb} MB · ${p.lic} 许可</div><div class="st">${status}</div><div class="bs">${btns}</div></div>`}).join('');
   return{title:'离线语音包',body:`<div class="intro">下载后不联网也能把说话转成文字，声音留在手机上。手机自带识别用不了时，「自动」会用装好的语音包。</div>`
    +card(row({a:'mirror',icon:I.link,t:'通过镜像下载',right:`<span class="sw${this.mirror?' on':''}"></span>`}))
-   +foot('GitHub 很慢或连不上时打开。镜像由第三方提供，下载完照样核对校验值。和「关于 Mika」里的「使用镜像下载」是同一个开关。')
+   +foot('GitHub 很慢或连不上时打开。镜像由第三方提供，下载完照样核对校验值。和「关于 Vexia Zovex」里的「使用镜像下载」是同一个开关。')
    +'<div class="gap"></div>'+card(items)}}
 
  /* ================= 改后 ================= */

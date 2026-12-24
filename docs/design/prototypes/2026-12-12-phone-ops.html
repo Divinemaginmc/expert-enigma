@@ -35,7 +35,7 @@ svg{width:22px;height:22px;fill:none;stroke:#1C1C1E;stroke-width:1.7;stroke-line
 .notes li{margin-left:18px}
 </style></head><body>
 <h1>手机操作：去掉「一键全部授权」，连上内置助手就自动授好</h1>
-<p class="lead">Mika 读短信、联系人这类数据前，本来就会先经内置助手补授权，所以按钮是多余的；它还像状态又像按钮，点了没反馈，内置助手没连上时白点。改后这页只回答两件事：Mika 能不能操作这台手机，能不能直接读手机数据。内置助手一连上就在后台把权限一次补齐，界面写的就是真的。「自动跳过开屏广告」挪到「任务运行 › 操作时」。按手机 dp 画，红圈对应下面的问题编号，黄底是改了的地方。</p>
+<p class="lead">Vexia Zovex 读短信、联系人这类数据前，本来就会先经内置助手补授权，所以按钮是多余的；它还像状态又像按钮，点了没反馈，内置助手没连上时白点。改后这页只回答两件事：Vexia Zovex 能不能操作这台手机，能不能直接读手机数据。内置助手一连上就在后台把权限一次补齐，界面写的就是真的。「自动跳过开屏广告」挪到「任务运行 › 操作时」。按手机 dp 画，红圈对应下面的问题编号，黄底是改了的地方。</p>
 
 <h2>手机操作页</h2>
 <div class="row" id="page"></div>
@@ -46,15 +46,15 @@ svg{width:22px;height:22px;fill:none;stroke:#1C1C1E;stroke-width:1.7;stroke-line
 <div class="notes">
 <h4>问题 → 改法</h4>
 <ol>
-<li><b>「一键全部授权」像状态又像按钮</b>：标题是动作，右边是状态，点了没有「授权中」、做完也不说结果。→ 去掉按钮。内置助手连上时，Mika 在后台一次补齐；平时用到某类数据时照旧先补再读（现在就这样）。</li>
+<li><b>「一键全部授权」像状态又像按钮</b>：标题是动作，右边是状态，点了没有「授权中」、做完也不说结果。→ 去掉按钮。内置助手连上时，Vexia Zovex 在后台一次补齐；平时用到某类数据时照旧先补再读（现在就这样）。</li>
 <li><b>说明里的「这些数据」看不到是哪些</b>。→ 行的副标题直接写「短信、通话记录、联系人等 11 项」。说明脚注去掉。</li>
 <li><b>内置助手没连上时点了白点</b>，缺几项时还标成橙色，好像坏了。→ 状态只跟内置助手走：连着写「可以直接读」；没连时副标题写「先连上内置助手，才能直接读」，点了去内置助手页；这台手机本来没有的那类（比如健康）不数、不提，不算出问题。</li>
-<li><b>三组 4 行，「操作时」一组只有一个开关</b>。→「自动跳过开屏广告」是 Mika 操作手机时的行为，和常亮、静音、关动画同类，挪到「任务运行 › 操作时」；这页剩两组。</li>
+<li><b>三组 4 行，「操作时」一组只有一个开关</b>。→「自动跳过开屏广告」是 Vexia Zovex 操作手机时的行为，和常亮、静音、关动画同类，挪到「任务运行 › 操作时」；这页剩两组。</li>
 </ol>
 <h4>不变的</h4>
 <ul>
 <li>无障碍、内置助手两行和现在一样；内置助手页不动。</li>
-<li>授不上的权限照旧不影响原来的用法：Mika 打开对应的 App 去做。</li>
+<li>授不上的权限照旧不影响原来的用法：Vexia Zovex 打开对应的 App 去做。</li>
 <li>从设置搜索「开屏广告」「手机数据」照旧能定位到。</li>
 </ul>
 </div>
@@ -87,18 +87,18 @@ const statusRows=(ready)=>[
   r('link','内置助手',{sub:ready?'无线调试':null,value:ready?'已就绪':'未连接',tone:ready?'':'bad',chev:true}),
 ];
 const before=lab('状态')+card(statusRows(true))
- +lab('手机数据')+rel(pin(1,18)+pin(2,70),card([r('shield','一键全部授权',{value:'已全部授权',tone:'ok'})],'授权后 Mika 直接读写这些数据；不授权时照样经各 App 的界面去做。'))
+ +lab('手机数据')+rel(pin(1,18)+pin(2,70),card([r('shield','一键全部授权',{value:'已全部授权',tone:'ok'})],'授权后 Vexia Zovex 直接读写这些数据；不授权时照样经各 App 的界面去做。'))
  +lab('操作时')+rel(pin(4,18),card([r('phone','自动跳过开屏广告',{right:sw(true)})]));
 const beforeMissing=lab('状态')+card(statusRows(false))
- +lab('手机数据')+rel(pin(3,26),card([r('shield','一键全部授权',{sub:'没授权：短信、通话记录、联系人',value:'8/11',tone:'warn'})],'授权后 Mika 直接读写这些数据；不授权时照样经各 App 的界面去做。'))
+ +lab('手机数据')+rel(pin(3,26),card([r('shield','一键全部授权',{sub:'没授权：短信、通话记录、联系人',value:'8/11',tone:'warn'})],'授权后 Vexia Zovex 直接读写这些数据；不授权时照样经各 App 的界面去做。'))
  +lab('操作时')+card([r('phone','自动跳过开屏广告',{right:sw(true)})]);
 
 const DATA='短信、通话记录、联系人等 11 项';
-const after=lab('Mika 怎么操作手机')+card(statusRows(true))
+const after=lab('Vexia Zovex 怎么操作手机')+card(statusRows(true))
  +lab('手机数据')+card([r('data','手机数据',{sub:DATA,value:'可以直接读',hl:true})]);
-const afterOff=lab('Mika 怎么操作手机')+card(statusRows(false))
+const afterOff=lab('Vexia Zovex 怎么操作手机')+card(statusRows(false))
  +lab('手机数据')+card([r('data','手机数据',{sub:'先连上内置助手，才能直接读',chev:true,hl:true})]);
-const afterLack=lab('Mika 怎么操作手机')+card(statusRows(true))
+const afterLack=lab('Vexia Zovex 怎么操作手机')+card(statusRows(true))
  +lab('手机数据')+card([r('data','手机数据',{sub:'短信、通话记录、联系人等 10 项',value:'可以直接读',hl:true})]);
 
 document.getElementById('page').innerHTML=

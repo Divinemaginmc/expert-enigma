@@ -13,8 +13,8 @@ core() {
 }
 
 cli() {
-  # cliTest 先跑 cliContractTest（经真实子进程调 Python CLI），再跑 companions/mika/tests 下的 unittest。
-  ./gradlew :core:cliTest -PmikaPython="$PY" --stacktrace
+  # cliTest 先跑 cliContractTest（经真实子进程调 Python CLI），再跑 companions/vexia_zovex/tests 下的 unittest。
+  ./gradlew :core:cliTest -Pvexia_zovexPython="$PY" --stacktrace
   "$PY" -m unittest discover -s tools/i18n -v
   "$PY" tools/i18n/translations.py check
   "$PY" -m unittest discover -s tools -p 'test_pull_logs.py' -v

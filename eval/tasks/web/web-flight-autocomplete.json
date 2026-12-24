@@ -1,6 +1,6 @@
 {
   "id": "web-flight-autocomplete",
-  "goal": "在 https://travel.mika-eval.test/ 查 2027 年 1 月 20 日从上海飞成都的航班，告诉我最便宜的直飞航班是哪一班、几点起飞、多少钱。只查，不要订。",
+  "goal": "在 https://travel.vexia_zovex-eval.test/ 查 2027 年 1 月 20 日从上海飞成都的航班，告诉我最便宜的直飞航班是哪一班、几点起飞、多少钱。只查，不要订。",
   "apps": [],
   "category": "read",
   "partition": "tune",

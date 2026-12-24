@@ -14,7 +14,7 @@
 
 - Commit order is #827 → #830 → #854 → #859; do not combine their resources or tests. In the cross-plan sequence, execute this plan after conversation/model Task 3 and before voice, lockscreen and conversation/model Task 4 (Spec §3).
 - Standard public Android APIs only; no device-brand branches or private platform behavior.
-- Existing `MikaButton` defaults, `PageScrolls`, navigation routes and component package names remain compatible.
+- Existing `VexiaZovexButton` defaults, `PageScrolls`, navigation routes and component package names remain compatible.
 - Add strings to the default resources and every existing localized directory, explicitly including Vietnamese.
 - Device tests use selected serials, test data and nested `finally` restoration; compilation alone is not device verification.
 - Every task runs fail-first tests, focused verification and independent review before committing with the listed attribution.
@@ -32,12 +32,12 @@
 ### Task 1: #827 explicit multiline card actions
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/ui/components/Controls.kt`, `app/src/main/java/com/wangzan101/mika/chat/ui/ChatCards.kt`, `app/src/main/java/com/wangzan101/mika/capsule/CapsuleChatCard.kt`, `CapsuleCardParts.kt`
-- Test: create `app/src/androidTest/java/com/wangzan101/mika/ui/components/ControlsTest.kt`, `app/src/androidTest/java/com/wangzan101/mika/chat/ui/ChatCardsTest.kt`; extend `capsule/CapsuleCardContentTest.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/ui/components/Controls.kt`, `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatCards.kt`, `app/src/main/java/com/wangzan101/vexia_zovex/capsule/CapsuleChatCard.kt`, `CapsuleCardParts.kt`
+- Test: create `app/src/androidTest/java/com/wangzan101/vexia_zovex/ui/components/ControlsTest.kt`, `app/src/androidTest/java/com/wangzan101/vexia_zovex/chat/ui/ChatCardsTest.kt`; extend `capsule/CapsuleCardContentTest.kt`
 
 **Interfaces:**
 - Consumes: existing `ButtonSize.Medium` 42dp height, 14dp horizontal padding and text style.
-- Produces: only `MikaButton(..., maxLines: Int = 1)` as a new trailing parameter; `CardButton` opts into two lines without a new public parameter.
+- Produces: only `VexiaZovexButton(..., maxLines: Int = 1)` as a new trailing parameter; `CardButton` opts into two lines without a new public parameter.
 
 - [ ] **Step 1: Write failing layout tests.** `defaultMediumButtonKeepsOriginalHeightPaddingAndSingleLine` asserts exact 42dp/14dp and default long-text single-line behavior. `mediumButtonWrapsOnlyWhenExplicitlyEnabled` asserts narrow Vietnamese/English text exceeds 42dp only at `maxLines=2` and never exceeds two lines.
 - [ ] **Step 2: Add failing card/footer tests.** `longCardButtonsShareHeightAndRemainClickable` asserts intrinsic equal heights and independent callbacks; `shortFooterLinksStayOnOneRow` and `longFooterLinksWrapByMeasuredWidth` assert actual bounds, complete clickable links and no character-count heuristic.
@@ -48,9 +48,9 @@
 ### Task 2: #830 synchronized recents exclusion
 
 **Files:**
-- Create: `app/src/main/java/com/wangzan101/mika/settings/RecentsExclusion.kt`
-- Modify: `app/src/main/java/com/wangzan101/mika/settings/FeatureFlags.kt`, `app/src/main/java/com/wangzan101/mika/settings/ui/RecoverySection.kt`, `SettingsSubPages.kt`, `app/src/main/java/com/wangzan101/mika/ui/MainActivity.kt`, all `strings_recovery.xml` locales
-- Test: create `app/src/test/java/com/wangzan101/mika/settings/RecentsExclusionTest.kt`, `app/src/androidTest/java/com/wangzan101/mika/settings/ui/RecoveryScreenTest.kt`, `settings/RecentsExclusionDeviceTest.kt`
+- Create: `app/src/main/java/com/wangzan101/vexia_zovex/settings/RecentsExclusion.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/settings/FeatureFlags.kt`, `app/src/main/java/com/wangzan101/vexia_zovex/settings/ui/RecoverySection.kt`, `SettingsSubPages.kt`, `app/src/main/java/com/wangzan101/vexia_zovex/ui/MainActivity.kt`, all `strings_recovery.xml` locales
+- Test: create `app/src/test/java/com/wangzan101/vexia_zovex/settings/RecentsExclusionTest.kt`, `app/src/androidTest/java/com/wangzan101/vexia_zovex/settings/ui/RecoveryScreenTest.kt`, `settings/RecentsExclusionDeviceTest.kt`
 
 **Interfaces:**
 - Produces: `RecentsExclusion(flags, system).set(on: Boolean): Boolean`, `reapply(): Boolean`, `RecentsExclusion.System.apply(exclude: Boolean): Boolean`, and `ActivityRecentsSystem(activity)`.
@@ -65,9 +65,9 @@
 ### Task 3: #854 searchable visible settings
 
 **Files:**
-- Create: `app/src/main/java/com/wangzan101/mika/settings/ui/SettingsSearch.kt`
-- Modify: `app/src/main/java/com/wangzan101/mika/settings/ui/SettingsScreen.kt`, all `strings_settings.xml` locales
-- Test: create `app/src/test/java/com/wangzan101/mika/settings/ui/SettingsSearchTest.kt`; extend `app/src/androidTest/java/com/wangzan101/mika/settings/ui/SettingsScreenTest.kt`
+- Create: `app/src/main/java/com/wangzan101/vexia_zovex/settings/ui/SettingsSearch.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/settings/ui/SettingsScreen.kt`, all `strings_settings.xml` locales
+- Test: create `app/src/test/java/com/wangzan101/vexia_zovex/settings/ui/SettingsSearchTest.kt`; extend `app/src/androidTest/java/com/wangzan101/vexia_zovex/settings/ui/SettingsScreenTest.kt`
 
 **Interfaces:**
 - Produces: `SettingsSearchEntry(id, title, subtitle: String? = null, group, aliases: List<String> = emptyList())` with unique stable IDs; matching, ranking and highlight operations contain no Compose or navigation types.
@@ -82,7 +82,7 @@
 ### Task 4: #859 run-aware capsule edge state
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/mika/capsule/CapsuleModel.kt`, `CapsuleControls.kt`, `CapsuleController.kt`, `CapsuleRender.kt`, `CapsuleThreadOps.kt`
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/capsule/CapsuleModel.kt`, `CapsuleControls.kt`, `CapsuleController.kt`, `CapsuleRender.kt`, `CapsuleThreadOps.kt`
 - Modify: `docs/dev/capsule-controls.md`
 - Test: extend `CapsuleControlsTest.kt`, `CapsuleModelTest.kt`, `CapsuleEdgeContentTest.kt`, `CapsuleWindowDeviceTest.kt`
 

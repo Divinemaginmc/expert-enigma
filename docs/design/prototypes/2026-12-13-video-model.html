@@ -66,7 +66,7 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 .keep{max-width:1100px;font-size:13px;line-height:1.8;color:#5F6068;background:#fff;border-radius:16px;padding:14px 18px}.keep b{color:#1C1C1E;font-weight:600}
 </style></head><body>
 <h1>视频模型页：先接服务，再选模型</h1>
-<div class="lead">和图片模型同一个思路：先有一个服务（地址、Key、接口），再填模型。现在视频只认火山方舟和 OpenAI 两个官方地址，中转站和只做视频的服务接不进来；改后用「添加视频服务」单独接。时长、比例、清晰度本来就是每次生成时由 Mika 按你的话来定，页面上的只是兜底值，不再摆出来。左边是现在，右边是改后。图标和示例值是示意。</div>
+<div class="lead">和图片模型同一个思路：先有一个服务（地址、Key、接口），再填模型。现在视频只认火山方舟和 OpenAI 两个官方地址，中转站和只做视频的服务接不进来；改后用「添加视频服务」单独接。时长、比例、清晰度本来就是每次生成时由 Vexia Zovex 按你的话来定，页面上的只是兜底值，不再摆出来。左边是现在，右边是改后。图标和示例值是示意。</div>
 <div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>内部决定，不再给选项</span><span><i class="dot new"></i>新出现的</span></div>
 <div class="total" id="total" style="display:none"></div>
 <div class="toc" id="toc" style="display:none"></div>
@@ -74,7 +74,7 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 <section><h2>改后各件事由谁决定</h2><div class="keep">
 <b>开不开</b>：选了服务、填了模型就是开；不想用，选「不使用」。已经配好但关着总开关的用户，升级后会变成开启。<br>
 <b>能选哪些服务</b>：已添加的服务商里，地址是火山方舟或 OpenAI 官方的照旧列出、接口自动定；其他的用「添加视频服务」接，在表单里选接口。<br>
-<b>时长、画面比例、清晰度</b>：用户在对话里说（「竖屏 10 秒」），Mika 每次生成时传给服务。没说时用 5 秒、16:9、720p，模型不支持就退到它支持的值。和现在没改过设置的用户一样。<br>
+<b>时长、画面比例、清晰度</b>：用户在对话里说（「竖屏 10 秒」），Vexia Zovex 每次生成时传给服务。没说时用 5 秒、16:9、720p，模型不支持就退到它支持的值。和现在没改过设置的用户一样。<br>
 <b>每个任务几个</b>：内部固定 1 个，和现在的默认一样。视频按段计费、一段可能要几分钟，一个任务要多个版本时会被挡住。<br>
 <b>测试</b>：会真的生成一段最短的视频，服务商会计费，可能要等几分钟。按钮上写明这一点。
 </div></section>
@@ -138,9 +138,9 @@ const PAGES=[
 {id:'video',title:'视频模型',h:'模型 › 视频模型',
  note:'服务一栏加「不使用」和「添加视频服务」；时长、个数、比例、清晰度改由内部决定；加一个测试按钮。',
  groups:[
- {rows:[r('','允许 Mika 生成视频','默认关闭。每次生成都会由服务商计费','off','','del','选了服务就是开')]},
+ {rows:[r('','允许 Vexia Zovex 生成视频','默认关闭。每次生成都会由服务商计费','off','','del','选了服务就是开')]},
  {l:'服务',rows:[
-  r('','不使用','Mika 不生成视频','radio0','','new','代替总开关'),
+  r('','不使用','Vexia Zovex 不生成视频','radio0','','new','代替总开关'),
   r('','火山方舟','接口：Seedance','radio'),
   r('','OpenAI','接口：OpenAI Videos','radio0'),
   r('plus','添加视频服务','只做视频的服务、中转站','nav','','new','')]},

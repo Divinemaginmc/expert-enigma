@@ -12,11 +12,11 @@ val gitHash: String = runCatching {
 }.getOrNull()?.takeIf { it.isNotEmpty() } ?: "dev"
 
 android {
-    namespace = "com.wangzan101.mika"
+    namespace = "com.wangzan101.vexia_zovex"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.wangzan101.mika"
+        applicationId = "com.wangzan101.vexia_zovex"
         minSdk = 29
         targetSdk = 35
         versionCode = 73
@@ -77,7 +77,7 @@ android {
 
     // 评测任务集(仓库根目录 eval/tasks)打进测试包的 assets,真机评测跑器从那里读题
     sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("eval/tasks"))
-    // 「用 Tailscale」远程连接的子进程(companions/tailscale,Go 写的):构建时现编成 arm64 的 libmikats.so 放进 APK,
+    // 「用 Tailscale」远程连接的子进程(companions/tailscale,Go 写的):构建时现编成 arm64 的 libvexia_zovexts.so 放进 APK,
     // 和沙箱程序一样从 nativeLibraryDir 直接执行。别的架构不带,远程页只给自建网关。
     sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/tailscale/jniLibs"))
 
@@ -85,7 +85,7 @@ android {
         // 真机验收时并排安装,保留发行版和用户数据;默认构建标识不变。
         if (providers.gradleProperty("devInstall").isPresent) getByName("debug") {
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Mika Dev")
+            resValue("string", "app_name", "Vexia Zovex Dev")
         }
         // 看流畅度用的包:和发布版一样不可调试(调试包不做预先编译,界面慢好几倍,手感不作数),
         // 用本机调试签名,能直接覆盖调试包、保留数据;可被性能工具采样。./gradlew :app:assemblePerf
@@ -97,7 +97,7 @@ android {
             // 真机比较滑动手感也用优化包,仍覆盖 .dev 测试版并保留它的数据。
             if (providers.gradleProperty("devInstall").isPresent) {
                 applicationIdSuffix = ".dev"
-                resValue("string", "app_name", "Mika Dev")
+                resValue("string", "app_name", "Vexia Zovex Dev")
             }
         }
         // 本地日志检查包：并排安装，允许 adb run-as，首次启动即记录详细 Trace。
@@ -107,7 +107,7 @@ android {
             versionNameSuffix = "-logs"
             isDebuggable = true
             isProfileable = false
-            resValue("string", "app_name", "Mika Logs")
+            resValue("string", "app_name", "Vexia Zovex Logs")
             buildConfigField("boolean", "ADB_LOGS", "true")
             matchingFallbacks += "release"
         }
@@ -131,8 +131,8 @@ kotlin {
 }
 
 val tailscaleBinary = tasks.register<Exec>("tailscaleBinary") {
-    description = "Cross-compiles companions/tailscale into jniLibs/arm64-v8a/libmikats.so (needs Go)"
-    val output = layout.buildDirectory.file("generated/tailscale/jniLibs/arm64-v8a/libmikats.so")
+    description = "Cross-compiles companions/tailscale into jniLibs/arm64-v8a/libvexia_zovexts.so (needs Go)"
+    val output = layout.buildDirectory.file("generated/tailscale/jniLibs/arm64-v8a/libvexia_zovexts.so")
     workingDir(rootProject.file("companions/tailscale"))
     inputs.files(fileTree(rootProject.file("companions/tailscale")) { include("*.go", "go.mod", "go.sum"); exclude("*_test.go") })
     outputs.file(output)
@@ -198,36 +198,36 @@ androidComponents {
 }
 
 // 发布包签名:assembleRelease 出包后接着用发布密钥签,并带上从旧证书(早期版本用的本机调试证书)换到发布密钥的
-// 证明 signing/mika.lineage,装着旧版的手机能直接覆盖升级。密钥和密码只放在本机 ~/.gradle/gradle.properties
-// (mikaReleaseStoreFile / mikaReleaseStorePassword / mikaReleaseKeyAlias / mikaOldStoreFile),缺了就跳过,
-// 产物仍只是 *-unsigned.apk。签好的包:outputs/apk/release/Mika-v<版本>.apk、Mika-v<版本>-arm64.apk。说明见 docs/dev/release.md
+// 证明 signing/vexia_zovex.lineage,装着旧版的手机能直接覆盖升级。密钥和密码只放在本机 ~/.gradle/gradle.properties
+// (vexia_zovexReleaseStoreFile / vexia_zovexReleaseStorePassword / vexia_zovexReleaseKeyAlias / vexia_zovexOldStoreFile),缺了就跳过,
+// 产物仍只是 *-unsigned.apk。签好的包:outputs/apk/release/Vexia Zovex-v<版本>.apk、Vexia Zovex-v<版本>-arm64.apk。说明见 docs/dev/release.md
 val releaseSigning: Map<String, String?> =
-    listOf("mikaReleaseStoreFile", "mikaReleaseStorePassword", "mikaReleaseKeyAlias", "mikaOldStoreFile")
+    listOf("vexia_zovexReleaseStoreFile", "vexia_zovexReleaseStorePassword", "vexia_zovexReleaseKeyAlias", "vexia_zovexOldStoreFile")
         .associateWith { providers.gradleProperty(it).orNull }
 val signReleaseApks by tasks.registering {
     description = "Signs the release APKs with the release key and the rotation lineage from the old certificate."
     onlyIf { releaseSigning.values.all { it != null } }
     val version = android.defaultConfig.versionName
     val dir = layout.buildDirectory.dir("outputs/apk/release")
-    val lineage = file("signing/mika.lineage")
+    val lineage = file("signing/vexia_zovex.lineage")
     val apksigner = android.sdkDirectory.resolve("build-tools/${android.buildToolsVersion}/apksigner")
     doLast {
         val out = dir.get().asFile
-        mapOf("universal" to "Mika-v$version.apk", "arm64-v8a" to "Mika-v$version-arm64.apk").forEach { (abi, name) ->
+        mapOf("universal" to "Vexia Zovex-v$version.apk", "arm64-v8a" to "Vexia Zovex-v$version-arm64.apk").forEach { (abi, name) ->
             val signed = out.resolve(name)
             val process = ProcessBuilder(
                 apksigner.path, "sign",
                 // 第一个签名者是旧证书:v1/v2 签名和换钥证明都要它
-                "--ks", releaseSigning.getValue("mikaOldStoreFile"), "--ks-pass", "pass:android",
+                "--ks", releaseSigning.getValue("vexia_zovexOldStoreFile"), "--ks-pass", "pass:android",
                 "--ks-key-alias", "androiddebugkey", "--key-pass", "pass:android",
-                "--next-signer", "--ks", releaseSigning.getValue("mikaReleaseStoreFile"),
-                "--ks-pass", "env:MIKA_RELEASE_STORE_PASSWORD", "--ks-key-alias", releaseSigning.getValue("mikaReleaseKeyAlias"),
+                "--next-signer", "--ks", releaseSigning.getValue("vexia_zovexReleaseStoreFile"),
+                "--ks-pass", "env:VEXIA_ZOVEX_RELEASE_STORE_PASSWORD", "--ks-key-alias", releaseSigning.getValue("vexia_zovexReleaseKeyAlias"),
                 "--lineage", lineage.path,
                 // 默认只在 Android 13+ 换用新密钥;minSdk 29 的手机都认 v3 换钥,统一从 Android 9 起用新密钥
                 "--rotation-min-sdk-version", "28",
                 "--out", signed.path, out.resolve("app-$abi-release-unsigned.apk").path,
             ).inheritIO()
-            process.environment()["MIKA_RELEASE_STORE_PASSWORD"] = releaseSigning.getValue("mikaReleaseStorePassword")
+            process.environment()["VEXIA_ZOVEX_RELEASE_STORE_PASSWORD"] = releaseSigning.getValue("vexia_zovexReleaseStorePassword")
             check(process.start().waitFor() == 0) { "apksigner failed for $name" }
             out.resolve("$name.idsig").delete()
         }

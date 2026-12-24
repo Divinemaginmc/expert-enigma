@@ -1,4 +1,4 @@
-app/src/main/assets/sandbox/mika text eol=lf
+app/src/main/assets/sandbox/vexia_zovex text eol=lf
 
 # Text files use LF everywhere: golden files, prompts and the README are compared byte-wise, so line endings
 # must not vary by platform. text=auto leaves binaries alone; gradlew.bat stays CRLF (Windows batch files are

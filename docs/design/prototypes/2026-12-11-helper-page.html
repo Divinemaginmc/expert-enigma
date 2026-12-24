@@ -142,7 +142,7 @@ const row=(icon,t,sub,right='',cls='',icls='')=>`<div class="r ${cls}">${ic(icon
 const v=(t,c='')=>`<span class="v ${c}">${t}</span>`;
 const gl=t=>`<div class="gl">${t}</div>`;
 const shell=(title,body)=>`<div class="sb"><span>02:10</span><span>100</span></div><div class="top">${ic('back')}${title}</div><div class="body">${body}</div><div class="navh"></div>`;
-const data=gl('手机数据')+`<div class="card">${row('shield','一键全部授权','',v('已全部授权'))}<div class="note">授权后 Mika 直接读写这些数据；不授权时照样经各 App 的界面去做。</div></div>`;
+const data=gl('手机数据')+`<div class="card">${row('shield','一键全部授权','',v('已全部授权'))}<div class="note">授权后 Vexia Zovex 直接读写这些数据；不授权时照样经各 App 的界面去做。</div></div>`;
 const usbNote='「USB 调试」要一直开着；重启后需再运行一次启动命令 <a>› 详情</a>';
 
 let hs='ok', shz='none', root=false, prefer=true, only=false, usbOpen=false;
@@ -168,14 +168,14 @@ function render(){
   const can=shz!=='none';
   const shzRows = row('shield','Shizuku','已经装着 Shizuku 的手机用',shzVal+chev,'',shz==='ready'?'ico-ok':'') + (can?
     `<div class="sub"><div class="t">优先用 Shizuku 启动<i>Shizuku 就绪时用它，没就绪时照旧用无线调试</i></div><span class="sw ${prefer?'on':''}" id="swPrefer"></span></div>`+
-    (prefer?`<div class="sub"><div class="t">不打开无线调试<i>只用 Shizuku；它没运行时 Mika 就停着</i></div><span class="sw ${only?'on':''}" id="swOnly"></span></div>`:''):'');
+    (prefer?`<div class="sub"><div class="t">不打开无线调试<i>只用 Shizuku；它没运行时 Vexia Zovex 就停着</i></div><span class="sw ${only?'on':''}" id="swOnly"></span></div>`:''):'');
   const usbRow = `<div id="usb">${row('desktop','用电脑启动（USB）','没有无线调试的手机用',chev)}</div>`+(usbOpen?`<div class="cmd">adb tcpip 5555; sleep 3; adb wait-for-device; adb shell sh /sdcard/Android/data/…/usb-start.sh</div>`:'');
   const rootRow = root ? row('key','root','手机有 root 时用',v('可用')+chev) : row('key','root','手机有 root 时用',v('这台手机没有','dimv'));
   document.getElementById('c').innerHTML=shell('内置助手',
     hero+
     gl('无线调试 · 平时用这个')+`<div class="card mark">${row('wifi','无线调试','',v(ok?'已配对':'无线调试关着',ok?'':'bad')+chev)}</div>`+
     gl('其他启动方式 · 特殊情况才用')+`<div class="card mark">${usbRow}${shzRows}${rootRow}</div>`+
-    (can?`<div class="outnote">Mika 不会自行启动 Shizuku。如果你的设备启动 Shizuku 只能用无线调试，请仅在启动 Shizuku 期间开启无线调试。</div>`:'')+
+    (can?`<div class="outnote">Vexia Zovex 不会自行启动 Shizuku。如果你的设备启动 Shizuku 只能用无线调试，请仅在启动 Shizuku 期间开启无线调试。</div>`:'')+
     `<div class="danger mark">解除无线调试配对</div>`);
   const p=document.getElementById('swPrefer'); if(p) p.onclick=()=>{prefer=!prefer; if(!prefer) only=false; render();};
   const o=document.getElementById('swOnly'); if(o) o.onclick=()=>{only=!only; render();};

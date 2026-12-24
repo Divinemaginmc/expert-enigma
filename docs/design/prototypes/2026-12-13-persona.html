@@ -81,8 +81,8 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 .ta{margin:0;padding:14px 16px;min-height:84px;color:#9A9BA3;font-size:15px}
 </style></head><body>
 <h1>人格：一页到底，改了就生效；三个程度就地三档，去掉管理人格</h1>
-<div class="lead">人格只改 Mika 怎么说话：称呼、基础风格、表情符号 / 回答篇幅 / 进度说明三个程度、一段自己写的指令。现在要点「保存」才生效（离开还会问「放弃修改？」），三个程度各要弹一次框，另有一整页「管理人格」管多套（新建、选用、改名、复制、删除、预览完整提示词）。改后一页到底：改了就生效，三个程度就地三档，去掉管理人格。</div>
-<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Mika 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
+<div class="lead">人格只改 Vexia Zovex 怎么说话：称呼、基础风格、表情符号 / 回答篇幅 / 进度说明三个程度、一段自己写的指令。现在要点「保存」才生效（离开还会问「放弃修改？」），三个程度各要弹一次框，另有一整页「管理人格」管多套（新建、选用、改名、复制、删除、预览完整提示词）。改后一页到底：改了就生效，三个程度就地三档，去掉管理人格。</div>
+<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Vexia Zovex 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
 <div class="total" id="total" style="display:none"></div>
 <div class="toc" id="toc" style="display:none"></div>
 <div id="root"></div>
@@ -160,16 +160,16 @@ const PAGES=[
 {id:'main',title:'人格',h:'人格页',
  note:'三个程度从弹框改成就地三档；恢复默认选项、保存按钮、管理人格去掉；脚注收成一句。',
  groups:[
- {rows:[r('','称呼','Mika','val')]},
- {N:[['Mika 提到自己时用的名字，留空就是 Mika。App 的名字不变。','']]},
- {l:'基础风格和语气',rows:[r('','默认','Mika 平常的说话方式','radio'),r('','干练','','radio0'),r('','友好','','radio0'),r('','活泼','','radio0')]},
+ {rows:[r('','称呼','Vexia Zovex','val')]},
+ {N:[['Vexia Zovex 提到自己时用的名字，留空就是 Vexia Zovex。App 的名字不变。','']]},
+ {l:'基础风格和语气',rows:[r('','默认','Vexia Zovex 平常的说话方式','radio'),r('','干练','','radio0'),r('','友好','','radio0'),r('','活泼','','radio0')]},
  {rows:[
   Object.assign(r('','表情符号','','nav','默认','chg','改成就地三档'),{k2:'val'}),Object.assign(SEG('new',''),{}),
   Object.assign(r('','回答篇幅','','nav','默认','chg',''),{k2:'val'}),SEG('new',''),
   Object.assign(r('','进度说明','','nav','默认','chg',''),{k2:'val'}),SEG('new',''),
   r('','恢复默认选项','','act','','del','点回「默认」就是')]},
  {l:'指令',rows:[{k:'ta',t:'语气、长度、措辞、格式……'}]},
- {N:[['0 字','','del'],['人格只改变 Mika 怎么说话，不改变 Mika 能做什么。','','chg','只改 Mika 怎么说话，从下一条消息起生效。',''],['改动从下一条消息起生效，所有对话都一样。','','del']]},
+ {N:[['0 字','','del'],['人格只改变 Vexia Zovex 怎么说话，不改变 Vexia Zovex 能做什么。','','chg','只改 Vexia Zovex 怎么说话，从下一条消息起生效。',''],['改动从下一条消息起生效，所有对话都一样。','','del']]},
  {f:'del',n:'改了就生效（要你定）',rows:[r('','保存','','act','','del','')]},
  {f:'del',n:'整页去掉（要你定）',rows:[r('','管理人格','','nav','','del','')]}
  ]},
@@ -184,7 +184,7 @@ const PAGES=[
  groups:[{rows:[r('spark','我的风格','干练 · 回答更短','nav','在用','del',''),r('spark','周末模式','活泼 · 表情多一点','nav','','del',''),r('plus','新建人格','','act','','del','')]},
  {rows:[r('','预览完整提示词','','nav','','del','')]}]}
 ];
-const TAGTXT={del:'删',dev:'挪走',def:'Mika 自己管',move:'挪走',chg:'改',new:'新'};
+const TAGTXT={del:'删',dev:'挪走',def:'Vexia Zovex 自己管',move:'挪走',chg:'改',new:'新'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function trail(x){
  if(x.k==='on'||x.k==='off')return `<span class="sw ${x.k}"><i></i></span>`;

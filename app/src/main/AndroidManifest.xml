@@ -42,7 +42,7 @@
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
     <!-- Records audio for push-to-talk transcription; also used when a page in the user's browser asks for the microphone. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Camera for pages in the user's browser (Mika's own photos go through the system camera and do not need this); the user is prompted before a page gets it. -->
+    <!-- Camera for pages in the user's browser (Vexia Zovex's own photos go through the system camera and do not need this); the user is prompted before a page gets it. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Location for pages in the user's browser; the user is prompted before a page gets it. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -90,7 +90,7 @@
         tools:ignore="ProtectedPermissions" />
 
     <!-- Conversation attachments can take photos (via the system camera); the camera is declared as used but not required: devices without a camera still install.
-                  Some systems classify apps by APK features; without this declaration Mika may be treated as a game and get a capped refresh rate; keep this declaration -->
+                  Some systems classify apps by APK features; without this declaration Vexia Zovex may be treated as a game and get a capped refresh rate; keep this declaration -->
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
@@ -163,7 +163,7 @@
     </queries>
 
     <application
-        android:name=".MikaApp"
+        android:name=".VexiaZovexApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -180,13 +180,13 @@
             android:enableOnBackInvokedCallback="true"
             android:exported="true"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.Mika"
+            android:theme="@style/Theme.Vexia Zovex"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Overrides the system default-app details page opened by long-pressing the tile, returning straight to Mika. -->
+            <!-- Overrides the system default-app details page opened by long-pressing the tile, returning straight to Vexia Zovex. -->
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -238,7 +238,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Mika" />
+            android:theme="@style/Theme.Vexia Zovex" />
 
         <!-- Mini-apps: only entered from inside the app (sidebar, cards and launcher shortcuts all use the app's own intents), never exported. Each mini-app gets its own slot in recents:
                           intents are distinguished by mini-app id (setIdentifier) and documentLaunchMode returns the same mini-app to its existing slot; rotation and dark mode do not recreate it -->
@@ -252,7 +252,7 @@
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.skydive"
             android:resizeableActivity="true"
-            android:theme="@style/Theme.Mika" />
+            android:theme="@style/Theme.Vexia Zovex" />
 
         <activity
             android:name=".miniapp.MiniAppActivity"
@@ -260,18 +260,18 @@
             android:documentLaunchMode="intoExisting"
             android:exported="false"
             android:taskAffinity="${applicationId}.miniapp"
-            android:theme="@style/Theme.Mika"
+            android:theme="@style/Theme.Vexia Zovex"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Add mini-apps (design doc §12.2): .mikaapp files from other apps' "open with" and "share", plus in-app import, directory download and conversation attachments.
-                      Only content:// URIs are accepted (file:// and Mika's own providers are rejected in code); the user previews it and installation happens on tapping Add -->
+        <!-- Add mini-apps (design doc §12.2): .vexia_zovexapp files from other apps' "open with" and "share", plus in-app import, directory download and conversation attachments.
+                      Only content:// URIs are accepted (file:// and Vexia Zovex's own providers are rejected in code); the user previews it and installation happens on tapping Add -->
         <activity
             android:name=".miniapp.MiniAppImportActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
             android:exported="true"
             android:label="@string/miniapp_import_title"
             android:taskAffinity="${applicationId}.miniapp"
-            android:theme="@style/Theme.Mika">
+            android:theme="@style/Theme.Vexia Zovex">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -279,9 +279,9 @@
                 <data android:host="*" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/octet-stream" />
-                <data android:pathPattern=".*\\.mikaapp" />
-                <data android:pathPattern=".*\\..*\\.mikaapp" />
-                <data android:pathPattern=".*\\..*\\..*\\.mikaapp" />
+                <data android:pathPattern=".*\\.vexia_zovexapp" />
+                <data android:pathPattern=".*\\..*\\.vexia_zovexapp" />
+                <data android:pathPattern=".*\\..*\\..*\\.vexia_zovexapp" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -297,7 +297,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Mika" />
+            android:theme="@style/Theme.Vexia Zovex" />
 
         <!-- Web takeover: brings a background web tab (the same WebView) to the main screen for the user to handle -->
         <activity
@@ -309,7 +309,7 @@
             android:taskAffinity=""
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- The test page the compatibility self-check drives on Mika's virtual display. Exported only so the built-in helper (shell) can open it by component name on Mika's display:
+        <!-- The test page the compatibility self-check drives on Vexia Zovex's virtual display. Exported only so the built-in helper (shell) can open it by component name on Vexia Zovex's display:
                       the caller must hold INTERACT_ACROSS_USERS_FULL (shell has it, ordinary apps do not); no intent-filter. A separate task, not shown in recents -->
         <activity
             android:name=".selfcheck.SelfCheckTargetActivity"
@@ -342,7 +342,7 @@
         </service>
 
         <service
-            android:name=".a11y.MikaAccessibilityService"
+            android:name=".a11y.VexiaZovexAccessibilityService"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -356,9 +356,9 @@
 
         <!-- Default digital assistant (app/assist/ holds just these entry points, the implementation lives in app/assistant/): the system only accepts BIND_VOICE_INTERACTION bindings;
                       RecognitionService is a hard requirement to be an eligible assistant and is only a placeholder. The full names must not change; system settings store them.
-                      MikaAssistActivity handles the activity-based assistant entry (ASSIST / VOICE_COMMAND); some systems do not hand the voice-interaction service to third parties, so only this path works. -->
+                      VexiaZovexAssistActivity handles the activity-based assistant entry (ASSIST / VOICE_COMMAND); some systems do not hand the voice-interaction service to third parties, so only this path works. -->
         <activity
-            android:name=".assist.MikaAssistActivity"
+            android:name=".assist.VexiaZovexAssistActivity"
             android:excludeFromRecents="true"
             android:exported="true"
             android:label="@string/app_name"
@@ -375,7 +375,7 @@
             </intent-filter>
         </activity>
         <service
-            android:name=".assist.MikaVoiceInteractionService"
+            android:name=".assist.VexiaZovexVoiceInteractionService"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_VOICE_INTERACTION">
@@ -387,11 +387,11 @@
                 android:resource="@xml/voice_interaction" />
         </service>
         <service
-            android:name=".assist.MikaVoiceSessionService"
+            android:name=".assist.VexiaZovexVoiceSessionService"
             android:exported="true"
             android:permission="android.permission.BIND_VOICE_INTERACTION" />
         <service
-            android:name=".assist.MikaRecognitionService"
+            android:name=".assist.VexiaZovexRecognitionService"
             android:exported="true"
             android:label="@string/app_name">
             <intent-filter>
@@ -431,7 +431,7 @@
 
         <!-- Calls: Telecom binds the companion InCallService and the system phone app keeps its own in-call UI; the foreground service keeps the process alive on the lock screen. -->
         <service
-            android:name=".calls.MikaInCallService"
+            android:name=".calls.VexiaZovexInCallService"
             android:exported="true"
             android:permission="android.permission.BIND_INCALL_SERVICE">
             <intent-filter>
@@ -594,7 +594,7 @@
                 android:resource="@xml/miniapp_files" />
         </provider>
 
-        <!-- Update APKs Mika downloads itself when using a network proxy: handed read-only to the system installer, not exported, granted temporarily during install -->
+        <!-- Update APKs Vexia Zovex downloads itself when using a network proxy: handed read-only to the system installer, not exported, granted temporarily during install -->
         <provider
             android:name=".about.UpdateFilesProvider"
             android:authorities="${applicationId}.updatefiles"

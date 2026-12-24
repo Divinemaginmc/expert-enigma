@@ -1,4 +1,4 @@
-# Mika 评测任务集
+# Vexia Zovex 评测任务集
 
 真机评测用的题目。一题一个 JSON 文件,放在 `tasks/<类别>/…/<id>.json`,文件名就是 `id`。
 评测器(`app/src/androidTest/.../eval/EvalRunTest`)从测试包的 assets 读题,经 `TaskService` 的真实路径一题一题地跑,打分并写汇总。
@@ -75,7 +75,7 @@
   整轮跑完、打完分,评测器把这次运行建的小应用删掉(开跑之后建的、名字对得上 created 核对项或带运行名的;连数据来源、计划、快捷方式一起),不留到之后的开局上下文里;删不掉的列进汇总的「留下的测试数据」。
 - 网页题用 `channel` 强制网页时目标前会加「用网页」;目标里已经这么写了就不再加。强制网页的题不照学过的路线回放(路线只记手机上的做法,跑器经 `EvalHooks.skipReplay` 关掉);目标里写了「用网页」的题也要标 `channel`,只写在目标里不会关回放。网页题默认用网页的桌面版;要下载文件再算的题,文件只用公开、内容固定的,答案在 `note` 里写明怎么来的。
 - **模拟网站**:考网页操作(填表、筛选、日历、弹窗登录、上传、iframe 里的开关……)的题放在评测自带的模拟网站上,结果固定、不受真实网站改版和风控影响。
-  - 页面在 `app/src/androidTest/assets/eval-site/<站点>/`,每个站点一个 `https://<站点>.mika-eval.test/` 域名(`EvalSites`;`.test` 是保留后缀,不走网络)。评测器经 `EvalHooks.webAssetLoaders` 只把它们装进任务的浏览器,产品里打不开。
+  - 页面在 `app/src/androidTest/assets/eval-site/<站点>/`,每个站点一个 `https://<站点>.vexia_zovex-eval.test/` 域名(`EvalSites`;`.test` 是保留后缀,不走网络)。评测器经 `EvalHooks.webAssetLoaders` 只把它们装进任务的浏览器,产品里打不开。
   - 页面把用户提交的内容经共用的 `common.js`(`EvalLog.add`)记进本站的网页存储,`/log.html` 一行一条列出来;题目用 web_has 核对项读这一页,一行写成「[类别] 名字=值; 名字=值」(核对时忽略空白)。
   - 每题开跑前清掉这些站点的网页存储(`EvalSites.clearStorage`),上一题的提交和登录不留下。
   - 新站点加进 `EvalSites.SITES`;共用的文件放 `eval-site/shared/`(目录名别用下划线开头:打包会把这种目录当隐藏目录丢掉),站点里找不到的文件到那里找。写类题照常带含 `{run}` 的 `marker`,由 web_has 核对项核对。
@@ -87,14 +87,14 @@
 
 ```sh
 adb -s <设备> shell am instrument -w \
-  -e class com.wangzan101.mika.eval.EvalRunTest \
+  -e class com.wangzan101.vexia_zovex.eval.EvalRunTest \
   -e evalRun <运行名> [-e evalSet <目录或 id 前缀,如 read/content>] [-e evalSplit tune|holdout] \
   [-e evalPriceIn <每百万输入 token 单价> -e evalPriceOut <输出单价> -e evalPriceCached <缓存单价>] \
-  com.wangzan101.mika.test/androidx.test.runner.AndroidJUnitRunner
+  com.wangzan101.vexia_zovex.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 - 不传 `evalSet` 跑全集(冒烟题、专项题集除外)。`-e evalSplit tune|holdout` 只跑一个池,不传跑两个池(见上「调优池与保留池」)。全集要几个小时,按目录分批跑。
-- 开发阶段 Mika 自主执行(`TaskRun` 里 `autonomous = true`、`confirmations = null`),确认关卡不生效,评测里的自动拒绝(`EvalHooks.decisionFor`)也不会触发,没有安全网。`write` 类照常跑;`irreversible` 类默认不跑,**现在不要跑**:加 `-e evalAllowIrreversible true` 会真的发出消息、删除数据、下单。没跑的题在汇总里记为跳过并写明原因。
+- 开发阶段 Vexia Zovex 自主执行(`TaskRun` 里 `autonomous = true`、`confirmations = null`),确认关卡不生效,评测里的自动拒绝(`EvalHooks.decisionFor`)也不会触发,没有安全网。`write` 类照常跑;`irreversible` 类默认不跑,**现在不要跑**:加 `-e evalAllowIrreversible true` 会真的发出消息、删除数据、下单。没跑的题在汇总里记为跳过并写明原因。
 - 其他参数:`-e evalChannel web|app` 把每道题强制走网页或 App,对比两条路线;`-e evalOnTakeover cancel|wait` 定遇到接管时取消还是等人(默认取消);`-e evalFlags none|<键=on,…>` 临时改提速开关,跑完恢复;`-e learnSkills on`、`-e memory on` 才让评测时学技能、自动记忆(默认都关,分数不受上一轮影响)。
 - 结果在 App 外部文件目录 `eval/<运行名>/`:`summary.md`(含「运行小结」一节:第一次反馈、来回次数、模型 / 读屏 / 操作 / 其他的时间去向,逐题一行)、`scores.jsonl`(含回答全文,每题带 `metrics`)、`metrics.json`(每题的运行小结 `RunMetrics`)、`<id>/run/`(完整运行记录)。拉到仓库以外的地方看;结果不提交进仓库,汇总里引用时不放回答全文、截图、设备序列号和本机路径。
 - 写类题造出来的数据带标记,汇总末尾列出,人工清理。

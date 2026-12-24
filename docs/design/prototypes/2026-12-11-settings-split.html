@@ -103,7 +103,7 @@ h2{font-size:16px;margin:4px 0 10px}
   <h1>设置瘦身：我的东西进侧栏，设置只放配置</h1>
   <p class="lead">现在设置首页约 25 行，平时要用的功能（定时任务、文件、小应用、常用任务、记忆）和开通一次就不管的配置混在一起。改后：设置首页 17 行，全是配置；功能挪到侧栏；三个功能自己的配置项挪进它自己的页面。「高级」里面不动。</p>
   <div class="rule">
-    <div><b>侧栏 = 我的东西</b>会回来看、里面是自己的内容：对话、项目、定时任务、小应用、文件、常用任务、记忆，以及浏览器、教 Mika、AI 电话。</div>
+    <div><b>侧栏 = 我的东西</b>会回来看、里面是自己的内容：对话、项目、定时任务、小应用、文件、常用任务、记忆，以及浏览器、教 Vexia Zovex、AI 电话。</div>
     <div><b>设置 = 改一次就不管</b>模型、连接与授权、偏好、数据与隐私、系统。新功能默认不进设置首页。</div>
     <div><b>功能的配置跟着功能走</b>小应用目录仓库进小应用页；跳过开屏广告进手机操作；启动时打开个人助手进个人助手页。</div>
   </div>
@@ -159,24 +159,24 @@ const sb='<div class="sb"><span>00:22</span><span>100</span></div>';
 const recent=['查看手机电量','查看设置各项状态','屏幕亮度调整','查看电池电量','每日八点天气查询计划','明早6点查手机电量','每日早8点天气提醒','应用存储占用排名','青柠商城售后政策查询','快递上门取件预约'];
 const recHtml=n=>'<div class="rec">'+recent.slice(0,n).map((t,i)=>`<div>${t}<i>${i?'昨天':'0:16'}</i></div>`).join('')+'</div>';
 const foot=`<div class="foot"><b>${ic('gear')}设置</b><span>一切就绪</span></div>`;
-const head=`<div class="dh"><div class="logo"><i></i>Mika</div><div class="circ">${ic('edit')}</div></div>`;
+const head=`<div class="dh"><div class="logo"><i></i>Vexia Zovex</div><div class="circ">${ic('edit')}</div></div>`;
 
 function drawerNow(){
   return sb+`<div class="peek"></div><div class="drawer" style="top:44px">${head}
-  <div class="tiles3"><div>${ic('globe')}浏览器</div><div>${ic('hand')}教 Mika</div><div>${ic('handset')}AI 电话</div></div>
+  <div class="tiles3"><div>${ic('globe')}浏览器</div><div>${ic('hand')}教 Vexia Zovex</div><div>${ic('handset')}AI 电话</div></div>
   <div class="search">${ic('search')}搜索对话</div>
   <div class="lbl">项目<span>＋ 新建项目</span></div>
   <div class="lbl">最近</div>${recHtml(10)}${foot}</div><div class="navh"></div>`;
 }
 const mine=[['clock','定时任务'],['apps','小应用'],['clip','文件'],['star','常用任务'],['heart','记忆与技能']];
-const tools=[['globe','浏览器'],['hand','教 Mika'],['handset','AI 电话']];
+const tools=[['globe','浏览器'],['hand','教 Vexia Zovex'],['handset','AI 电话']];
 function drawerNew(mode){
   let top;
   if(mode==='grid'){
     const cell=([i,t],moved)=>`<div${moved?' class="hl"':''}>${ic(i)}${t}</div>`;
     top=`<div class="grid">${[...mine.slice(0,4).map(m=>cell(m,1)),...tools.map(m=>cell(m,0)),cell(mine[4],1)].join('')}</div>`;
   }else{
-    top=`<div class="tiles3"><div>${ic('globe')}浏览器</div><div>${ic('hand')}教 Mika</div><div>${ic('handset')}AI 电话</div></div>
+    top=`<div class="tiles3"><div>${ic('globe')}浏览器</div><div>${ic('hand')}教 Vexia Zovex</div><div>${ic('handset')}AI 电话</div></div>
     <div class="dl">${mine.map(([i,t])=>`<div class="hl">${ic(i)}${t}</div>`).join('')}</div>`;
   }
   return sb+`<div class="peek"></div><div class="drawer" style="top:44px">${head}${top}
@@ -192,15 +192,15 @@ const now=[
  ['偏好',[['moon','任务运行',''],['bubble','悬浮胶囊','一直显示'],['globe','语言与外观','跟随系统'],['chats','人格','默认'],['bell','通知','正常'],['spark','启动时打开个人助手','off',2],['phone','自动跳过开屏广告','on',2]]],
  ['数据',[['heart','记忆与技能','',1],['archive','备份与数据',''],['archive','自动归档对话','已关闭'],['bubble','常用任务','',1],['shield','应用访问',''],['shield','短信验证码登录',''],['eyeoff','保留运行截图','on']]],
  ['高级',[['wrench','高级','']]],
- [null,[['power','暂停 Mika','运行中']]],
- [null,[['info','关于 Mika','0.1.58']]],
+ [null,[['power','暂停 Vexia Zovex','运行中']]],
+ [null,[['info','关于 Vexia Zovex','0.1.58']]],
 ];
 const after=[
  ['模型',[['spark','模型','DeepSeek']]],
  ['连接与授权',[['phone','手机操作','可用'],['shield','应用访问',''],['shield','短信验证码登录',''],['ripple','主动能力',''],['chats','消息渠道','未连接']]],
  ['偏好',[['moon','任务运行',''],['bubble','悬浮胶囊','一直显示'],['globe','语言与外观','跟随系统'],['chats','人格','默认'],['bell','通知','正常']]],
  ['数据与隐私',[['archive','备份与数据',''],['archive','自动归档对话','已关闭'],['eyeoff','保留运行截图','on']]],
- ['系统',[['wrench','高级',''],['power','暂停 Mika','运行中'],['info','关于 Mika','0.1.58']]],
+ ['系统',[['wrench','高级',''],['power','暂停 Vexia Zovex','运行中'],['info','关于 Vexia Zovex','0.1.58']]],
 ];
 const tagTxt={1:'→ 侧栏',2:'→ 功能页'};
 function rows(list,mark){
@@ -224,19 +224,19 @@ const map=[
  ['文件','能力','d','侧栏','用户自己的文件库'],
  ['小应用','能力','d','侧栏','用户自己的小应用，天天会打开'],
  ['常用任务','数据','d','侧栏','用户存下来的任务，点一下就用'],
- ['记忆与技能','数据','d','侧栏','Mika 知道的、学会的，用户会回来看和删'],
+ ['记忆与技能','数据','d','侧栏','Vexia Zovex 知道的、学会的，用户会回来看和删'],
  ['个人助手','能力（开关开着才显示）','d','侧栏','独立的对话入口，和对话同一层'],
  ['小应用目录仓库','能力','f','小应用页底部','只跟小应用有关的一项配置'],
  ['启动时打开个人助手','偏好','f','个人助手页','只跟个人助手有关'],
- ['自动跳过开屏广告','偏好','f','手机操作页','属于 Mika 替你操作手机的行为'],
+ ['自动跳过开屏广告','偏好','f','手机操作页','属于 Vexia Zovex 替你操作手机的行为'],
  ['手机操作','能力','s','连接与授权','开通无障碍、手机助手，开好就不管'],
- ['应用访问','数据','s','连接与授权','哪些 App 让 Mika 碰，是授权不是数据'],
+ ['应用访问','数据','s','连接与授权','哪些 App 让 Vexia Zovex 碰，是授权不是数据'],
  ['短信验证码登录','数据','s','连接与授权','是一项授权'],
  ['主动能力','能力','s','连接与授权','主要是读哪些 App 的通知、隐私确认'],
  ['消息渠道','能力','s','连接与授权','接微信、Telegram 等，接好就不管'],
  ['任务运行 / 悬浮胶囊 / 语言与外观 / 人格 / 通知','偏好','s','偏好（不变）','偏好'],
  ['备份与数据 / 自动归档对话 / 保留运行截图','数据','s','数据与隐私','真正的数据项留下，组名补上「隐私」'],
- ['高级 / 暂停 Mika / 关于 Mika','三个独立块','s','系统（合成一组）','少三块卡片，页面更整齐；高级里面不动'],
+ ['高级 / 暂停 Vexia Zovex / 关于 Vexia Zovex','三个独立块','s','系统（合成一组）','少三块卡片，页面更整齐；高级里面不动'],
 ];
 const pill={d:'<span class="pill p-d">侧栏</span>',s:'<span class="pill p-s">设置</span>',f:'<span class="pill p-f">功能页</span>'};
 document.getElementById('map').insertAdjacentHTML('beforeend',map.map(([k,a,t,b,w])=>`<tr><td class="k">${k}</td><td>${a}</td><td>${pill[t]} ${b}</td><td>${w}</td></tr>`).join(''));

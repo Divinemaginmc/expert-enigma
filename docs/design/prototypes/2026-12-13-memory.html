@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>记忆页只放 Mika 记住的你：开关、清除记忆、办过的任务、通知入口、网站登录和检索词都拿掉</title><style>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>记忆页只放 Vexia Zovex 记住的你：开关、清除记忆、办过的任务、通知入口、网站登录和检索词都拿掉</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;background:#e4e4e8;color:#1C1C1E;padding:28px 32px 80px}
 h1{font-size:22px;font-weight:600;margin-bottom:6px}
@@ -77,9 +77,9 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 .empty{padding:18px 16px;text-align:center;color:#9A9BA3;font-size:14.5px}
 .note{display:flex;align-items:center;gap:10px;font-size:13px;color:#9A9BA3;padding:4px 20px;line-height:18px}.note span{flex:1}.note b{color:#1C1C1E;font-weight:500}.note.f-del{background:#FBEBEA;text-decoration:line-through}.note.f-new{background:#EAF5EC}.note.f-chg{background:#FBF3E2}
 </style></head><body>
-<h1>记忆页只放 Mika 记住的你：开关、清除记忆、办过的任务、通知入口、网站登录和检索词都拿掉</h1>
-<div class="lead">记忆页现在除了 Mika 记住的你，还摆着办过的任务（一长串，和侧栏的对话记录重复）、从通知里认识的（读取通知页里已经有）、网站登录、四个开关，手写一条还要你填检索词。改后只有三类记忆和手写一条：记忆默认就用，不给开关；要删就点那一条删掉，不给一键清空。</div>
-<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Mika 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
+<h1>记忆页只放 Vexia Zovex 记住的你：开关、清除记忆、办过的任务、通知入口、网站登录和检索词都拿掉</h1>
+<div class="lead">记忆页现在除了 Vexia Zovex 记住的你，还摆着办过的任务（一长串，和侧栏的对话记录重复）、从通知里认识的（读取通知页里已经有）、网站登录、四个开关，手写一条还要你填检索词。改后只有三类记忆和手写一条：记忆默认就用，不给开关；要删就点那一条删掉，不给一键清空。</div>
+<div class="legend"><span><i class="dot del"></i>删掉</span><span><i class="dot def"></i>Vexia Zovex 自己管，不再给选项</span><span><i class="dot move"></i>挪走</span><span><i class="dot chg"></i>改</span><span><i class="dot new"></i>新出现的</span></div>
 <div class="total" id="total" style="display:none"></div>
 <div class="toc" id="toc" style="display:none"></div>
 <div id="root"></div>
@@ -88,8 +88,8 @@ h2 i{font-style:normal;font-weight:400;color:#5F6068;font-size:13px;margin-left:
 <b>点一条</b>：升起面板，改一改、置顶、删除（原来就有，点删除直接删掉）。删记忆只走这一条路。<br>
 <b>开关全部去掉</b>：记忆一直用、一直记你说过的事，以前关掉「使用记忆」或「自动记住」的也按开着；「自己归纳着记」固定按现在的默认关；办过的任务一直记。访客模式照旧不读不记，评测照旧可关。<br>
 <b>清除记忆去掉</b>：连同两道确认框。<br>
-<b>办过的任务</b>：照旧每次任务结束记一条摘要，你说「照上次那样」时 Mika 自己去查。页面上不列，所以也没法单条删。<br>
-<b>从通知里认识的</b>：去掉这一行，到「读取通知 › Mika 知道了什么」看。<br>
+<b>办过的任务</b>：照旧每次任务结束记一条摘要，你说「照上次那样」时 Vexia Zovex 自己去查。页面上不列，所以也没法单条删。<br>
+<b>从通知里认识的</b>：去掉这一行，到「读取通知 › Vexia Zovex 知道了什么」看。<br>
 <b>网站登录</b>：整块去掉，连同它的子页。<br>
 <b>手写一条 / 改一改</b>：只填类别和内容，去掉「检索词」；已存的检索词照常用。
 </div></section>
@@ -157,8 +157,8 @@ const PAGES=[
  {l:'偏好',rows:[r('','用户点外卖不要香菜','你在 12 月 5 日说：「以后点外卖都不要香菜」','val')]},
  {l:'做法',rows:[r('','打车先比较滴滴和高德的价格','你在 12 月 12 日说：「以后打车先比价」','val')]},
  {rows:[r('plus','手写一条','','nav')]},
- {l:'从通知里认识的',f:'move',n:'到读取通知页看',rows:[r('ripple','话题和联系人','话题 0 · 联系人 0','nav','','move','读取通知 › Mika 知道了什么')]},
- {l:'办过的任务',f:'def',n:'Mika 自己记、自己查',rows:[
+ {l:'从通知里认识的',f:'move',n:'到读取通知页看',rows:[r('ripple','话题和联系人','话题 0 · 联系人 0','nav','','move','读取通知 › Vexia Zovex 知道了什么')]},
+ {l:'办过的任务',f:'def',n:'Vexia Zovex 自己记、自己查',rows:[
   r('','记住我的车牌号是沪A12345，然后把媒体音量调大两格','12 月 12 日 10:19 · 办成','val','','def',''),
   r('','看看手机现在蓝牙开着没有，只看不改','12 月 12 日 10:47 · 办成','val','','def',''),
   r('','测试确认关卡','12 月 12 日 22:17 · 已取消','val','','def',''),
@@ -167,8 +167,8 @@ const PAGES=[
  {l:'开关',f:'def',n:'都去掉',rows:[
   r('','使用记忆','关掉后不读也不记','on','','def','一直用'),
   r('','自动记住我说过的事','任务结束后从你的原话里整理','on','','def','一直记'),
-  r('','让 Mika 自己归纳着记','你让它记时，它自己归纳的也存，并标明不是你说的','off','','def','固定关'),
-  r('','记住办过的任务','每次任务结束记一条摘要，下次同类任务能查到','on','','def','Mika 自己管，一直记')]},
+  r('','让 Vexia Zovex 自己归纳着记','你让它记时，它自己归纳的也存，并标明不是你说的','off','','def','固定关'),
+  r('','记住办过的任务','每次任务结束记一条摘要，下次同类任务能查到','on','','def','Vexia Zovex 自己管，一直记')]},
  {rows:[r('trash','清除记忆','','danger','','del','连同两道确认框；要删就单条删')]}
  ]},
 {id:'sheet',title:'',h:'点一条记忆',sheet:1,only:1,
@@ -188,7 +188,7 @@ const PAGES=[
  {rows:[r('globe','github.com','已登录','nav','','del',''),r('globe','zhihu.com','已登录','nav','','del',''),r('globe','taobao.com','已登录','nav','','del','')]}
  ]}
 ];
-const TAGTXT={del:'删',dev:'挪走',def:'Mika 自己管',move:'挪走',chg:'改',new:'新'};
+const TAGTXT={del:'删',dev:'挪走',def:'Vexia Zovex 自己管',move:'挪走',chg:'改',new:'新'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function trail(x){
  if(x.k==='on'||x.k==='off')return `<span class="sw ${x.k}"><i></i></span>`;

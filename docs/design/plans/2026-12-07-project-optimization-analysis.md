@@ -1,10 +1,10 @@
-# Mika 项目分析:优化方向与完善方案(2026-12-07)
+# Vexia Zovex 项目分析:优化方向与完善方案(2026-12-07)
 
 范围:只看项目本身做得不完整、不到位、适配不够的地方,不含新功能和新方向。基于提交 `b5139e0e3`(0.1.56)。
 
 方法:分六个方向读代码和 open issue(工程基建与测试、核心运行时、机型适配、界面与多语言、外围能力、存储与后台)。关键条目抽查过,与代码一致。没有上真机,没有跑构建;标「推测」的需要真机或数据确认。
 
-路径缩写:`A/` = `app/src/main/java/com/wangzan101/mika/`,`C/` = `core/src/main/kotlin/com/wangzan101/mika/core/`。
+路径缩写:`A/` = `app/src/main/java/com/wangzan101/vexia_zovex/`,`C/` = `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/`。
 
 工作量:小 = 半天内,中 = 一到三天,大 = 一周左右。
 
@@ -32,13 +32,13 @@
 | 5 | 流里一帧坏数据就结束整个任务 | `C/model/ModelError.kt:103` | 见 2.2 | 小 |
 | 6 | 非微信渠道解锁失败提示「检查微信设置」 | `A/task/RunPhoneStage.kt:318` | 文案带渠道名参数 | 小 |
 | 7 | 备份超 128MB 整份导不出 | `A/backup/BackupEngine.kt:122,126` | 先排除 `runs/*/screens` 和 `personal/replays` | 小 |
-| 8 | 两个 APK workflow 指向已删除的分支;5 个 Python 测试没进 CI | `.github/workflows/test-apk.yml`、`mika-test-apk.yml`、`ci.yml:63-73` | 删一个、另一个只留手动触发;测试接进 cli job | 小 |
+| 8 | 两个 APK workflow 指向已删除的分支;5 个 Python 测试没进 CI | `.github/workflows/test-apk.yml`、`vexia_zovex-test-apk.yml`、`ci.yml:63-73` | 删一个、另一个只留手动触发;测试接进 cli job | 小 |
 
 ## 1. 发布包与工程基建
 
 ### 1.1 发布包没开 R8
 
-- 证据:`app/build.gradle.kts` 里没有 `minify`、`shrink`、`proguard`。arm64 发布包 144,424,394 字节,其中 dex 58.7MB(未压缩存储),rootfs 60.7MB,sherpa 9.3MB,resources.arsc 7.3MB。dex 里 46,228 个类,Mika 自己 23,563 个。
+- 证据:`app/build.gradle.kts` 里没有 `minify`、`shrink`、`proguard`。arm64 发布包 144,424,394 字节,其中 dex 58.7MB(未压缩存储),rootfs 60.7MB,sherpa 9.3MB,resources.arsc 7.3MB。dex 里 46,228 个类,Vexia Zovex 自己 23,563 个。
 - 影响:下载和应用内更新都是 144MB;Compose 也没有 R8 优化。
 - 做法:`release` 开 `isMinifyEnabled` 和 `isShrinkResources`,新增 `app/proguard-rules.pro`(kotlinx.serialization、protobuf-lite、Shizuku、AIDL、sherpa JNI、ML Kit)。先在 `perf` 包上真机回归。CI 的 app job 加一次 `assemblePerf`,现在 CI 完全不编 release 变体。
 - 工作量:中。能省多少是推测,dex 估计减半以上。
@@ -53,7 +53,7 @@
 ### 1.3 发版流程
 
 - `.github/CONTRIBUTING.md:79` 和中文版仍写「发布包用 `perf` 构建类型打」;实际已改为 `assembleRelease` 加发布密钥(`docs/dev/release.md`)。照旧文档做会发出调试签名的包,老用户无法覆盖升级。
-- 发版用的 `release.py`、`test_release.py` 在 `.claude/skills/mika-release/`,而 `.gitignore` 忽略了 `.claude/`,只存在于一台机器,测试不进 CI。
+- 发版用的 `release.py`、`test_release.py` 在 `.claude/skills/vexia_zovex-release/`,而 `.gitignore` 忽略了 `.claude/`,只存在于一台机器,测试不进 CI。
 - 做法:脚本和测试移到 `tools/release/`,skill 只留判断并调用它;`release.md` 的步骤指向脚本;CONTRIBUTING 那段删掉,改成一句指向 `release.md`。
 - 工作量:小。
 
@@ -86,7 +86,7 @@
 - **真实时间的测试**:`StepTimerTest.kt:16-34`、`LegacySseMcpClientTest.kt:219,251`(sleep 10 秒)、`NoticeFeedDispatcherTest.kt:300`、`RemoteConversationReaderTest.kt:28`。只改这四处,注入时钟。小。
 - **测试偏少的包**:app 的 `teach`(8 个文件对 1 个测试)、`skills`、`telegram`、`slack`、`discord`、`assistant`(0 个);core 的 `general`、`export`、`assembly`。三个渠道包结构相同,写一套共用的渠道契约测试。中。
 - **评测没有结果留痕**:`eval/README.md` 规定结果不进仓库,docs 里搜不到任何一次运行的汇总。在 `eval/` 下加一个只含数字的台账(日期、提交、模型、通过数、耗时、花费)。小。
-- **配套程序版本**:`companions/mika` 版本固定 0.1.0,写在两处;CLI 只在 ubuntu 加 Python 3.12 上测,却声明支持 3.10 和 Windows;relay 没有版本和预构建镜像。版本改单一来源,CLI 测试并进 feishu 的矩阵。中。
+- **配套程序版本**:`companions/vexia_zovex` 版本固定 0.1.0,写在两处;CLI 只在 ubuntu 加 Python 3.12 上测,却声明支持 3.10 和 Windows;relay 没有版本和预构建镜像。版本改单一来源,CLI 测试并进 feishu 的矩阵。中。
 - **Issue 模板**:只有 `device-report.yml`,没有 bug 模板和 `config.yml`。#1180、#293 这类空报告拦不住。小。
 - **仓库卫生**:`docs/design/prototypes` 98MB;`openspec/` 109 个文件、6.7MB,11-25 后没动;`docs/dev/` 里有带日期的一次性文档(两份 triage、`flashphone-*`、`miniapps-acceptance-*`);`docs/backup-export-import.md`、`docs/granted-folders.md` 中英不成对。小。
 
@@ -263,7 +263,7 @@ open issue 按根因归类:
 
 - **没有存储占用总览和统一清理入口**:沙箱每个工作区上限 4GiB,WebView 数据只能在内置浏览器里清。「备份与数据」页加按目录求和的列表,每项配现成的清理动作。中。
 - **App 更新后附属服务不自动恢复**:清单里没有 `MY_PACKAGE_REPLACED`。同一个 receiver 加上,走和开机一样的路。小,实际影响需真机验证。
-- **冷启动没有度量**:`A/MikaApp.kt:760-813` 主线程上有一串同步读盘和解密。先加度量,有数据再决定挪哪几项;`sharedDrafts.cleanup()` 可直接挪进已有的 IO 块。小。
+- **冷启动没有度量**:`A/VexiaZovexApp.kt:760-813` 主线程上有一串同步读盘和解密。先加度量,有数据再决定挪哪几项;`sharedDrafts.cleanup()` 可直接挪进已有的 IO 块。小。
 - **息屏下渠道监听没有 CPU 锁**(推测):先加进真机验证清单。
 
 数据存放简表:
@@ -309,11 +309,11 @@ open issue 按根因归类:
 - **开源许可页说明写死中文**:`A/about/ui/LicensesScreen.kt:36-42`。搬进 `strings_about.xml`。小。
 - **技能阅读页按中文小标题配图标**:`A/skills/ui/SkillReadingView.kt:54-60`。技能草稿用固定结构键分段。小到中。
 - **通话摘要的中文提示词把跟进草稿写死成「微信」**:`A/calls/CallSummaryGenerator.kt:97`,英文版是通用说法。小。
-- **通话等页面没用全局组件**:全 app `MaterialTheme.` 67 处,60 处在 `calls/ui/`;原生 `AlertDialog` 25 处(文件库、插件、通话),`MikaDialog` 138 处;原生 `OutlinedTextField` 11 处。按类统一换。中。
+- **通话等页面没用全局组件**:全 app `MaterialTheme.` 67 处,60 处在 `calls/ui/`;原生 `AlertDialog` 25 处(文件库、插件、通话),`VexiaZovexDialog` 138 处;原生 `OutlinedTextField` 11 处。按类统一换。中。
 - **页面不在 `ui/` 子包**:`proactive/` 三个页面、`export/` 两个、`teach/TeachChip.kt`、`capsule/` 根下 11 个;`ui/` 根下的 `DiagnosticsSheet.kt`、`ToolLabels.kt`、`ui/terminal/` 和 `ui/viewer/` 里的 Screen 文件。清单登记的 Activity 不动。纯移动,一个 PR。小。
-- **`MikaRoot` 单函数 620 行**(`A/ui/MainActivity.kt:533-1155`):每个 Route 的装配搬到所属功能包。中。
+- **`VexiaZovexRoot` 单函数 620 行**(`A/ui/MainActivity.kt:533-1155`):每个 Route 的装配搬到所属功能包。中。
 - **设置首页直接读写存储,59 个回调参数**(`A/settings/ui/SettingsScreen.kt`):按分组抽状态持有类。中。
-- **「Mika 知道了什么」页自带一套卡片和子页导航**(`A/proactive/ProactiveLearnScreen.kt`):把懒加载分组卡片提到 `ui/components/`。小到中。
+- **「Vexia Zovex 知道了什么」页自带一套卡片和子页导航**(`A/proactive/ProactiveLearnScreen.kt`):把懒加载分组卡片提到 `ui/components/`。小到中。
 - **导出弹窗单函数 445 行**(`A/export/ExportConversationDialog.kt:129-574`):流程抽成状态持有类。小到中。
 - **编辑中的表单文字用 `remember`**:进程回收后丢(推测)。这一类统一成 `rememberSaveable`。小。
 - **8 处时间显示写死 24 小时制**:把 `A/task/ui/PlanTimeFormat.kt` 的格式函数提成全局共用。小。
@@ -372,7 +372,7 @@ open issue 按根因归类:
 ### 6.6 模型与语音的登记
 
 - **文本和语音两套登记**:同一把 Key 要配两次。唯一的桥 `ProviderVoiceOffers.kt:21-36` 按主机写死认三家。改成数据驱动:语音厂商声明对应哪个文本预设的主机。这是 #1118 的真实根因。中。
-- **失败转移覆盖不一致**:备援链只在任务和前台接了;通话摘要、小应用、教 Mika、应用分类这些一次性调用点没有。让 `modelFor` 的返回值自带备援链。中。
+- **失败转移覆盖不一致**:备援链只在任务和前台接了;通话摘要、小应用、教 Vexia Zovex、应用分类这些一次性调用点没有。让 `modelFor` 的返回值自带备援链。中。
 - **实时语音抽象半成品**:火山和 OpenAI 两种方言共用 `VolcRealtimeClient`,靠 34 处 `openAi` 分支区分;协议枚举有两份。把 OpenAI 方言的事件解析拆成独立适配。中到大。
 - **语音备援**:整段识别和朗读有备援链,流式识别和实时通话没有。
 - **按模型名前缀的特判**(都在语音):`Transcriber.kt:159`(`gpt-transcribe`)、`BailianProtocol.kt:40`(`qwen-audio`)、`VendorStt.kt:141`(`qwen3-asr`)、`VoiceVoices.kt:35`(`seed-tts-1`)。
@@ -387,7 +387,7 @@ open issue 按根因归类:
 ## 7. 文档
 
 - **`docs/dev/architecture.md`**:680 行、36 万字节,32 行超过 2000 字符,最长一行 13,142 字符;近 30 天 111 次提交改它。PR diff 看不出改了什么,并行改同一行必然冲突。超长条目拆成一条一行,第 6、15、16、19 节拆到专题文档。`DocsConsistencyTest` 读这个文件,拆的时候跟着调。中。
-- **architecture 与代码不符**:`:363` 写两种连法(实际三种);`:374` 缺 `mika_steer_task`;`:77` 导出只写 Markdown、JSON;`:171` 写四个渠道共用网络层(微信没用);没有插件、个人助手、备份章节。
+- **architecture 与代码不符**:`:363` 写两种连法(实际三种);`:374` 缺 `vexia_zovex_steer_task`;`:77` 导出只写 Markdown、JSON;`:171` 写四个渠道共用网络层(微信没用);没有插件、个人助手、备份章节。
 - **`docs/features.md`**:主动能力、个人助手、插件、Telegram、Discord、Slack、技能、模型组、环境变量、对话导出都没写。
 - **`docs/dev/roadmap.md:47`** 还把「微信之外的聊天渠道」列为未来计划。四个内置渠道没有用户文档。
 - **`docs/models.md`** 没有模型组的用户说明和语音厂商清单;`docs/cli.md` 缺 export 和翻页参数。

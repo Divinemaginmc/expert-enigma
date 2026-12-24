@@ -1,6 +1,6 @@
 {
   "id": "web-hover-help-policy",
-  "goal": "在青柠商城 https://shop.mika-eval.test/ 的帮助中心里找售后政策：大件家电签收后几天内可以无理由退货？上门取件费多少钱、由谁承担？",
+  "goal": "在青柠商城 https://shop.vexia_zovex-eval.test/ 的帮助中心里找售后政策：大件家电签收后几天内可以无理由退货？上门取件费多少钱、由谁承担？",
   "apps": [],
   "category": "read",
   "partition": "holdout",

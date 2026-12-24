@@ -60,7 +60,7 @@ val knowledgeIndex by tasks.registering(JavaExec::class) {
     inputs.dir(resources.resolve("skills")).withPropertyName("skills")
     outputs.dir(out)
     classpath = sourceSets.main.get().output.classesDirs + configurations.runtimeClasspath.get()
-    mainClass.set("com.wangzan101.mika.core.learn.knowledge.KnowledgeIndex")
+    mainClass.set("com.wangzan101.vexia_zovex.core.learn.knowledge.KnowledgeIndex")
     argumentProviders.add(CommandLineArgumentProvider {
         listOf(resources.absolutePath, out.get().file("knowledge/index.json").asFile.absolutePath)
     })
@@ -72,7 +72,7 @@ val updateReadme by tasks.registering(JavaExec::class) {
     group = "documentation"
     description = "Regenerate the blocks between generated markers in README.md"
     classpath = sourceSets["testFixtures"].runtimeClasspath
-    mainClass.set("com.wangzan101.mika.core.docs.ReadmeSections")
+    mainClass.set("com.wangzan101.vexia_zovex.core.docs.ReadmeSections")
     args(rootProject.projectDir.absolutePath)
     outputs.upToDateWhen { false }
 }
@@ -90,7 +90,7 @@ val chatgptSignInCheck by tasks.registering(JavaExec::class) {
     group = "verification"
     description = "Exercise the app's ChatGPT sign-in code against OpenAI; -Ptimeout=<seconds> -Pmodel=<slug> -Pkeep"
     classpath = chatgptCheck.runtimeClasspath
-    mainClass.set("com.wangzan101.mika.core.model.chatgpt.check.ChatGptSignInCheckKt")
+    mainClass.set("com.wangzan101.vexia_zovex.core.model.chatgpt.check.ChatGptSignInCheckKt")
     args(listOfNotNull(
         providers.gradleProperty("timeout").orNull?.let { "--timeout=$it" },
         providers.gradleProperty("model").orNull?.let { "--model=$it" },
@@ -151,13 +151,13 @@ tasks.test {
     // updateReadme rewrites README first; tests in the same build must read the rewritten copy
     mustRunAfter(updateReadme)
     // Golden message sequences for loop scenarios; regenerate with -PupdateSnapshots (see LoopSnapshot)
-    systemProperty("mika.snapshotDir", file("src/test/resources/loop-snapshots").absolutePath)
+    systemProperty("vexia_zovex.snapshotDir", file("src/test/resources/loop-snapshots").absolutePath)
     // Golden prompt surface (system prompt, tool definitions, feedback copy); regenerate the same way with -PupdateSnapshots (see PromptSurface)
-    systemProperty("mika.promptSurfaceDir", file("src/test/resources/prompt-surface").absolutePath)
+    systemProperty("vexia_zovex.promptSurfaceDir", file("src/test/resources/prompt-surface").absolutePath)
     val updateSnapshots = project.hasProperty("updateSnapshots")
     inputs.property("updateSnapshots", updateSnapshots)
     if (updateSnapshots) {
-        systemProperty("mika.updateSnapshots", "true")
+        systemProperty("vexia_zovex.updateSnapshots", "true")
         outputs.upToDateWhen { false }
     }
 }
@@ -165,7 +165,7 @@ tasks.test {
 val relayGatewayBinary = tasks.register<Exec>("relayGatewayBinary") {
     group = "verification"
     description = "Build the self-hosted remote MCP gateway used by the cross-language integration tests"
-    val output = layout.buildDirectory.file("relay-check/mika-relay")
+    val output = layout.buildDirectory.file("relay-check/vexia_zovex-relay")
     workingDir(rootProject.file("companions/relay"))
     inputs.files(fileTree(rootProject.file("companions/relay")) { include("*.go", "go.mod", "go.sum", "web/**") })
     outputs.file(output)
@@ -178,11 +178,11 @@ tasks.register<Test>("relayTest") {
     group = "verification"
     description = "Real Go gateway plus the Kotlin phone tunnel, verifying the remote CLI / MCP path end to end"
     dependsOn(relayGatewayBinary)
-    inputs.file(layout.buildDirectory.file("relay-check/mika-relay")).withPropertyName("relayGatewayBinary")
+    inputs.file(layout.buildDirectory.file("relay-check/vexia_zovex-relay")).withPropertyName("relayGatewayBinary")
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
     include("**/RelayGatewayIntegrationTest*")
-    systemProperty("mika.relayBinary", layout.buildDirectory.file("relay-check/mika-relay").get().asFile.absolutePath)
+    systemProperty("vexia_zovex.relayBinary", layout.buildDirectory.file("relay-check/vexia_zovex-relay").get().asFile.absolutePath)
 }
 
 val cliContractTest by tasks.registering(Test::class) {
@@ -191,9 +191,9 @@ val cliContractTest by tasks.registering(Test::class) {
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.main.get().output + sourceSets.test.get().runtimeClasspath
     include("**/RemoteCliContractTest*")
-    inputs.dir(rootProject.file("companions/mika/scripts"))
-    inputs.dir(rootProject.file("companions/mika-feishu/src"))
-    systemProperty("mika.python", providers.gradleProperty("mikaPython").getOrElse("python3"))
+    inputs.dir(rootProject.file("companions/vexia_zovex/scripts"))
+    inputs.dir(rootProject.file("companions/vexia_zovex-feishu/src"))
+    systemProperty("vexia_zovex.python", providers.gradleProperty("vexia_zovexPython").getOrElse("python3"))
 }
 
 // Needs Python 3.10+; not wired into check. Run explicitly with ./gradlew :core:cliTest when needed
@@ -202,5 +202,5 @@ val cliTest by tasks.registering(Exec::class) {
     description = "CLI process, fake ADB, standalone Skill and real HTTP contract tests (Python 3.10+)"
     dependsOn(cliContractTest)
     workingDir(rootProject.projectDir)
-    commandLine(providers.gradleProperty("mikaPython").getOrElse("python3"), "-m", "unittest", "discover", "-s", "companions/mika/tests", "-v")
+    commandLine(providers.gradleProperty("vexia_zovexPython").getOrElse("python3"), "-m", "unittest", "discover", "-s", "companions/vexia_zovex/tests", "-v")
 }

@@ -1,29 +1,29 @@
 # Connect a Feishu bot
 
-Send Mika a private Feishu message, answer its questions and receive its result. An optional connector runs on your computer; the phone still plans and executes the task. No public webhook server is needed.
+Send Vexia Zovex a private Feishu message, answer its questions and receive its result. An optional connector runs on your computer; the phone still plans and executes the task. No public webhook server is needed.
 
 ## Install
 
-Requirements: Python 3.10+, pipx, a **Feishu enterprise custom app** with bot capability, and a phone exposing Mika task API v1 (APK v0.1.23+). This connector supports Feishu, not international Lark tenants. The computer and phone need mutual access over LAN or a trusted private VPN such as Tailscale.
+Requirements: Python 3.10+, pipx, a **Feishu enterprise custom app** with bot capability, and a phone exposing Vexia Zovex task API v1 (APK v0.1.23+). This connector supports Feishu, not international Lark tenants. The computer and phone need mutual access over LAN or a trusted private VPN such as Tailscale.
 
 From a repository checkout:
 
 ```bash
-pipx install ./companions/mika-feishu
-mika-feishu setup
+pipx install ./companions/vexia_zovex-feishu
+vexia_zovex-feishu setup
 ```
 
 On the phone, open Settings › Use from other AIs › Other ways to connect and turn on "Connect through Wi-Fi"; then go back to the Use from other AIs page and copy "Header value" under "Enter the address and token" in "Connect a new AI"; the part after `Bearer ` is the token (each copy is a new token, and once connected it can be removed on its own under "Connected AIs"). Enter the phone's private address, e.g. `http://100.64.1.2:8765`, using the port shown on the phone. The USB token, model API key and Tailscale auth key are different credentials and cannot replace this token. This version connects directly over the private network; it does not bootstrap USB/ADB.
 
 ## Choose how to add a bot
 
-`mika-feishu setup` offers three paths:
+`vexia_zovex-feishu setup` offers three paths:
 
 1. **Scan to create.** A local page and terminal QR code open Feishu's official authorization flow. Scan using Feishu, review the new app and requested permissions, and confirm. Returned application credentials are saved locally without being printed.
 2. **Link an existing app.** Enter its App ID or leave it blank to select the app on Feishu's authorization page. Review the changes before confirming. Only choose an app you are entitled to administer.
 3. **Manual.** Enter an existing App ID and App Secret. Secret inputs are hidden; configure the permissions and event below in the developer console.
 
-The explicit equivalents are `mika-feishu setup --mode create`, `--mode existing`, and `--mode manual`. Add `--no-browser` to show the QR/link without opening a browser. Authorization denial, expiry or an incomplete response leaves the previous configuration intact. A registration URL is temporary authorization material; do not share it.
+The explicit equivalents are `vexia_zovex-feishu setup --mode create`, `--mode existing`, and `--mode manual`. Add `--no-browser` to show the QR/link without opening a browser. Authorization denial, expiry or an incomplete response leaves the previous configuration intact. A registration URL is temporary authorization material; do not share it.
 
 QR setup uses the official SDK's `register_app` and minimal template (`preset: false`) with these two application scopes and one event:
 
@@ -42,8 +42,8 @@ Official references: [registration SDK](https://github.com/larksuite/oapi-sdk-py
 ## Check, pair and run
 
 ```bash
-mika-feishu doctor
-mika-feishu run
+vexia_zovex-feishu doctor
+vexia_zovex-feishu run
 ```
 
 `doctor` checks the phone API version/capabilities and Feishu application authentication, and reports local pairing. It sends no message or phone task. It cannot verify event delivery or task success; its report explicitly marks that as unverified.
@@ -71,11 +71,11 @@ Only allowed users' private text messages are accepted. Group messages, attachme
 
 ## Data and upgrades
 
-Configuration defaults to `$XDG_CONFIG_HOME/mika-feishu/config.json` or `~/.config/mika-feishu/config.json` on macOS/Linux, and `%LOCALAPPDATA%\mika-feishu\config.json` on Windows. To override it, put `--config PATH` before the command. Credentials are local plaintext with mode 600 in a mode 700 directory on POSIX; on Windows protect the user directory with its normal private NTFS permissions. Do not commit this directory or share its contents. Feishu receives task text and results as part of the messaging workflow.
+Configuration defaults to `$XDG_CONFIG_HOME/vexia_zovex-feishu/config.json` or `~/.config/vexia_zovex-feishu/config.json` on macOS/Linux, and `%LOCALAPPDATA%\vexia_zovex-feishu\config.json` on Windows. To override it, put `--config PATH` before the command. Credentials are local plaintext with mode 600 in a mode 700 directory on POSIX; on Windows protect the user directory with its normal private NTFS permissions. Do not commit this directory or share its contents. Feishu receives task text and results as part of the messaging workflow.
 
 SQLite state, grouped by app and phone address, stores the paired user, message deduplication and task/conversation association, including task text. Changing the app or phone address requires fresh pairing. Rotating only a secret/token preserves pairing. Stop `run` before rerunning `setup` or `unpair`; a process lock prevents simultaneous consumers of the same configuration.
 
-Updates to the connector do not replace configuration or require modifying/rebuilding Mika. After updating the checkout, run `pipx install --force ./companions/mika-feishu`, then `doctor` and a read-only task. Before every write, the adapter checks public API version 1 and capabilities. Additive response fields are tolerated; unknown API versions/statuses or missing capabilities stop the corresponding operation. Future incompatible API changes need an adapter update, not a silent fallback.
+Updates to the connector do not replace configuration or require modifying/rebuilding Vexia Zovex. After updating the checkout, run `pipx install --force ./companions/vexia_zovex-feishu`, then `doctor` and a read-only task. Before every write, the adapter checks public API version 1 and capabilities. Additive response fields are tolerated; unknown API versions/statuses or missing capabilities stop the corresponding operation. Future incompatible API changes need an adapter update, not a silent fallback.
 
 Incoming message IDs are durably deduplicated. A write whose response is lost is **not automatically repeated**; a crash during processing blocks new writes until the owner checks the phone and sends `/reset checked`. New writes are blocked only when the outcome of a phone write is uncertain: a Feishu reply or notification that fails to send only means the receipt was not delivered, so the task carries on and later messages, answers and instructions are still handled. The phone's task API can recover a submission with a lost reply through `"request_id"`, and finished tasks are kept for 30 days and survive a phone restart; this connector does not send `"request_id"` yet, so it does not promise exactly-once execution. Unknown outcomes must be inspected. If an old task can't be found (for example it is past retention, its conversation was deleted, or the phone runs an older version), it is reported, not resubmitted. Notifications use deterministic Feishu UUIDs to reduce duplicate replies.
 
@@ -84,10 +84,10 @@ Incoming message IDs are durably deduplicated. A write whose response is lost is
 | Symptom | Check |
 | --- | --- |
 | `http_401` from the phone | Copy its **network** token again; stop, rerun setup and restart. |
-| Phone unreachable | Tailscale/LAN reachability, private address, Mika network-access switch and actual port. |
+| Phone unreachable | Tailscale/LAN reachability, private address, Vexia Zovex network-access switch and actual port. |
 | Bot authentication passes but no response | Event subscription, long-connection transport, published permissions, available-user scope and absence of another consumer. Authentication is not event-delivery verification. |
 | Pairing ignored | Private chat, fresh code from the current process, correct app and ten-minute expiry. |
 | App lacks registration support | Update the SDK/package, or choose manual setup. |
 | Old task missing | Check the phone, then `/reset checked`; do not automatically resubmit. |
 
-To remove the local owner, stop the process and run `mika-feishu unpair`. Explicit `allowed_open_ids` configured manually are unaffected. Unpairing does not revoke the application itself or cancel phone tasks.
+To remove the local owner, stop the process and run `vexia_zovex-feishu unpair`. Explicit `allowed_open_ids` configured manually are unaffected. Unpairing does not revoke the application itself or cancel phone tasks.

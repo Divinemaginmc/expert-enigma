@@ -20,7 +20,7 @@ data class AnnotatedQuote(val text: String, val note: String = "")   // note 空
 data class Quotes(val from: From, val items: List<AnnotatedQuote>)
 ```
 
-- 所有片段来自同一条消息，`from` 共享（Mika / You）。
+- 所有片段来自同一条消息，`from` 共享（Vexia Zovex / You）。
 - 旧类型 `Quote(from, text)` 保留，仅用于旧格式解析兼容；新写入统一走 `Quotes`（单条 = `Quotes(from, [AnnotatedQuote(text)])`）。
 
 ### D2 消息格式（编号块，向后兼容）

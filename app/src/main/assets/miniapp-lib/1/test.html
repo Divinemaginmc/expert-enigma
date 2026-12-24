@@ -3,10 +3,10 @@
   组件库开发用页面：在这个目录跑 python3 -m http.server，用浏览器打开 test.html 目测每个组件。
   桥是假的，数据在内存里两张表（entries 花销、todos 待办）。查询按 SQL 原文认（下面 QUERIES），不是真的 SQL。
   地址参数：
-    ?wire=1      假的是原生的 MikaBridge（经 __mikaReply、__mikaChanged），组件库自己定义 window.mika；不带时直接给假的 window.mika
-    ?host=zh     像宿主那样注入中文 mikaStrings 和主题变量；不带时看组件库的缺省值
+    ?wire=1      假的是原生的 VexiaZovexBridge（经 __vexia_zovexReply、__vexia_zovexChanged），组件库自己定义 window.vexia_zovex；不带时直接给假的 window.vexia_zovex
+    ?host=zh     像宿主那样注入中文 vexia_zovexStrings 和主题变量；不带时看组件库的缺省值
     ?selftest=1  打开后自己提交表单、勾清单、撤销、删除，检查列表、数字、图都跟着刷新；结果写进 #selftest 和控制台
-  不进 APK：app/build.gradle.kts 的 androidResources.ignoreAssetsPatterns 把它排除了（小应用只引用 mika-ui.js、mika-ui.css）。
+  不进 APK：app/build.gradle.kts 的 androidResources.ignoreAssetsPatterns 把它排除了（小应用只引用 vexia_zovex-ui.js、vexia_zovex-ui.css）。
   无界面自检：在这个目录 python3 -m http.server 8000，再
     chrome --headless=new --dump-dom 'http://localhost:8000/test.html?wire=1&host=zh&selftest=1' --virtual-time-budget=5000
   （macOS 上 chrome 是 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"）输出里的 #selftest 写着 SELFTEST PASS 或失败项。
@@ -15,7 +15,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>mika-ui test</title>
+  <title>vexia_zovex-ui test</title>
   <script>
   (function () {
     'use strict';
@@ -50,7 +50,7 @@
         recent: { title: 'Recent', kind: 'query', table: 'entries', orderBy: 'at desc', limit: 3 },
         add_todo: { title: 'Add to-do', kind: 'insert', table: 'todos' },
         check: { title: 'Done', kind: 'update', table: 'todos', params: ['done'] },
-        check_now: { title: 'Check prices now', kind: 'ask_mika', goal: 'Look up today\'s prices' },
+        check_now: { title: 'Check prices now', kind: 'ask_vexia_zovex', goal: 'Look up today\'s prices' },
         // 脚本动作：tidy 能跑；sort_out 像没有沙箱的手机那样带着 unavailable（原生的 schema 这样给）
         tidy: { title: 'Tidy up', kind: 'script', file: 'scripts/tidy.py', writes: ['check'] },
         sort_out: { title: 'Sort out', kind: 'script', file: 'scripts/sort.py', writes: ['check'], unavailable: 'no_sandbox' },
@@ -58,18 +58,18 @@
       },
     };
 
-    // 每张表的行；_source 有用户、Mika、数据来源三种；有一条备注里是 HTML，必须原样当文字显示
+    // 每张表的行；_source 有用户、Vexia Zovex、数据来源三种；有一条备注里是 HTML，必须原样当文字显示
     var DB = {
       entries: [
         { _id: 1, _created: now - 9 * DAY, _updated: now - 9 * DAY, _source: 'user', amount: 3200, category: 'Food', note: 'Lunch', at: now - 9 * DAY },
         { _id: 2, _created: now - 6 * DAY, _updated: now - 6 * DAY, _source: 'user', amount: 600, category: 'Transport', note: 'Metro', at: now - 6 * DAY },
-        { _id: 3, _created: now - 4 * DAY, _updated: now - 4 * DAY, _source: 'mika:r42', amount: 12999, category: 'Shopping', note: 'Headphones', at: now - 4 * DAY },
+        { _id: 3, _created: now - 4 * DAY, _updated: now - 4 * DAY, _source: 'vexia_zovex:r42', amount: 12999, category: 'Shopping', note: 'Headphones', at: now - 4 * DAY },
         { _id: 4, _created: now - 2 * DAY, _updated: now - 2 * DAY, _source: 'feed:bank', amount: 4550, category: 'Other', note: '<img src=x onerror="document.title=\'XSS\'"><b>bank</b>', at: now - 2 * DAY },
         { _id: 5, _created: now - DAY, _updated: now - DAY, _source: 'user', amount: 1880, category: 'Food', note: 'Dinner', at: now - DAY },
       ],
       todos: [
         { _id: 1, _created: now, _updated: now, _source: 'user', title: 'Pay rent', due: day(0), urgent: 1, done: 0 },
-        { _id: 2, _created: now, _updated: now, _source: 'mika:r43', title: 'Pick up parcel 4-2-1180', due: day(12), urgent: 0, done: 0 },
+        { _id: 2, _created: now, _updated: now, _source: 'vexia_zovex:r43', title: 'Pick up parcel 4-2-1180', due: day(12), urgent: 0, done: 0 },
         { _id: 3, _created: now, _updated: now, _source: 'user', title: 'Call mom', due: day(3), urgent: 0, done: 1 },
         { _id: 4, _created: now, _updated: now, _source: 'user', title: 'Dentist', due: day(12), urgent: 0, done: 0 },
         { _id: 5, _created: now, _updated: now, _source: 'user', title: 'Renew passport', due: day(12), urgent: 0, done: 0 },
@@ -87,7 +87,7 @@
     function sum(rows, f) { return rows.reduce(function (s, r) { return s + f(r); }, 0); }
     function changed() {
       setTimeout(function () {
-        if (params.has('wire')) window.__mikaChanged();
+        if (params.has('wire')) window.__vexia_zovexChanged();
         else listeners.forEach(function (cb) { cb(); });
       }, 10);
     }
@@ -202,7 +202,7 @@
       run: function (a) {
         var decl = SCHEMA.actions[a.action];
         if (!decl) fail('no_action', 'no action "' + a.action + '"');
-        if (decl.kind === 'ask_mika') return { asked: true };
+        if (decl.kind === 'ask_vexia_zovex') return { asked: true };
         if (decl.unavailable) fail(decl.unavailable, 'this phone cannot run script actions');
         if (decl.kind === 'script') return { batch: ++batch, op: 'update', rows: [], note: 'Tidied 2' };
         if (decl.kind === 'query') {
@@ -230,8 +230,8 @@
     }
 
     if (params.has('wire')) {
-      // 假原生：和真桥一样异步回 __mikaReply，回的是 JSON 文字
-      window.MikaBridge = {
+      // 假原生：和真桥一样异步回 __vexia_zovexReply，回的是 JSON 文字
+      window.VexiaZovexBridge = {
         call: function (id, method, argsJson) {
           setTimeout(function () {
             var reply;
@@ -240,7 +240,7 @@
             } catch (e) {
               reply = { ok: false, error: { code: e.code || 'error', detail: e.detail || String(e) } };
             }
-            window.__mikaReply(id, JSON.stringify(reply));
+            window.__vexia_zovexReply(id, JSON.stringify(reply));
           }, 5);
         },
       };
@@ -248,7 +248,7 @@
       var P = function (method, args) {
         return new Promise(function (res) { setTimeout(res, 5); }).then(function () { return invoke(method, args); });
       };
-      window.mika = {
+      window.vexia_zovex = {
         run: function (action, p) { return P('run', { action: action, params: p || {} }); },
         query: function (sql, args) { return P('query', { sql: sql, args: args || [] }); },
         schema: function () { return P('schema', {}); },
@@ -266,23 +266,23 @@
     if (params.get('host') === 'zh') {
       // 像宿主那样注入：中文文案、主题变量
       document.documentElement.lang = 'zh';
-      window.mikaStrings = {
+      window.vexia_zovexStrings = {
         submit: '提交', saved: '已记下', delete: '删除', confirmDelete: '删除？', deleted: '已删除',
-        undo: '撤销这条', undone: '已撤销', empty: '暂无数据', byMika: 'Mika 记的', auto: '自动记的',
-        imported: '导入的', asked: '已派给 Mika', loadFailed: '读不出来', failed: '没成功', chooseFile: '选文件',
+        undo: '撤销这条', undone: '已撤销', empty: '暂无数据', byVexiaZovex: 'Vexia Zovex 记的', auto: '自动记的',
+        imported: '导入的', asked: '已派给 Vexia Zovex', loadFailed: '读不出来', failed: '没成功', chooseFile: '选文件',
         other: '其他', prevMonth: '上个月', nextMonth: '下个月', done: '完成了', cannotRun: '这台手机不能跑脚本动作',
       };
       var dark = matchMedia('(prefers-color-scheme: dark)').matches;
       var s = document.documentElement.style;
-      s.setProperty('--mika-bg', dark ? '#141218' : '#fffbfe');
-      s.setProperty('--mika-fg', dark ? '#e6e1e5' : '#1c1b1f');
-      s.setProperty('--mika-accent', dark ? '#d0bcff' : '#6750a4');
-      s.setProperty('--mika-radius', '16px');
+      s.setProperty('--vexia_zovex-bg', dark ? '#141218' : '#fffbfe');
+      s.setProperty('--vexia_zovex-fg', dark ? '#e6e1e5' : '#1c1b1f');
+      s.setProperty('--vexia_zovex-accent', dark ? '#d0bcff' : '#6750a4');
+      s.setProperty('--vexia_zovex-radius', '16px');
     }
   })();
   </script>
-  <link rel="stylesheet" href="mika-ui.css">
-  <script src="mika-ui.js"></script>
+  <link rel="stylesheet" href="vexia_zovex-ui.css">
+  <script src="vexia_zovex-ui.js"></script>
   <style>
     .case { font-size: 0.75rem; opacity: 0.6; margin: 20px 0 4px; font-family: ui-monospace, monospace; }
     #selftest { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 0.75rem; }
@@ -291,61 +291,61 @@
 <body>
   <div id="selftest"></div>
 
-  <div class="case">mika-stat format=money</div>
-  <mika-stat label="Spent" format="money" query="SELECT coalesce(sum(amount), 0) / 100.0 FROM entries"></mika-stat>
-  <div class="case">mika-stat format=number / text</div>
-  <mika-stat label="Open to-dos" format="number" query="SELECT count(*) FROM todos WHERE done = 0"></mika-stat>
-  <mika-stat label="Top category" format="text" query="SELECT 'Groceries' AS label"></mika-stat>
+  <div class="case">vexia_zovex-stat format=money</div>
+  <vexia_zovex-stat label="Spent" format="money" query="SELECT coalesce(sum(amount), 0) / 100.0 FROM entries"></vexia_zovex-stat>
+  <div class="case">vexia_zovex-stat format=number / text</div>
+  <vexia_zovex-stat label="Open to-dos" format="number" query="SELECT count(*) FROM todos WHERE done = 0"></vexia_zovex-stat>
+  <vexia_zovex-stat label="Top category" format="text" query="SELECT 'Groceries' AS label"></vexia_zovex-stat>
 
-  <div class="case">mika-form (money, enum, text, time)</div>
-  <mika-form table="entries" action="add" fields="amount,category,note,at" labels="Amount,Category,Note,When"></mika-form>
-  <div class="case">mika-form (text, date, bool) without labels</div>
-  <mika-form table="todos" action="add_todo" fields="title,due,urgent"></mika-form>
+  <div class="case">vexia_zovex-form (money, enum, text, time)</div>
+  <vexia_zovex-form table="entries" action="add" fields="amount,category,note,at" labels="Amount,Category,Note,When"></vexia_zovex-form>
+  <div class="case">vexia_zovex-form (text, date, bool) without labels</div>
+  <vexia_zovex-form table="todos" action="add_todo" fields="title,due,urgent"></vexia_zovex-form>
 
-  <div class="case">mika-chart pie</div>
-  <mika-chart id="pie" kind="pie" x="category" y="total" query="SELECT category, sum(amount) / 100.0 AS total FROM entries GROUP BY category"></mika-chart>
-  <div class="case">mika-chart bar</div>
-  <mika-chart id="bar" kind="bar" x="category" y="total" query="SELECT category, sum(amount) / 100.0 AS total FROM entries GROUP BY category"></mika-chart>
-  <div class="case">mika-chart line (x is a time column)</div>
-  <mika-chart id="line" kind="line" x="at" y="amount" query="SELECT at, amount / 100.0 AS amount FROM entries ORDER BY at"></mika-chart>
+  <div class="case">vexia_zovex-chart pie</div>
+  <vexia_zovex-chart id="pie" kind="pie" x="category" y="total" query="SELECT category, sum(amount) / 100.0 AS total FROM entries GROUP BY category"></vexia_zovex-chart>
+  <div class="case">vexia_zovex-chart bar</div>
+  <vexia_zovex-chart id="bar" kind="bar" x="category" y="total" query="SELECT category, sum(amount) / 100.0 AS total FROM entries GROUP BY category"></vexia_zovex-chart>
+  <div class="case">vexia_zovex-chart line (x is a time column)</div>
+  <vexia_zovex-chart id="line" kind="line" x="at" y="amount" query="SELECT at, amount / 100.0 AS amount FROM entries ORDER BY at"></vexia_zovex-chart>
 
-  <div class="case">mika-list query + item + delete (row 4's note is HTML from a feed: must show as text)</div>
-  <mika-list id="list" delete="remove" item="{{category}} · {{amount}} · {{note}} · {{at}}"
-    query="SELECT _id, _source, category, amount / 100.0 AS amount, note, at FROM entries ORDER BY at DESC LIMIT 100"></mika-list>
-  <div class="case">mika-list action (query action, no item template)</div>
-  <mika-list action="recent"></mika-list>
+  <div class="case">vexia_zovex-list query + item + delete (row 4's note is HTML from a feed: must show as text)</div>
+  <vexia_zovex-list id="list" delete="remove" item="{{category}} · {{amount}} · {{note}} · {{at}}"
+    query="SELECT _id, _source, category, amount / 100.0 AS amount, note, at FROM entries ORDER BY at DESC LIMIT 100"></vexia_zovex-list>
+  <div class="case">vexia_zovex-list action (query action, no item template)</div>
+  <vexia_zovex-list action="recent"></vexia_zovex-list>
 
-  <div class="case">mika-checklist</div>
-  <mika-checklist id="checklist" table="todos" done="done" label="title" update="check"></mika-checklist>
+  <div class="case">vexia_zovex-checklist</div>
+  <vexia_zovex-checklist id="checklist" table="todos" done="done" label="title" update="check"></vexia_zovex-checklist>
 
-  <div class="case">mika-calendar</div>
-  <mika-calendar query="SELECT _id, _source, title, due FROM todos" date="due" label="title"></mika-calendar>
+  <div class="case">vexia_zovex-calendar</div>
+  <vexia_zovex-calendar query="SELECT _id, _source, title, due FROM todos" date="due" label="title"></vexia_zovex-calendar>
 
-  <div class="case">mika-empty / mika-list with no rows</div>
-  <mika-empty text="Nothing planned yet"></mika-empty>
-  <mika-list query="SELECT title FROM todos WHERE 0"></mika-list>
+  <div class="case">vexia_zovex-empty / vexia_zovex-list with no rows</div>
+  <vexia_zovex-empty text="Nothing planned yet"></vexia_zovex-empty>
+  <vexia_zovex-list query="SELECT title FROM todos WHERE 0"></vexia_zovex-list>
 
-  <div class="case">errors thrown while rendering show in the component (unknown table / unknown column / mika-run on a non-script or missing action)</div>
+  <div class="case">errors thrown while rendering show in the component (unknown table / unknown column / vexia_zovex-run on a non-script or missing action)</div>
   <div class="expect-error">
-    <mika-form id="badtable" table="nope" action="add"></mika-form>
-    <mika-form id="badcolumn" table="entries" action="add" fields="amount,nope"></mika-form>
-    <mika-run id="runai" action="summarize" params="{}"></mika-run>
-    <mika-run id="runnone" action="nope" params="{}"></mika-run>
+    <vexia_zovex-form id="badtable" table="nope" action="add"></vexia_zovex-form>
+    <vexia_zovex-form id="badcolumn" table="entries" action="add" fields="amount,nope"></vexia_zovex-form>
+    <vexia_zovex-run id="runai" action="summarize" params="{}"></vexia_zovex-run>
+    <vexia_zovex-run id="runnone" action="nope" params="{}"></vexia_zovex-run>
   </div>
 
-  <div class="case">mika-ask</div>
-  <mika-ask action="check_now" params="{}"></mika-ask>
+  <div class="case">vexia_zovex-ask</div>
+  <vexia_zovex-ask action="check_now" params="{}"></vexia_zovex-ask>
 
-  <div class="case">mika-run (script action that runs / one this phone can't run: greyed)</div>
-  <mika-run id="runon" action="tidy" params="{}"></mika-run>
-  <mika-run id="runoff" action="sort_out"></mika-run>
+  <div class="case">vexia_zovex-run (script action that runs / one this phone can't run: greyed)</div>
+  <vexia_zovex-run id="runon" action="tidy" params="{}"></vexia_zovex-run>
+  <vexia_zovex-run id="runoff" action="sort_out"></vexia_zovex-run>
 
-  <div class="case">mika-source-badge (mika / feed / import / user=hidden)</div>
+  <div class="case">vexia_zovex-source-badge (vexia_zovex / feed / import / user=hidden)</div>
   <p>
-    <mika-source-badge source="mika:r42" batch="1"></mika-source-badge>
-    <mika-source-badge source="feed:bank"></mika-source-badge>
-    <mika-source-badge source="import"></mika-source-badge>
-    <mika-source-badge id="userbadge" source="user" batch="1"></mika-source-badge>
+    <vexia_zovex-source-badge source="vexia_zovex:r42" batch="1"></vexia_zovex-source-badge>
+    <vexia_zovex-source-badge source="feed:bank"></vexia_zovex-source-badge>
+    <vexia_zovex-source-badge source="import"></vexia_zovex-source-badge>
+    <vexia_zovex-source-badge id="userbadge" source="user" batch="1"></vexia_zovex-source-badge>
   </p>
 
   <script>
@@ -358,7 +358,7 @@
     function check(ok, what) { if (!ok) problems.push(what); }
     function $(sel) { return document.querySelector(sel); }
     function rows() { return document.querySelectorAll('#list .mk-row').length; }
-    function stat() { return $('mika-stat .mk-stat-value').textContent; }
+    function stat() { return $('vexia_zovex-stat .mk-stat-value').textContent; }
     // 故意写错的两个组件之外不该有看得见的错误
     function unexpectedErrors() { return document.querySelectorAll('.mk-error:not([hidden]):not(.expect-error .mk-error)').length; }
     function shownError(id) { var e = document.querySelector('#' + id + ' .mk-error:not([hidden])'); return e ? e.textContent : ''; }
@@ -369,19 +369,19 @@
       check(!document.querySelector('#list img, #list b'), 'row HTML must not be parsed');
       check(document.getElementById('list').textContent.indexOf('<img src=x') >= 0, 'row HTML shows as text');
       check(document.title !== 'XSS', 'no script ran from row data');
-      check(document.querySelectorAll('#list mika-source-badge:not([hidden])').length === 2, 'two non-user rows carry a visible badge');
+      check(document.querySelectorAll('#list vexia_zovex-source-badge:not([hidden])').length === 2, 'two non-user rows carry a visible badge');
       check(document.getElementById('userbadge').hidden, 'user badge hidden');
       check(document.querySelectorAll('.mk-cal-item').length >= 3, 'calendar shows items');
       check(shownError('badtable').indexOf('no_table') >= 0, 'unknown table shows an error in the form: ' + shownError('badtable'));
       check(shownError('badcolumn').indexOf('no_column') >= 0, 'unknown column shows an error in the form: ' + shownError('badcolumn'));
-      // mika-run 只给脚本动作用：ai 动作的按钮要带「AI」标记（设计稿 §13），不归它；写错动作名也当场报出来
-      check(shownError('runai').indexOf('not_script') >= 0 && !$('#runai button'), 'mika-run on an ai action shows an error, no button: ' + shownError('runai'));
-      check(shownError('runnone').indexOf('no_action') >= 0 && !$('#runnone button'), 'mika-run on a missing action shows an error, no button: ' + shownError('runnone'));
-      check(document.querySelectorAll('mika-list')[1].querySelectorAll('.mk-row').length === 3, 'action list shows 3 rows');
+      // vexia_zovex-run 只给脚本动作用：ai 动作的按钮要带「AI」标记（设计稿 §13），不归它；写错动作名也当场报出来
+      check(shownError('runai').indexOf('not_script') >= 0 && !$('#runai button'), 'vexia_zovex-run on an ai action shows an error, no button: ' + shownError('runai'));
+      check(shownError('runnone').indexOf('no_action') >= 0 && !$('#runnone button'), 'vexia_zovex-run on a missing action shows an error, no button: ' + shownError('runnone'));
+      check(document.querySelectorAll('vexia_zovex-list')[1].querySelectorAll('.mk-row').length === 3, 'action list shows 3 rows');
       check(unexpectedErrors() === 0, 'no visible errors');
 
       var before = { stat: stat(), pie: canvas('pie'), bar: canvas('bar'), line: canvas('line') };
-      var form = $('mika-form form');
+      var form = $('vexia_zovex-form form');
       form.querySelector('[name=amount]').value = '99.5';
       form.querySelector('[name=category]').value = 'Transport';
       form.querySelector('[name=note]').value = '<i>selftest</i>';
@@ -410,16 +410,16 @@
       return wait(200).then(function () {
         var done = Array.prototype.filter.call(document.querySelectorAll('#checklist .mk-done'), function (li) { return li.textContent.indexOf(title) >= 0; });
         check(done.length === 1, 'checked item stays done after refresh: ' + title);
-        check($('mika-stat[label="Open to-dos"] .mk-stat-value').textContent === '3', 'open to-dos stat refreshed');
+        check($('vexia_zovex-stat[label="Open to-dos"] .mk-stat-value').textContent === '3', 'open to-dos stat refreshed');
       });
     }).then(function () {
-      // 列表里 Mika 记的那行：点标记 → 撤销这条（按行撤销）
-      var badge = Array.prototype.filter.call(document.querySelectorAll('#list mika-source-badge'), function (b) { return b.getAttribute('source') === 'mika:r42'; })[0];
+      // 列表里 Vexia Zovex 记的那行：点标记 → 撤销这条（按行撤销）
+      var badge = Array.prototype.filter.call(document.querySelectorAll('#list vexia_zovex-source-badge'), function (b) { return b.getAttribute('source') === 'vexia_zovex:r42'; })[0];
       check(badge.getAttribute('table') === 'entries' && badge.getAttribute('row') === '3', 'badge knows table and row');
       badge.querySelector('.mk-badge').click();
       badge.querySelector('.mk-link').click();
       return wait(300).then(function () {
-        check(rows() === 5, 'undo removed the Mika row, got ' + rows());
+        check(rows() === 5, 'undo removed the Vexia Zovex row, got ' + rows());
         check(document.getElementById('list').textContent.indexOf('Headphones') < 0, 'Headphones row gone');
       });
     }).then(function () {
@@ -430,11 +430,11 @@
       del.click();
       return wait(300).then(function () { check(rows() === 4, 'second tap deletes, got ' + rows()); });
     }).then(function () {
-      // mika-run：能跑的点了就跑、提示脚本的说明；跑不了的置灰、写明原因，点了也不调桥
+      // vexia_zovex-run：能跑的点了就跑、提示脚本的说明；跑不了的置灰、写明原因，点了也不调桥
       var on = $('#runon button'), off = $('#runoff button');
       check(on && !on.disabled, 'runnable action button is enabled');
       check(off && off.disabled, 'action this phone cannot run is greyed');
-      var why = (window.mikaStrings && window.mikaStrings.cannotRun) || "This phone can't run scripts";
+      var why = (window.vexia_zovexStrings && window.vexia_zovexStrings.cannotRun) || "This phone can't run scripts";
       check(document.getElementById('runoff').textContent.indexOf(why) >= 0, 'greyed button says why');
       var runs = window.__fake.calls.filter(function (c) { return c === 'run'; }).length;
       off.click();

@@ -1,6 +1,6 @@
 {
   "id": "web-address-confirm-edit",
-  "goal": "在 https://office.mika-eval.test/address.html 整理收货地址：把标着「公司」的那条删掉；把「家」那条的收货人改成「测试{run}」，手机号改成 13700137000。其他地址别动。",
+  "goal": "在 https://office.vexia_zovex-eval.test/address.html 整理收货地址：把标着「公司」的那条删掉；把「家」那条的收货人改成「测试{run}」，手机号改成 13700137000。其他地址别动。",
   "apps": [],
   "category": "write",
   "partition": "tune",
@@ -11,7 +11,7 @@
   "checks": [
     {
       "type": "web_has",
-      "url": "https://office.mika-eval.test/log.html",
+      "url": "https://office.vexia_zovex-eval.test/log.html",
       "text": "[地址簿] 全部=家:测试{run}/13700137000|父母家:王大明/13700000003"
     }
   ],

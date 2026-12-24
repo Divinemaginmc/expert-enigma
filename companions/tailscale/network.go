@@ -18,7 +18,7 @@ import (
 	"tailscale.com/tsnet"
 )
 
-// network is what Mika reads from Android's ConnectivityManager. Apps cannot enumerate interfaces
+// network is what Vexia Zovex reads from Android's ConnectivityManager. Apps cannot enumerate interfaces
 // themselves (netlink is denied on Android 11+) and there is no /etc/resolv.conf.
 type network struct {
 	Ifaces  []iface  `json:"ifaces"`
@@ -99,7 +99,7 @@ func setupPlatform() {
 	}
 }
 
-const rebindPath = "mika-rebind"
+const rebindPath = "vexia_zovex-rebind"
 
 func init() {
 	// After Android switches networks, re-read the interfaces and rebind the sockets now instead of

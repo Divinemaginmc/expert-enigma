@@ -34,7 +34,7 @@
 ### Task 1: #829 system TTS engines and voices
 
 **Files:**
-- Create: `app/src/main/java/com/wangzan101/mika/voice/SystemTtsDiscovery.kt`
+- Create: `app/src/main/java/com/wangzan101/vexia_zovex/voice/SystemTtsDiscovery.kt`
 - Modify: `AndroidManifest.xml`, `SystemTtsEngine.kt`, `SystemTtsModel.kt`, `model/VoiceCatalog.kt`, `VoiceModelEnvironment.kt`, `VoiceCatalogStore.kt`, `TtsSelectionController.kt`, `model/adapters/AndroidSystemTtsAdapter.kt`, `ui/VoiceModelScreen.kt`, all voice-setup resources
 - Test: `SystemTtsModelTest.kt`, create `SystemTtsDiscoveryTest.kt`, extend `TtsSelectionControllerTest.kt`, `VoiceModelEnvironmentTest.kt`, create `ui/ReadAloudSelectionTest.kt`, extend `androidTest/voice/SystemTtsDeviceTest.kt`
 
@@ -54,7 +54,7 @@
 ### Task 2: #849 compatible endpoints, defaults and atomic configuration
 
 **Files:**
-- Create: `app/src/main/java/com/wangzan101/mika/voice/model/VoiceHttpEndpoint.kt`
+- Create: `app/src/main/java/com/wangzan101/vexia_zovex/voice/model/VoiceHttpEndpoint.kt`
 - Modify: `VoicePresets.kt`, `VoiceCredentials.kt`, `VoiceCatalogStore.kt`, `model/adapters/TtsAdapters.kt`, `SttAdapters.kt`, `RealtimeAdapters.kt`, `SttSelectionController.kt`, `ui/VoiceServicesScreen.kt`, `LiveSpeechSetup.kt`, `VoiceSetup.kt`, `VoiceModelScreen.kt`, shared rows/resources as needed
 - Test: create `VoiceHttpEndpointTest.kt`, `OpenAiCompatibleLocalServiceTest.kt`; extend `VoicePresetsTest.kt`, `VoiceCatalogStoreTest.kt`, `SttSelectionControllerTest.kt`, `ui/ReadAloudSelectionTest.kt`
 

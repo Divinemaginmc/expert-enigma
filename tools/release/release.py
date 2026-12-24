@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut a Mika release: the mechanical half of a release (docs/dev/release.md).
+"""Cut a Vexia Zovex release: the mechanical half of a release (docs/dev/release.md).
 
   changes            previous tag and the commit subjects since it (input for the release notes)
   prepare [VERSION]  checks main is clean and current, bumps versionName/versionCode, commits the bump,
@@ -27,10 +27,10 @@ REPO_ROOT = HERE.parents[1]  # tools/release -> 仓库根
 GRADLE_FILE = REPO_ROOT / "app" / "build.gradle.kts"
 APK_DIR = REPO_ROOT / "app" / "build" / "outputs" / "apk" / "release"
 GITHUB_REPO = "wangzan101/Mika"
-PACKAGE = "com.wangzan101.mika"
-# 发布密钥(CN=Mika, O=wangzan101)的证书指纹;签名换成别的证书说明本机签名没配对,老用户会装不上
+PACKAGE = "com.wangzan101.vexia_zovex"
+# 发布密钥(CN=Vexia Zovex, O=wangzan101)的证书指纹;签名换成别的证书说明本机签名没配对,老用户会装不上
 RELEASE_CERT_SHA256 = "83a8dbc6ba68887997fe1842529e879eb68b1c2c39482ced4e3455e0596f27d2"
-SIGNING_PROPS = ["mikaReleaseStoreFile", "mikaReleaseStorePassword", "mikaReleaseKeyAlias", "mikaOldStoreFile"]
+SIGNING_PROPS = ["vexia_zovexReleaseStoreFile", "vexia_zovexReleaseStorePassword", "vexia_zovexReleaseKeyAlias", "vexia_zovexOldStoreFile"]
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 
 
@@ -66,7 +66,7 @@ def bump(gradle: str, version: str) -> tuple[str, int]:
 
 
 def apk_names(version: str) -> list[str]:
-    return [f"Mika-v{version}.apk", f"Mika-v{version}-arm64.apk"]
+    return [f"Vexia Zovex-v{version}.apk", f"Vexia Zovex-v{version}-arm64.apk"]
 
 
 def parse_badging(text: str) -> dict:
@@ -130,7 +130,7 @@ def check_signing_config() -> None:
     missing = [k for k in SIGNING_PROPS if not props.get(k)]
     if missing:
         raise ReleaseError(f"release signing not set up in {path}: missing {', '.join(missing)} (docs/dev/release.md)")
-    for key in ("mikaReleaseStoreFile", "mikaOldStoreFile"):
+    for key in ("vexia_zovexReleaseStoreFile", "vexia_zovexOldStoreFile"):
         if not Path(props[key]).expanduser().is_file():
             raise ReleaseError(f"{key} points to a missing file: {props[key]}")
 
@@ -212,9 +212,9 @@ def cmd_publish(args) -> None:
     if tag_exists(tag):
         raise ReleaseError(f"tag {tag} already exists on origin")
     run("git", "push", "-q", "origin", "HEAD:main")
-    run("git", "tag", "-a", tag, "-m", f"Mika {tag}")
+    run("git", "tag", "-a", tag, "-m", f"Vexia Zovex {tag}")
     run("git", "push", "-q", "origin", tag)
-    url = run("gh", "release", "create", tag, "--repo", GITHUB_REPO, "--title", f"Mika {tag}",
+    url = run("gh", "release", "create", tag, "--repo", GITHUB_REPO, "--title", f"Vexia Zovex {tag}",
               "--notes-file", str(notes), "--latest", *map(str, apks)).strip()
     uploaded = {}
     for line in run("gh", "release", "view", tag, "--repo", GITHUB_REPO, "--json", "assets",

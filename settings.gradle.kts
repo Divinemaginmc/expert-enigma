@@ -24,5 +24,5 @@ dependencyResolutionManagement {
         if (!ci) maven(gcs)
     }
 }
-rootProject.name = "Mika"
+rootProject.name = "Vexia Zovex"
 include(":core", ":app")

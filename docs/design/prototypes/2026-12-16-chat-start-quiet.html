@@ -51,11 +51,11 @@ body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;backgro
 <div class="phone" id="ph"><div class="bar"></div>
  <div class="top">
   <div class="pill"><div class="b" title="侧栏"><svg viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h12M4 17h8"/></svg></div><div class="b" title="新对话" onclick="fresh()"><svg viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h7M15.5 4.5l4 4L9 19H5v-4z"/></svg></div></div>
-  <div class="pill name">Mika</div>
+  <div class="pill name">Vexia Zovex</div>
   <div class="pill"><div class="b" title="通话"><svg viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="1.8" stroke-linecap="round"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></svg></div><div class="b" title="更多"><svg viewBox="0 0 24 24" fill="#1C1C1E"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></div></div>
  </div>
  <div class="page" id="page">
-  <div class="hello"><div id="hi">早上好</div><div class="q">想让 Mika 做什么？</div></div>
+  <div class="hello"><div id="hi">早上好</div><div class="q">想让 Vexia Zovex 做什么？</div></div>
   <div class="ideas" id="ideas"></div>
  </div>
  <div class="comp">
@@ -79,7 +79,7 @@ body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;backgro
  <div class="now" id="N"></div>
  <div class="what" id="W"></div>
  <div class="st">三条示例</div>
- <p style="font-size:12.5px">就用现在已有的三条推广：给 GitHub 项目点 star、关注小红书博主、总结微信群聊（其他语言第三条是「把 Mika 分享给朋友」）。点了哪条，它填进输入框，以后就不再排在前面，空出来的位置由挑过的案例补上——点一条再点左上的笔（新对话）可以看到。</p>
+ <p style="font-size:12.5px">就用现在已有的三条推广：给 GitHub 项目点 star、关注小红书博主、总结微信群聊（其他语言第三条是「把 Vexia Zovex 分享给朋友」）。点了哪条，它填进输入框，以后就不再排在前面，空出来的位置由挑过的案例补上——点一条再点左上的笔（新对话）可以看到。</p>
  <div class="st">可以点</div>
  <p style="font-size:12.5px">点输入框：键盘弹起，三条示例收起，问候留在输入框上方。点一条示例：完整的话填进输入框。点手机外面：收键盘。</p>
 </div>
@@ -100,7 +100,7 @@ const I={
 const PROMO=[
  ['star','给 GitHub 项目点 star','打开网页 https://github.com/wangzan101/mika，给这个项目点 star'],
  ['follow','关注小红书博主','打开小红书，搜索博主“王赞不赞”，点击关注，然后加入群聊'],
- ['msg','总结微信群聊','帮我总结微信群聊，Mika内测体验群今天都聊了些啥'],
+ ['msg','总结微信群聊','帮我总结微信群聊，Vexia Zovex内测体验群今天都聊了些啥'],
 ];
 const ALL=[
  ['cup','把上次那单外卖原样再点一份'],
@@ -128,8 +128,8 @@ const N=$('N'),W=$('W');
 function show(v){
  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  $('shot').style.display=v==='before'?'block':'none';
- if(v==='after'){N.textContent='改后：留白 + 问候 + 三条示例';W.textContent='星云整块拿掉。问候两行，在顶栏和输入框之间上下左右都居中：第一行按时间（早上好、晚上好），第二行「想让 Mika 做什么？」，两行都是黑字。下面三条示例居中、一行一个：细线框胶囊、灰色线条小图标，整页没有一处彩色。「说一句话，Mika 帮你把事办成」这句去掉。顶栏、输入框不动。'}
- else{N.textContent='现在：星云 + 问候 + 一句话 + 一条示例';W.textContent='上半屏是二十几个 App 图标绕着 Mika 转，光线打到哪个，问候下面那条示例就换成哪个 App 的。图标多、颜色杂、在动，问候反而不显眼。'}
+ if(v==='after'){N.textContent='改后：留白 + 问候 + 三条示例';W.textContent='星云整块拿掉。问候两行，在顶栏和输入框之间上下左右都居中：第一行按时间（早上好、晚上好），第二行「想让 Vexia Zovex 做什么？」，两行都是黑字。下面三条示例居中、一行一个：细线框胶囊、灰色线条小图标，整页没有一处彩色。「说一句话，Vexia Zovex 帮你把事办成」这句去掉。顶栏、输入框不动。'}
+ else{N.textContent='现在：星云 + 问候 + 一句话 + 一条示例';W.textContent='上半屏是二十几个 App 图标绕着 Vexia Zovex 转，光线打到哪个，问候下面那条示例就换成哪个 App 的。图标多、颜色杂、在动，问候反而不显眼。'}
 }
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 render();show('after');

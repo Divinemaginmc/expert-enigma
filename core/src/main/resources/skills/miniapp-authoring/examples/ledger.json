@@ -3,7 +3,7 @@
     "schema": 1,
     "name": "账本",
     "description": "记录日常花销，按分类和月份看汇总",
-    "forMika": "用户说花了多少钱、买了什么时用「记一笔」；问花销、预算时用「汇总」。金额单位是元。",
+    "forVexiaZovex": "用户说花了多少钱、买了什么时用「记一笔」；问花销、预算时用「汇总」。金额单位是元。",
     "tables": {
       "entries": {
         "columns": {
@@ -41,7 +41,7 @@
   "files": [
     {
       "path": "ui/index.html",
-      "content": "<!doctype html>\n<html lang=\"zh\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>账本</title>\n  <link rel=\"stylesheet\" href=\"https://lib.mika.local/1/mika-ui.css\">\n  <script src=\"https://lib.mika.local/1/mika-ui.js\"></script>\n</head>\n<body>\n  <mika-stat label=\"本月花销\" format=\"money\"\n    query=\"SELECT coalesce(sum(amount), 0) / 100.0 FROM entries WHERE at >= strftime('%s', 'now', 'localtime', 'start of month', 'utc') * 1000\"></mika-stat>\n  <mika-form table=\"entries\" action=\"add\" fields=\"amount,category,note\"></mika-form>\n  <mika-chart kind=\"pie\" x=\"category\" y=\"total\"\n    query=\"SELECT category, sum(amount) / 100.0 AS total FROM entries WHERE at >= strftime('%s', 'now', 'localtime', 'start of month', 'utc') * 1000 GROUP BY category\"></mika-chart>\n  <mika-list delete=\"remove\" item=\"{{category}} · {{amount}} 元 · {{note}}\"\n    query=\"SELECT _id, _source, category, amount / 100.0 AS amount, note FROM entries ORDER BY at DESC LIMIT 100\"></mika-list>\n</body>\n</html>\n"
+      "content": "<!doctype html>\n<html lang=\"zh\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>账本</title>\n  <link rel=\"stylesheet\" href=\"https://lib.vexia_zovex.local/1/vexia_zovex-ui.css\">\n  <script src=\"https://lib.vexia_zovex.local/1/vexia_zovex-ui.js\"></script>\n</head>\n<body>\n  <vexia_zovex-stat label=\"本月花销\" format=\"money\"\n    query=\"SELECT coalesce(sum(amount), 0) / 100.0 FROM entries WHERE at >= strftime('%s', 'now', 'localtime', 'start of month', 'utc') * 1000\"></vexia_zovex-stat>\n  <vexia_zovex-form table=\"entries\" action=\"add\" fields=\"amount,category,note\"></vexia_zovex-form>\n  <vexia_zovex-chart kind=\"pie\" x=\"category\" y=\"total\"\n    query=\"SELECT category, sum(amount) / 100.0 AS total FROM entries WHERE at >= strftime('%s', 'now', 'localtime', 'start of month', 'utc') * 1000 GROUP BY category\"></vexia_zovex-chart>\n  <vexia_zovex-list delete=\"remove\" item=\"{{category}} · {{amount}} 元 · {{note}}\"\n    query=\"SELECT _id, _source, category, amount / 100.0 AS amount, note FROM entries ORDER BY at DESC LIMIT 100\"></vexia_zovex-list>\n</body>\n</html>\n"
     }
   ],
   "note": "新建账本"

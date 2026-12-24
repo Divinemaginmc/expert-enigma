@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>侧边栏：标志在上，搜索和新对话在下</title>
-<!-- 顶部:Mika 标志 + 右上角设置;中间:功能列表(长按拖动排序,「全部功能」是分界线)+ 对话;底部固定:搜索框 + 新对话。尺寸 1:1 按 dp。 -->
+<!-- 顶部:Vexia Zovex 标志 + 右上角设置;中间:功能列表(长按拖动排序,「全部功能」是分界线)+ 对话;底部固定:搜索框 + 新对话。尺寸 1:1 按 dp。 -->
 <style>
 :root{--tile:#F2F2F4;--ink:#1C1C1E;--ink2:#5F6068;--ink3:#9A9BA3;--hair:rgba(0,0,0,.07);--page:#E4E4E9;--red:#FF3B30}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -113,7 +113,7 @@ svg.i{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-widt
 <body>
 <div class="wrap">
   <h1>侧边栏：标志在上，搜索和新对话在下</h1>
-  <p class="lead">从上到下：左上角 Mika 标志、右上角设置；中间是功能列表和对话，功能列表长按拖动排序，「全部功能」那一行是分界线；最下面固定一条搜索框加新对话按钮，拇指最好按。按手机上的 dp 画，1 像素等于 1dp。</p>
+  <p class="lead">从上到下：左上角 Vexia Zovex 标志、右上角设置；中间是功能列表和对话，功能列表长按拖动排序，「全部功能」那一行是分界线；最下面固定一条搜索框加新对话按钮，拇指最好按。按手机上的 dp 画，1 像素等于 1dp。</p>
 
   <div class="hero">
     <div class="col"><div class="phone"><div class="scr" id="live"></div></div></div>
@@ -139,7 +139,7 @@ svg.i{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-widt
   <div class="notes">
     <h3>顶部</h3>
     <ul>
-      <li>左边是 Mika 标志加名字，右边一个设置按钮（46dp 圆形点按区，平时没有底色）。</li>
+      <li>左边是 Vexia Zovex 标志加名字，右边一个设置按钮（46dp 圆形点按区，平时没有底色）。</li>
       <li>原来底部的「一切就绪」去掉了。平时不显示状态；有需要处理的问题（比如模型没配好、权限掉了），设置图标右上角出现一个小红点，进设置能看到是什么问题。</li>
     </ul>
     <h3>中间</h3>
@@ -183,13 +183,13 @@ const P={
  mlogo:'<rect x="5" y="5" width="6" height="14" rx="1.6" fill="#fff" stroke="none"/><rect x="13" y="5" width="6" height="14" rx="1.6" fill="#fff" stroke="none"/>',
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
-const F={saved:['star','常用任务'],plans:['clock','定时任务'],files:['folder','文件'],browser:['globe','浏览器'],mini:['cube','小应用'],calls:['phone','AI 电话'],memory:['book','记忆与技能'],teach:['hand','教 Mika']};
+const F={saved:['star','常用任务'],plans:['clock','定时任务'],files:['folder','文件'],browser:['globe','浏览器'],mini:['cube','小应用'],calls:['phone','AI 电话'],memory:['book','记忆与技能'],teach:['hand','教 Vexia Zovex']};
 const DIV='|',H=48;
 const START=['saved','plans','files',DIV,'browser','mini','calls','memory','teach'];
 const chats=[['不算远，大概三四公里','3:55'],['不算远，大概两三公里','3:50'],['张江路100号住址','3:48'],['短信验证码读取测试','3:18'],['查看手机电量','0:16'],['查看设置各项状态','昨天'],['屏幕亮度调整','昨天'],['查看电池电量','昨天'],['每日八点天气查询计划','昨天'],['明早6点查手机电量','昨天'],['周报整理','周一'],['机票比价','周一'],['给妈妈订花','周一'],['旅行清单','上周']];
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const sbar=()=>`<div class="sbar"><span>05:02</span><span class="st"><i style="width:3px;height:5px"></i><i style="width:3px;height:8px"></i><i style="width:3px;height:11px"></i><span style="font-size:12.5px;margin:0 4px 0 3px;line-height:11px">5G</span><i style="width:22px;height:11px;border-radius:3px"></i></span></div>`;
-const head=s=>`<div class="head"><div class="logo"><svg viewBox="0 0 24 24">${P.mlogo}</svg></div><b>Mika</b><div class="ib" data-act="settings">${ic('gear')}${s.alert?'<span class="dot"></span>':''}</div></div>`;
+const head=s=>`<div class="head"><div class="logo"><svg viewBox="0 0 24 24">${P.mlogo}</svg></div><b>Vexia Zovex</b><div class="ib" data-act="settings">${ic('gear')}${s.alert?'<span class="dot"></span>':''}</div></div>`;
 const kbd=()=>`<div class="kbd"><div class="cand"><span>电量</span><span>电脑</span><span>点亮</span><span>电梁</span></div>
   ${['qwertyuiop','asdfghjkl'].map(r=>`<div class="kr">${[...r].map(c=>`<div class="k">${c}</div>`).join('')}</div>`).join('')}
   <div class="kr"><div class="k w">⇧</div>${[...'zxcvbnm'].map(c=>`<div class="k">${c}</div>`).join('')}<div class="k w">⌫</div></div>
@@ -294,8 +294,8 @@ document.getElementById('play').onclick=async()=>{
 
 /* 前后对比 */
 function oldHtml(){
-  const order=[['clock','定时任务'],['apps','小应用'],['clip','文件'],['star','常用任务'],['globe','浏览器'],['hand','教 Mika'],['phone','AI 电话'],['heart','记忆与技能']];
-  return `<div class="main"></div><div class="drawer">${sbar()}<div class="o-head"><div class="logo"><svg viewBox="0 0 24 24">${P.mlogo}</svg></div><b style="font-size:20px;font-weight:500">Mika</b></div>
+  const order=[['clock','定时任务'],['apps','小应用'],['clip','文件'],['star','常用任务'],['globe','浏览器'],['hand','教 Vexia Zovex'],['phone','AI 电话'],['heart','记忆与技能']];
+  return `<div class="main"></div><div class="drawer">${sbar()}<div class="o-head"><div class="logo"><svg viewBox="0 0 24 24">${P.mlogo}</svg></div><b style="font-size:20px;font-weight:500">Vexia Zovex</b></div>
    <div class="o-grid">${order.map(([i,l])=>`<div class="o-t">${ic(i)}<span>${l}</span></div>`).join('')}</div>
    <div class="o-search"><div class="f">${ic('search')}搜索对话</div><div class="n">${ic('pen')}</div></div>
    <div class="sec"><span>项目</span><span style="color:var(--ink2)">＋ 新建项目</span></div><div class="sec" style="padding-top:12px"><span>最近</span></div>

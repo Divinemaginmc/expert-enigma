@@ -1,4 +1,4 @@
-Licenses of the code linked into libmikats.so (companions/tailscale).
+Licenses of the code linked into libvexia_zovexts.so (companions/tailscale).
 
 Go standard library (go1.27.4)
 

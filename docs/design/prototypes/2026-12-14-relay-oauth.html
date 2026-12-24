@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>网页版 AI 连接 Mika（远程网关 OAuth）</title><style>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>网页版 AI 连接 Vexia Zovex（远程网关 OAuth）</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;background:#e4e4e8;color:#1C1C1E;padding:28px 32px 80px}
 h1{font-size:22px;font-weight:600;margin-bottom:6px}
@@ -83,9 +83,9 @@ th{font-weight:600;color:#5F6068;background:#F7F7F9}
 <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 </defs></svg>
 
-<h1>网页版 AI 连接 Mika：claude.ai、ChatGPT 加一个连接器就能用</h1>
-<p class="lead">现在经远程网关连 Mika，客户端得能在配置里填 <code>Authorization</code> 请求头。claude.ai、ChatGPT、手机上的 Claude App 这些网页版 AI 填不了，只认「授权登录」（OAuth）：添加连接器时弹出一个网页，用户点允许，它自己拿到钥匙。<br>
-改后：网关地址 <code>https://你的域名/mcp</code> 直接填进这些 AI 的「添加连接器」。弹出的授权页由手机上的 Mika 提供（网关只转发），输入手机上显示的 6 位授权码就连上了。授权码用一次就换。授权过的 AI 列在手机上，可以单个移除或全部撤销。红虚线是新加的。</p>
+<h1>网页版 AI 连接 Vexia Zovex：claude.ai、ChatGPT 加一个连接器就能用</h1>
+<p class="lead">现在经远程网关连 Vexia Zovex，客户端得能在配置里填 <code>Authorization</code> 请求头。claude.ai、ChatGPT、手机上的 Claude App 这些网页版 AI 填不了，只认「授权登录」（OAuth）：添加连接器时弹出一个网页，用户点允许，它自己拿到钥匙。<br>
+改后：网关地址 <code>https://你的域名/mcp</code> 直接填进这些 AI 的「添加连接器」。弹出的授权页由手机上的 Vexia Zovex 提供（网关只转发），输入手机上显示的 6 位授权码就连上了。授权码用一次就换。授权过的 AI 列在手机上，可以单个移除或全部撤销。红虚线是新加的。</p>
 
 <section>
 <h2>用户怎么连（以 claude.ai 为例）</h2>
@@ -93,7 +93,7 @@ th{font-weight:600;color:#5F6068;background:#F7F7F9}
 <div class="step"><b>1 · 手机上</b>设置 › 连接电脑 › MCP › 远程，点「复制连接地址」。</div>
 <div class="step"><b>2 · claude.ai</b>设置 › 连接器 › 添加自定义连接器，粘贴地址，点「连接」。</div>
 <div class="step"><b>3 · 弹出的授权页</b>输入手机上显示的 6 位授权码，点「允许」。</div>
-<div class="step"><b>4 · 完成</b>回到 claude.ai，说「让 Mika 在手机上帮我……」。手机上「已授权的 AI」多一行。</div>
+<div class="step"><b>4 · 完成</b>回到 claude.ai，说「让 Vexia Zovex 在手机上帮我……」。手机上「已授权的 AI」多一行。</div>
 </div>
 </section>
 
@@ -108,7 +108,7 @@ th{font-weight:600;color:#5F6068;background:#F7F7F9}
 <div class="card">
 <div class="row"><svg class="ic"><use href="#link"/></svg><div class="tx"><div class="tt">允许远程访问</div><div class="sub">网关已连上，等待 CLI / MCP 请求</div></div><div class="sw"></div></div>
 <div class="row"><div class="sp"></div><div class="tx"><div class="tt">允许经网关唤醒和解锁</div><div class="sub">默认关……</div></div><div class="sw off"></div></div>
-<div class="row"><div class="sp"></div><div class="tx"><div class="tt">网关</div></div><div class="val">https://mika.example.com</div></div>
+<div class="row"><div class="sp"></div><div class="tx"><div class="tt">网关</div></div><div class="val">https://vexia_zovex.example.com</div></div>
 <div class="acts"><div class="btn">复制 MCP 地址</div><div class="btn t">复制配置</div></div>
 <div class="acts" style="padding-top:0"><div class="btn x">取消配对</div></div>
 </div>
@@ -122,14 +122,14 @@ th{font-weight:600;color:#5F6068;background:#F7F7F9}
 <div class="card">
 <div class="row"><svg class="ic"><use href="#link"/></svg><div class="tx"><div class="tt">允许远程访问</div><div class="sub">网关已连上，等待请求</div></div><div class="sw"></div></div>
 <div class="row"><div class="sp"></div><div class="tx"><div class="tt">允许经网关唤醒和解锁</div><div class="sub">默认关……</div></div><div class="sw off"></div></div>
-<div class="row"><div class="sp"></div><div class="tx"><div class="tt">网关</div></div><div class="val">https://mika.example.com</div></div>
+<div class="row"><div class="sp"></div><div class="tx"><div class="tt">网关</div></div><div class="val">https://vexia_zovex.example.com</div></div>
 <div class="acts"><div class="btn">复制 MCP 地址</div><div class="btn t">复制配置</div></div>
 <div class="acts" style="padding-top:0"><div class="btn x">取消配对</div></div>
 </div>
 <div class="tag">新加</div>
 <div class="lab">网页版 AI（claude.ai、ChatGPT 等）</div>
 <div class="card hl">
-<div class="row"><svg class="ic"><use href="#globe"/></svg><div class="tx"><div class="tt">连接地址</div><div class="mono">https://mika.example.com/mcp</div></div></div>
+<div class="row"><svg class="ic"><use href="#globe"/></svg><div class="tx"><div class="tt">连接地址</div><div class="mono">https://vexia_zovex.example.com/mcp</div></div></div>
 <div class="acts"><div class="btn">复制连接地址</div></div>
 <div class="row"><svg class="ic"><use href="#key"/></svg><div class="tx"><div class="tt">授权码</div><div class="code">482 913</div><div class="sub">AI 弹出授权页时输入。用一次就换。</div></div></div>
 <div class="acts"><div class="btn t">换一个</div></div>
@@ -142,7 +142,7 @@ th{font-weight:600;color:#5F6068;background:#F7F7F9}
 <div class="lab" style="padding-top:4px">……上面同前……</div>
 <div class="lab">网页版 AI（claude.ai、ChatGPT 等）</div>
 <div class="card hl">
-<div class="row"><svg class="ic"><use href="#globe"/></svg><div class="tx"><div class="tt">连接地址</div><div class="mono">https://mika.example.com/mcp</div></div></div>
+<div class="row"><svg class="ic"><use href="#globe"/></svg><div class="tx"><div class="tt">连接地址</div><div class="mono">https://vexia_zovex.example.com/mcp</div></div></div>
 <div class="acts"><div class="btn">复制连接地址</div></div>
 <div class="row"><svg class="ic"><use href="#key"/></svg><div class="tx"><div class="tt">授权码</div><div class="code">160 557</div><div class="sub">AI 弹出授权页时输入。用一次就换。</div></div></div>
 <div class="acts"><div class="btn t">换一个</div></div>
@@ -153,7 +153,7 @@ th{font-weight:600;color:#5F6068;background:#F7F7F9}
 <div class="row flat"><div class="tx"><div class="tt">ChatGPT</div><div class="sub">chatgpt.com · 12月12日授权 · 2 天前用过</div></div><div class="btn red">移除</div></div>
 <div class="acts" style="padding-left:14px"><div class="btn red">全部撤销</div></div>
 </div>
-<div class="foot">移除后这个 AI 立刻失去访问，要用得重新授权。它交给 Mika 的任务照常留在对话里。</div>
+<div class="foot">移除后这个 AI 立刻失去访问，要用得重新授权。它交给 Vexia Zovex 的任务照常留在对话里。</div>
 </div></div></div>
 </div>
 </section>
@@ -163,35 +163,35 @@ th{font-weight:600;color:#5F6068;background:#F7F7F9}
 <p class="notes">AI 自报的名字可能是假的，所以名字下面写它授权完要跳回哪个网站（这是 OAuth 里不能伪造的那一项）。页面只说清能做什么、不能做什么，没有勾选项：权限和「复制配置」那种令牌完全一样，唤醒解锁仍按手机上的开关。授权码输错 5 次先锁一分钟。</p>
 <div class="pair">
 <div class="col"><div class="cap">打开时</div>
-<div class="browser"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">mika.example.com/oauth/authorize</div></div>
-<div class="web"><div class="brand">Mika</div>
-<h3>允许「Claude」使用你手机上的 Mika？</h3>
+<div class="browser"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">vexia_zovex.example.com/oauth/authorize</div></div>
+<div class="web"><div class="brand">Vexia Zovex</div>
+<h3>允许「Claude」使用你手机上的 Vexia Zovex？</h3>
 <div class="who">授权后会回到 <b>claude.ai</b>。不认识这个网站就点拒绝。</div>
 <div class="wcard">
-<div class="wrow"><svg class="ic"><use href="#hand"/></svg><div>把事情交给 Mika 在手机上办，回答它的追问，拿回结果</div></div>
-<div class="wrow"><svg class="ic"><use href="#list"/></svg><div>查看它自己交给 Mika 的任务；看不到你在手机上的对话</div></div>
+<div class="wrow"><svg class="ic"><use href="#hand"/></svg><div>把事情交给 Vexia Zovex 在手机上办，回答它的追问，拿回结果</div></div>
+<div class="wrow"><svg class="ic"><use href="#list"/></svg><div>查看它自己交给 Vexia Zovex 的任务；看不到你在手机上的对话</div></div>
 <div class="wrow"><svg class="ic"><use href="#key"/></svg><div>付款和需要你确认的步骤仍只能在手机上处理</div></div>
 </div>
 <div class="field"><div class="fl">授权码</div><div class="in ph">000000</div></div>
-<div class="fhelp">在手机 Mika 的 设置 › 连接电脑 › MCP › 远程 里。</div>
+<div class="fhelp">在手机 Vexia Zovex 的 设置 › 连接电脑 › MCP › 远程 里。</div>
 <div class="wbtns"><div class="btn t">拒绝</div><div class="btn">允许</div></div>
 </div></div></div>
 
 <div class="col"><div class="cap">授权码不对</div>
-<div class="browser"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">mika.example.com/oauth/authorize</div></div>
-<div class="web"><div class="brand">Mika</div>
-<h3>允许「Claude」使用你手机上的 Mika？</h3>
+<div class="browser"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">vexia_zovex.example.com/oauth/authorize</div></div>
+<div class="web"><div class="brand">Vexia Zovex</div>
+<h3>允许「Claude」使用你手机上的 Vexia Zovex？</h3>
 <div class="who">授权后会回到 <b>claude.ai</b>。不认识这个网站就点拒绝。</div>
 <div class="field err"><div class="fl">授权码</div><div class="in">482 931</div></div>
 <div class="ferr">授权码不对。看一下手机上现在显示的那组数字。</div>
-<div class="fhelp">在手机 Mika 的 设置 › 连接电脑 › MCP › 远程 里。</div>
+<div class="fhelp">在手机 Vexia Zovex 的 设置 › 连接电脑 › MCP › 远程 里。</div>
 <div class="wbtns"><div class="btn t">拒绝</div><div class="btn">允许</div></div>
 </div></div></div>
 
 <div class="col"><div class="cap">远程访问关着 / 手机离线</div>
-<div class="browser"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">mika.example.com/oauth/authorize</div></div>
-<div class="web"><div class="brand">Mika</div>
-<div class="done" style="padding:30px 6px"><h3>手机现在连不上</h3><div class="who" style="margin-top:8px">在手机 Mika 的 设置 › 连接电脑 › MCP › 远程 里打开「允许远程访问」，再回到 AI 里重新连接。</div></div>
+<div class="browser"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">vexia_zovex.example.com/oauth/authorize</div></div>
+<div class="web"><div class="brand">Vexia Zovex</div>
+<div class="done" style="padding:30px 6px"><h3>手机现在连不上</h3><div class="who" style="margin-top:8px">在手机 Vexia Zovex 的 设置 › 连接电脑 › MCP › 远程 里打开「允许远程访问」，再回到 AI 里重新连接。</div></div>
 </div></div></div>
 </div>
 </section>

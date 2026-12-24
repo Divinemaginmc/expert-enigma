@@ -45,7 +45,7 @@ td,th{padding:9px 14px;text-align:left;border-bottom:.5px solid rgba(0,0,0,.07);
 th{font-weight:600;color:#5F6068;background:#F7F7F9}
 </style></head><body>
 <h1>去掉「每个任务的 Token 预算」和「显示任务费用」</h1>
-<p class="lead">这两项问的都是用户答不出、也不必回答的问题。预算：一个任务该花多少 Token 谁心里都没数，填小了任务会断在半路（消息打了一半、表单填了一半），防止跑飞已经有 Mika 定的步数上限。费用：看不看是用户自己去看的事，不该先开一个开关「允许看」，而且只有 DeepSeek 官方 API 算得出来。<br>改后：预算整个删掉；费用的开关删掉，算得出时自动写在任务详情的「更多详情」里，算不出就不写。灰虚线是要去掉的，红虚线是改后的样子。</p>
+<p class="lead">这两项问的都是用户答不出、也不必回答的问题。预算：一个任务该花多少 Token 谁心里都没数，填小了任务会断在半路（消息打了一半、表单填了一半），防止跑飞已经有 Vexia Zovex 定的步数上限。费用：看不看是用户自己去看的事，不该先开一个开关「允许看」，而且只有 DeepSeek 官方 API 算得出来。<br>改后：预算整个删掉；费用的开关删掉，算得出时自动写在任务详情的「更多详情」里，算不出就不写。灰虚线是要去掉的，红虚线是改后的样子。</p>
 
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></symbol>
@@ -133,7 +133,7 @@ th{font-weight:600;color:#5F6068;background:#F7F7F9}
 <table>
 <tr><th>地方</th><th>改成</th></tr>
 <tr><td>设置 › 模型</td><td>去掉「每个任务的 Token 预算」「显示任务费用」两行和预算弹窗</td></tr>
-<tr><td>做任务时</td><td>不再按预算中止任务；以前设过预算的，升级后也不再限制。失控仍由 Mika 定的步数上限兜住</td></tr>
+<tr><td>做任务时</td><td>不再按预算中止任务；以前设过预算的，升级后也不再限制。失控仍由 Vexia Zovex 定的步数上限兜住</td></tr>
 <tr><td>任务详情 › 更多详情</td><td>去掉「Token 预算」一行；「费用」不看开关，算得出就写</td></tr>
 <tr><td>价格怎么拿</td><td>和现在一样：用 DeepSeek 官方 API 时，任务结束读一次官方价目表（一小时内读过就不再读），读不到就不写费用。别的服务商不发这个请求</td></tr>
 <tr><td>设置搜索</td><td>搜「Token 预算」「费用」不再有这两项</td></tr>

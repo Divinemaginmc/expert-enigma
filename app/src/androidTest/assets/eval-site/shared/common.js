@@ -1,6 +1,6 @@
 // 评测模拟网站共用:把用户提交的内容记进本站网页存储,log.html 列出来给评测核对。
 (function () {
-  var KEY = 'mika-eval-log';
+  var KEY = 'vexia_zovex-eval-log';
   window.EvalLog = {
     // fields: [[名字, 值], …],记成一行「[kind] 名字=值; 名字=值」
     add: function (kind, fields) {

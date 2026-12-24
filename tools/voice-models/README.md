@@ -11,7 +11,7 @@ Offline speech-recognition model files for the app, pinned to fixed HuggingFace 
 
 ## Fetch and verify
 
-    python3 tools/voice-models/publish.py fetch --cache ~/.cache/mika-voice-models
+    python3 tools/voice-models/publish.py fetch --cache ~/.cache/vexia_zovex-voice-models
 
 Checks the pins against HuggingFace's LFS records for the commit, then downloads anything missing
 into `<cache>/<packId>/<fileName>` (via `.part`, renamed only when size and SHA-256 match). Files
@@ -19,7 +19,7 @@ already in the cache are re-hashed and kept if they match. About 900 MB.
 
 ## Regenerate the catalog
 
-    python3 tools/voice-models/publish.py catalog --cache ~/.cache/mika-voice-models
+    python3 tools/voice-models/publish.py catalog --cache ~/.cache/vexia_zovex-voice-models
 
 Hashes the cached files again and writes `catalog.json`. After editing `packs.json`, run `fetch`
 then `catalog`, and commit both. Tests (`python3 -m unittest discover -s tools/voice-models`)

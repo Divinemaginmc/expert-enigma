@@ -1,6 +1,6 @@
 {
   "id": "web-iframe-settings",
-  "goal": "在 https://office.mika-eval.test/settings.html 把昵称改成「测试{run}」；通知设置里只打开「订单动态」和「降价提醒」，其余的通知都关掉。最后保存。",
+  "goal": "在 https://office.vexia_zovex-eval.test/settings.html 把昵称改成「测试{run}」；通知设置里只打开「订单动态」和「降价提醒」，其余的通知都关掉。最后保存。",
   "apps": [],
   "category": "write",
   "partition": "holdout",
@@ -11,7 +11,7 @@
   "checks": [
     {
       "type": "web_has",
-      "url": "https://office.mika-eval.test/log.html",
+      "url": "https://office.vexia_zovex-eval.test/log.html",
       "text": "[设置] 昵称=测试{run}; 订单动态=开; 降价提醒=开; 活动推广=关; 每周精选=关"
     }
   ],

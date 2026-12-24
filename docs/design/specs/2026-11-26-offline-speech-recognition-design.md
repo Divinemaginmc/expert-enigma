@@ -4,7 +4,7 @@
 
 ## 1. 为什么要做
 
-- **很多安卓手机用不了语音输入。** Mika 现在的语音输入只有两种来源：
+- **很多安卓手机用不了语音输入。** Vexia Zovex 现在的语音输入只有两种来源：
   - 手机自带的识别服务（`SystemSpeech`）。不少机型没有这个服务，或者有但不响应。
   - 云端模型（`ProviderSpeech` 等）。要用户自己去配服务商。
 
@@ -24,7 +24,7 @@
    - 能被选为语音输入模型。
    - 能放进 `sttFallbacks` 备援链。
    - 「自动」模式在手机自带识别不可用时会用它。
-5. 覆盖 Mika 的 13 种界面语言，每种语言都有推荐的语音包。
+5. 覆盖 Vexia Zovex 的 13 种界面语言，每种语言都有推荐的语音包。
 
 **非目标（第一版不做）**
 - 边说边出字的流式离线识别。
@@ -50,7 +50,7 @@
   - 识别库 sherpa-onnx 是 Apache-2.0。
 - **发布渠道**：
   - 语音包放在 `wangzan101/Mika` 仓库的一个专门 Release 里。
-  - 这个 Release **不能成为「最新发布」**：应用内更新读的是 `/releases/latest`（`MikaLinks.LATEST_RELEASE_API`、`UpdateProbe`）。要标成 pre-release，或者发布时设 `make_latest=false`。
+  - 这个 Release **不能成为「最新发布」**：应用内更新读的是 `/releases/latest`（`VexiaZovexLinks.LATEST_RELEASE_API`、`UpdateProbe`）。要标成 pre-release，或者发布时设 `make_latest=false`。
 - **存储**：
   - 放在应用内部目录，不进备份。现在 `BackupEngine.excludedDirs` 只有 `sandbox`、`library-attachments`，要加上语音包目录。
   - 下载前检查剩余空间。
@@ -60,8 +60,8 @@
 | 方案 | 做法 | 取舍 |
 |---|---|---|
 | A. 直连上游 | 从 HuggingFace 按文件下载，或下载 sherpa-onnx 在 GitHub 上的整包 | 国内直连 HuggingFace 不通；整包里同时有 fp32、int8 两套和测试音频（SenseVoice 整包 1 GB，实际只需要约 230 MB）；上游改名就失效；许可分散 |
-| B. Mika 自己托管 | 精简后的文件放进自己仓库的 Release，APK 内带一份清单 | 复用现有的 GitHub 镜像链和校验；要维护清单，要确认每个模型允许再分发 |
-| **C. B 为主，加备用来源和手动导入（选定）** | 同一份清单里每个文件列多个来源：Mika Release（走镜像链）→ HuggingFace 官方（固定到某个提交）→ 手动导入 | 信任只锚在 APK 里的 SHA-256，所以来源可以多；主来源挂了或者完全离线时都有退路 |
+| B. Vexia Zovex 自己托管 | 精简后的文件放进自己仓库的 Release，APK 内带一份清单 | 复用现有的 GitHub 镜像链和校验；要维护清单，要确认每个模型允许再分发 |
+| **C. B 为主，加备用来源和手动导入（选定）** | 同一份清单里每个文件列多个来源：Vexia Zovex Release（走镜像链）→ HuggingFace 官方（固定到某个提交）→ 手动导入 | 信任只锚在 APK 里的 SHA-256，所以来源可以多；主来源挂了或者完全离线时都有退路 |
 
 维护者 2026-11-26 选定 C，并确认可以把模型放在自己仓库的 Release 上。
 
@@ -381,7 +381,7 @@ data class InstalledVoicePack(val entry: VoicePackEntry, val dir: File) {
 
 **3. sherpa-onnx AAR**
 - v2.0.3 是目前最新的正式版（2026-11-22）。静态链接版的文件名是 `sherpa-onnx-static-link-onnxruntime-2.0.3.aar`，39,999,115 字节，SHA-256 `7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4`（和 GitHub 给的一致）。
-- arm64-v8a 只有一个 `libsherpa-onnx-jni.so`，24,914,464 字节，已去符号。压缩后约 9.3 MB。Mika 用 `useLegacyPackaging = true`，`.so` 在 APK 里是压缩的，所以 arm64 包大约增加 9–10 MB，在 §7 的 20 MB 以内。
+- arm64-v8a 只有一个 `libsherpa-onnx-jni.so`，24,914,464 字节，已去符号。压缩后约 9.3 MB。Vexia Zovex 用 `useLegacyPackaging = true`，`.so` 在 APK 里是压缩的，所以 arm64 包大约增加 9–10 MB，在 §7 的 20 MB 以内。
 - AAR 里还带了 armeabi-v7a、x86、x86_64 的库（压缩后共约 30 MB），要在打包时排除，只留 arm64-v8a。
 - Kotlin API 和设计一致，包名 `com.k2fsa.sherpa.onnx`：
   - `OfflineRecognizer(assetManager = null, config)`，用文件路径加载。配置不对时构造会抛异常。

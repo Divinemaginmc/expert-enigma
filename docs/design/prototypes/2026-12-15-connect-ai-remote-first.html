@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>让 AI 用 Mika · 远程优先（可点击）</title><style>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>让 AI 用 Vexia Zovex · 远程优先（可点击）</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;background:#e4e4e8;color:#1C1C1E;min-height:100vh;display:flex;justify-content:center;gap:36px;padding:28px 24px}
 .side{width:260px;padding-top:10px}
@@ -99,7 +99,7 @@ body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;backgro
 </div>
 
 <div class="side">
-<h1>让 AI 用 Mika · 远程优先</h1>
+<h1>让 AI 用 Vexia Zovex · 远程优先</h1>
 <p>默认走远程连接（Tailscale）：第一次进来只有这一条路。USB、Wi-Fi、自建网关收进最底下一行「其他连接方式」；访问令牌在「已接入的 AI」里。点手机里的行往下走，左上角 ‹ 返回。</p>
 <div class="lv" id="lv"></div>
 <div class="now" id="now"></div>
@@ -126,7 +126,7 @@ const CONVS=[['看懂车帝「我的」页面','Today','1:53'],['小红书首页
 let cur=0;
 const S={state:'ready',usb:false,wifi:false,code:'058 948',ais:AIS()};
 let stack=['settings'];
-const REMOTE='https://mika.tail9bf8a8.ts.net/mcp', LOCAL='http://127.0.0.1:47321/mcp';
+const REMOTE='https://vexia_zovex.tail9bf8a8.ts.net/mcp', LOCAL='http://127.0.0.1:47321/mcp';
 const remoteOn=()=>S.state==='ready'||S.state==='down';
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1300)}
 function go(p){if(p==='__remote'){setState('funnel');return}stack.push(p);render()}
@@ -137,18 +137,18 @@ const other=`<div class="card" style="margin-top:22px">${row({t:'其他连接方
 
 const P={
 settings:{t:'设置',lv:'第 0 层 · 设置',now:'设置里单独一项',what:'行尾只写一件事：没开远程写「未开启」，开了写几个 AI 在用。',
- h:()=>`<div class="lab first">&nbsp;</div><div class="card">${row({t:'消息渠道',v:'未连接',go:'nop'})}${row({t:'让 AI 用 Mika',v:{new:'未开启',funnel:'还差一步',down:'<span class="danger">要处理</span>',ready:S.ais.length+' 个在用',local:S.ais.length+' 个在用'}[S.state],go:'home'})}</div>
+ h:()=>`<div class="lab first">&nbsp;</div><div class="card">${row({t:'消息渠道',v:'未连接',go:'nop'})}${row({t:'让 AI 用 Vexia Zovex',v:{new:'未开启',funnel:'还差一步',down:'<span class="danger">要处理</span>',ready:S.ais.length+' 个在用',local:S.ais.length+' 个在用'}[S.state],go:'home'})}</div>
  <div class="card" style="margin-top:12px">${row({t:'人格',v:'默认',go:'nop'})}${row({t:'记忆',v:'0 条',go:'nop'})}</div>`},
 
-home:{t:'让 AI 用 Mika',lv:'第 1 层 · 让 AI 用 Mika',now:'远程连接是默认的那条路',what:'没开时整页只有「登录 Tailscale」。开好之后：远程连接一行，下面接一个新的 AI 单独一组，再下面和 Mika 的对话，然后已接入的 AI（标签是接入方式）；远程连接单独一行放在最顶上（就绪时一行，掉线时变成红点卡）；其他连法在最底下。地址不在这页，接新 AI 时在那页拿。',
+home:{t:'让 AI 用 Vexia Zovex',lv:'第 1 层 · 让 AI 用 Vexia Zovex',now:'远程连接是默认的那条路',what:'没开时整页只有「登录 Tailscale」。开好之后：远程连接一行，下面接一个新的 AI 单独一组，再下面和 Vexia Zovex 的对话，然后已接入的 AI（标签是接入方式）；远程连接单独一行放在最顶上（就绪时一行，掉线时变成红点卡）；其他连法在最底下。地址不在这页，接新 AI 时在那页拿。',
  h:()=>{
   if(S.state==='new') return `<div class="lab first">&nbsp;</div><div class="card"><div class="hero">
    <div class="h">接上你在用的 AI</div>
-   <div class="s" style="margin-bottom:16px">Claude Code、claude.ai、Manus、Today 这些 AI 可以把事交给手机上的 Mika 去办，看进度、拿结果。先给 Mika 打开远程连接：用你自己的免费 Tailscale 账号，在哪都能连。</div>
+   <div class="s" style="margin-bottom:16px">Claude Code、claude.ai、Manus、Today 这些 AI 可以把事交给手机上的 Vexia Zovex 去办，看进度、拿结果。先给 Vexia Zovex 打开远程连接：用你自己的免费 Tailscale 账号，在哪都能连。</div>
    <div class="btn" onclick="setState('funnel');toast('（浏览器里登录 Tailscale）')">登录 Tailscale</div></div></div>${other}`;
   if(S.state==='funnel') return `<div class="lab first">&nbsp;</div><div class="card"><div class="hero">
    <div class="h"><span class="dot off"></span>还差一步</div>
-   <div class="s" style="margin-bottom:16px">已登录 wangzan101@github。在打开的网页上点「Enable Funnel」，Mika 就有在网上的地址了。只要做一次。</div>
+   <div class="s" style="margin-bottom:16px">已登录 wangzan101@github。在打开的网页上点「Enable Funnel」，Vexia Zovex 就有在网上的地址了。只要做一次。</div>
    <div class="btn" onclick="setState('ready');toast('已就绪（演示）')">去开启</div></div></div>${other}`;
   // 顶上一行是远程连接的状态：就绪时一行带 ›，掉线时换成要处理的红点卡，只开了 USB 时给「打开」
   const alert={ready:`<div class="card" style="margin-bottom:14px">${row({t:'远程连接',v:'<span class="dot"></span>已就绪',go:'remote'})}</div>`,
@@ -157,7 +157,7 @@ home:{t:'让 AI 用 Mika',lv:'第 1 层 · 让 AI 用 Mika',now:'远程连接是
   const list=S.ais.length?S.ais.map((a,i)=>`<div class="row tap" onclick="cur=${i};go('ai')"><div class="tx"><div class="tt">${a.n}<span class="tag">${a.via}</span></div><div class="sub">${a.t}</div></div><span class="chev">›</span></div>`).join(''):'<div class="empty">还没有 AI 接入。</div>';
   return `<div class="lab first">&nbsp;</div>${alert}
   <div class="card">${row({t:'接一个新的 AI',s:'claude.ai、Manus、豆包工作…',go:'add'})}</div>
-  ${S.ais.length?`<div class="card" style="margin-top:14px">${row({t:'和 Mika 的对话',v:CONVS.length+' 段',go:'convs'})}</div>`:''}
+  ${S.ais.length?`<div class="card" style="margin-top:14px">${row({t:'和 Vexia Zovex 的对话',v:CONVS.length+' 段',go:'convs'})}</div>`:''}
   <div class="lab">已接入的 AI</div><div class="card">${list}</div>
   ${other}`}},
 
@@ -172,9 +172,9 @@ ai:{t:'',lv:'第 2 层 · 一个 AI',now:'这个 AI 是怎么接的、在做什�
   const mine=CONVS.filter(c=>c[1]===a.n);
   return `<div class="lab first">&nbsp;</div><div class="card">${row({t:'接入方式',v:a.via})}${row({t:'怎么接的',v:a.how})}${a.host?row({t:'来自',v:a.host}):''}${row({t:'第一次接入',v:a.first})}${row({t:'最近',v:a.t.replace('用过','')})}</div>
   <div class="lab">它交来的对话</div><div class="card">${mine.length?mine.map(c=>row({t:c[0],s:c[2],go:'nop'})).join(''):'<div class="empty">还没有交来对话。</div>'}</div>
-  ${a.via==='USB'?'<div class="foot" style="padding-top:18px">经数据线连着的，拔线就断。</div>':`<div class="card" style="margin-top:22px">${row({t:'<span class="red">移除 '+a.n+'</span>',on:"S.ais.splice(cur,1);toast('已移除');goBack()"})}</div><div class="foot">移除后它立刻不能再用 Mika，交来的对话留着。</div>`}`}},
+  ${a.via==='USB'?'<div class="foot" style="padding-top:18px">经数据线连着的，拔线就断。</div>':`<div class="card" style="margin-top:22px">${row({t:'<span class="red">移除 '+a.n+'</span>',on:"S.ais.splice(cur,1);toast('已移除');goBack()"})}</div><div class="foot">移除后它立刻不能再用 Vexia Zovex，交来的对话留着。</div>`}`}},
 
-convs:{t:'和 Mika 的对话',lv:'第 2 层 · 对话',now:'接入的 AI 交给 Mika 的事',what:'和侧栏里是同一段，点开就接着聊；灰字写是哪个 AI 交来的。',
+convs:{t:'和 Vexia Zovex 的对话',lv:'第 2 层 · 对话',now:'接入的 AI 交给 Vexia Zovex 的事',what:'和侧栏里是同一段，点开就接着聊；灰字写是哪个 AI 交来的。',
  h:()=>`<div class="lab first">&nbsp;</div><div class="card">${CONVS.map(x=>row({t:x[0],s:x[1]+' · '+x[2],go:'nop'})).join('')}</div>`},
 
 add:{t:'接一个新的 AI',lv:'第 2 层 · 接一个新的',now:'先找到你的 AI，再照着编号做',what:'每块标题是产品名（找自己的 AI），下面一行灰字说怎么接，编号行一步一件事：左边做什么，中间是值，右边灰胶囊。',
@@ -216,7 +216,7 @@ gateway:{t:'自建网关',lv:'第 3 层 · 自建网关',now:'改用自建网关
 
 cli:{t:'命令行和 Skill',lv:'第 3 层 · 命令行和 Skill',now:'另一种入口，平时用不到',what:'一张卡两行：令牌带复制胶囊，文档带 ›；说明在卡片底下。',
  h:()=>`<div class="lab first">&nbsp;</div><div class="card">${row({t:'访问令牌',s:'<span class="mv">nkOZ4-…UCbM</span>',r:'<span class="pill" onclick="toast(\'已复制令牌\')">复制</span>'})}${row({t:'安装和命令文档',go:'nop'})}</div>
- <div class="foot">电脑上的 mika 命令直接给手机派任务、查状态、拿结果，适合脚本；加不了 MCP 但能跑命令的 Agent 装上 Skill 也能用。它不经前台、不进对话，能用 MCP 时优先用 MCP。</div>`},
+ <div class="foot">电脑上的 vexia_zovex 命令直接给手机派任务、查状态、拿结果，适合脚本；加不了 MCP 但能跑命令的 Agent 装上 Skill 也能用。它不经前台、不进对话，能用 MCP 时优先用 MCP。</div>`},
 
 
 nop:{t:'',lv:'',now:'（不在这次范围）',what:'这一页不变。',h:()=>`<div class="empty">这一页不在这次改动范围里。</div>`}

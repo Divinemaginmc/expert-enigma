@@ -35,7 +35,7 @@ body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;backgro
 .tag.show{opacity:1}
 .chip{position:absolute;right:16px;bottom:122px;z-index:6;font:inherit;font-size:13px;font-weight:500;height:30px;padding:0 14px;border-radius:15px;background:#1C1C1E;color:#fff;border:none;cursor:pointer;white-space:nowrap;transition:opacity .2s}
 .chip.hide{opacity:0;pointer-events:none}
-/* Mika 的触点 */
+/* Vexia Zovex 的触点 */
 .dot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:17px;background:rgba(255,255,255,.55);border:2.5px solid #1C1C1E;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:20;transition:left .42s cubic-bezier(.3,.7,.3,1),top .42s cubic-bezier(.3,.7,.3,1),opacity .25s;pointer-events:none;opacity:0}
 .dot.show{opacity:1}
 .dot.dim{opacity:.35}
@@ -52,7 +52,7 @@ body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;backgro
 .confirm button.p{background:#1C1C1E;color:#fff}
 /* 字幕：一行 */
 .cap{position:absolute;left:20px;right:110px;bottom:126px;height:22px;font-size:14px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1C1C1E;display:flex;align-items:center;gap:6px}
-.cap.mika{color:#5F6068}
+.cap.vexia_zovex{color:#5F6068}
 .cap .ld{width:6px;height:6px;border-radius:3px;background:#5F6068;flex:none;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
 .cap .caret{display:inline-block;width:1.5px;height:15px;background:#1C1C1E;margin-left:2px;vertical-align:-2px;animation:blink .8s infinite}
@@ -133,7 +133,7 @@ body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;backgro
 
 <div class="side">
   <h1>实时模式</h1>
-  <p>不加新模式。语音通话里一有手机任务，Mika 的虚拟屏就变成整页的舞台：看得见它点哪，说一句就能改，碰一下就接手。第一期仍在 Mika 自己的虚拟屏上做，不碰你正在用的屏。</p>
+  <p>不加新模式。语音通话里一有手机任务，Vexia Zovex 的虚拟屏就变成整页的舞台：看得见它点哪，说一句就能改，碰一下就接手。第一期仍在 Vexia Zovex 自己的虚拟屏上做，不碰你正在用的屏。</p>
   <div class="now" id="nowT"></div>
   <div class="what" id="nowD"></div>
   <div class="seg" id="seg"></div>
@@ -217,7 +217,7 @@ const w=async(id,ms)=>{await sleep(ms);guard(id)};
 /* 电平条 */
 const bars=$('#bars'); for(let i=0;i<34;i++) bars.appendChild(document.createElement('i'));
 let level='quiet';
-setInterval(()=>{[...bars.children].forEach((b,i)=>{const amp=level==='you'?24:level==='mika'?16:3;b.style.height=(4+Math.random()*amp*Math.sin(Math.PI*i/33))+'px'});bars.classList.toggle('mk',level==='mika')},120);
+setInterval(()=>{[...bars.children].forEach((b,i)=>{const amp=level==='you'?24:level==='vexia_zovex'?16:3;b.style.height=(4+Math.random()*amp*Math.sin(Math.PI*i/33))+'px'});bars.classList.toggle('mk',level==='vexia_zovex')},120);
 let sec=12; setInterval(()=>{sec++;$('#clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},1000);
 
 /* 虚拟屏 */
@@ -226,11 +226,11 @@ function mirror(){const c=vs.cloneNode(true);c.removeAttribute('id');c.querySele
 function at(sel){const r=$(sel).getBoundingClientRect(),b=vs.getBoundingClientRect();return[(r.left+r.width/2-b.left)/S,(r.top+r.height/2-b.top)/S]}
 function moveTo(x,y){dot.classList.add('show');dot.classList.remove('dim');dot.style.left=x+'px';dot.style.top=y+'px'}
 function ripple(x,y,user){const r=document.createElement('div');r.className='ring'+(user?' user':'');r.style.left=x+'px';r.style.top=y+'px';vs.appendChild(r);setTimeout(()=>r.remove(),520)}
-async function tap(id,sel,txt){if(txt)mika(txt);const[x,y]=at(sel);moveTo(x,y);await w(id,520);ripple(x,y);await w(id,260)}
+async function tap(id,sel,txt){if(txt)vexia_zovex(txt);const[x,y]=at(sel);moveTo(x,y);await w(id,520);ripple(x,y);await w(id,260)}
 
 /* 字幕与界面状态 */
 function you(t,caret){cap.className='cap';cap.innerHTML=t+(caret?'<span class="caret"></span>':'')}
-function mika(t){cap.className='cap mika';cap.innerHTML='<span class="ld"></span>'+t}
+function vexia_zovex(t){cap.className='cap vexia_zovex';cap.innerHTML='<span class="ld"></span>'+t}
 function setChip(t){if(!t){chip.classList.add('hide');return}chip.textContent=t;chip.classList.remove('hide')}
 function setTag(t){tag.textContent=t||'';tag.classList.toggle('show',!!t)}
 function frame(k){vwrap.classList.toggle('need',k==='need');vwrap.classList.toggle('mine',k==='mine')}
@@ -249,7 +249,7 @@ async function sayStream(id,text,speed=95){level='you';for(let i=1;i<=text.lengt
 const S_={
   listen:{t:'在听',d:'和现在的通话一样：中间的球、底部通话坞。还没有手机任务时，页面不出现屏幕。',async go(id){
     reset();showStage(false);$('#title').textContent='语音通话';level='quiet';cap.innerHTML='';}},
-  prewarm:{t:'边说边准备',d:'你还在说，Mika 已经从半句话里认出要用「外卖」，先在虚拟屏上打开它、读好屏。左上角写「边听边准备」。<br><br>半句话只做打开、读屏这类无害动作，不会替你点任何东西。',async go(id){
+  prewarm:{t:'边说边准备',d:'你还在说，Vexia Zovex 已经从半句话里认出要用「外卖」，先在虚拟屏上打开它、读好屏。左上角写「边听边准备」。<br><br>半句话只做打开、读屏这类无害动作，不会替你点任何东西。',async go(id){
     reset();showStage(true);$('#title').textContent='语音通话';setTag('边听边准备');
     const a='帮我在外卖上';await sayStream(id,a);
     screen('splash');
@@ -262,38 +262,38 @@ const S_={
     if(vs.dataset.cur!=='home'&&vs.dataset.cur!=='res'){reset();screen('home')}
     showStage(true);setTag();frame();setChip('停下');$('#title').textContent='点一杯生椰拿铁';
     if(vs.dataset.cur==='home'){
-      level='mika';mika('好，我来点');await w(id,900);level='quiet';
+      level='vexia_zovex';vexia_zovex('好，我来点');await w(id,900);level='quiet';
       await tap(id,'#search','点搜索框');$('#search').className='search focus';
-      mika('输入「生椰拿铁」');const q='生椰拿铁';$('#q').textContent='';$('#search').classList.add('typed');
+      vexia_zovex('输入「生椰拿铁」');const q='生椰拿铁';$('#q').textContent='';$('#search').classList.add('typed');
       for(let i=1;i<=q.length;i++){$('#q').textContent=q.slice(0,i);await w(id,140)}
       await tap(id,'#go','搜索');screen('res');await w(id,500);
     }
     if($('#sheet').style.display==='none'){await tap(id,'#pick','打开南门咖啡的生椰拿铁');$('#mask').style.display=$('#sheet').style.display='block';mirror()}
-    mika('选规格');await w(id,1200);
+    vexia_zovex('选规格');await w(id,1200);
     if(auto) return pick('steer');}},
-  steer:{t:'中途插话',d:'不用等它做完，直接说「要冰的，少糖」。字幕先显示你的话，Mika 马上按新要求改，在飞的那一步被打断，不用重来。<br><br>现在的插话机制本来就有，这里只是让它看得见。',async go(id){
+  steer:{t:'中途插话',d:'不用等它做完，直接说「要冰的，少糖」。字幕先显示你的话，Vexia Zovex 马上按新要求改，在飞的那一步被打断，不用重来。<br><br>现在的插话机制本来就有，这里只是让它看得见。',async go(id){
     if(vs.dataset.cur!=='res'||$('#sheet').style.display==='none'){reset();screen('res');$('#mask').style.display=$('#sheet').style.display='block'}
     showStage(true);setTag();frame();setChip('停下');$('#title').textContent='点一杯生椰拿铁';
     await sayStream(id,'要冰的，少糖',120);level='quiet';await w(id,400);
-    level='mika';mika('好，冰的、少糖');await w(id,800);level='quiet';
+    level='vexia_zovex';vexia_zovex('好，冰的、少糖');await w(id,800);level='quiet';
     await tap(id,'#ice','选「冰」');$('#hot').classList.remove('sel');$('#ice').classList.add('sel');
     await tap(id,'#s1','选「少糖」');$('#s0').classList.remove('sel');$('#s1').classList.add('sel');
     await tap(id,'#addc','加入购物车');$('#sheet').style.display=$('#mask').style.display='none';$('#cartbar').classList.add('show');mirror();
     await tap(id,'#ck','去结算');screen('order');await w(id,700);
     if(auto) return pick('confirm');}},
-  confirm:{t:'要你确认',d:'到了付款这一步，舞台换成现在「需要你」的橙色光圈，确认卡盖在屏幕下半，Mika 也会说一句「要下单吗」。<br><br>用的是现有的确认机制，付款照旧交给你自己点。',async go(id){
+  confirm:{t:'要你确认',d:'到了付款这一步，舞台换成现在「需要你」的橙色光圈，确认卡盖在屏幕下半，Vexia Zovex 也会说一句「要下单吗」。<br><br>用的是现有的确认机制，付款照旧交给你自己点。',async go(id){
     if(vs.dataset.cur!=='order'){reset();screen('order')}
     showStage(true);setTag('等你确认');setChip();$('#title').textContent='点一杯生椰拿铁';
     const[x,y]=at('#submit');moveTo(x,y);dot.classList.add('dim');
-    frame('need');level='mika';mika('要下单吗？合计 18.9');await w(id,1400);level='quiet';
+    frame('need');level='vexia_zovex';vexia_zovex('要下单吗？合计 18.9');await w(id,1400);level='quiet';
     $('#confirm').classList.add('show');}},
-  mine:{t:'你接手',d:'在舞台上碰一下，Mika 立刻停手（正在按的那一下做完为止），触点消失，边框变黑，左上角写「你在操作」。你直接在画面上点就是在操作那块屏。<br><br>点「交还 Mika」，它先重读屏幕，看你改了什么再接着做。',async go(id){
+  mine:{t:'你接手',d:'在舞台上碰一下，Vexia Zovex 立刻停手（正在按的那一下做完为止），触点消失，边框变黑，左上角写「你在操作」。你直接在画面上点就是在操作那块屏。<br><br>点「交还 Vexia Zovex」，它先重读屏幕，看你改了什么再接着做。',async go(id){
     if(vs.dataset.cur==='launcher'){screen('res')}
     showStage(true);$('#confirm').classList.remove('show');dot.classList.remove('show');
-    frame('mine');setTag('你在操作');setChip('交还 Mika');level='quiet';you('你在操作，Mika 等着');}},
+    frame('mine');setTag('你在操作');setChip('交还 Vexia Zovex');level='quiet';you('你在操作，Vexia Zovex 等着');}},
   paused:{t:'停下',d:'按「停下」或说「停 / 等一下」，本地直接停，不等模型回话。触点变淡、停在原处，屏幕保持原样。<br><br>按「继续」或说「继续」接着做。',async go(id){
     showStage(true);if(vs.dataset.cur==='launcher')screen('home');
-    $('#confirm').classList.remove('show');dot.classList.add('dim');frame();setTag('已停下');setChip('继续');level='quiet';mika('停下了，说「继续」接着做');}},
+    $('#confirm').classList.remove('show');dot.classList.add('dim');frame();setTag('已停下');setChip('继续');level='quiet';vexia_zovex('停下了，说「继续」接着做');}},
   old:{t:'现在的样子',d:'现在通话里有任务时：对话流里一张任务卡，点「看屏幕」才出一块 260dp 的小画面，看不到点在哪，插话、接手都要回到聊天里。',async go(id){}},
 };
 
@@ -321,12 +321,12 @@ vs.addEventListener('click',e=>{
   if(['act','steer','prewarm','paused'].includes(state)){auto=false;ripple(x,y,true);pick('mine')}
 });
 chip.onclick=()=>{auto=false;
-  if(state==='mine'||state==='paused'){const n=nextFromScreen();run++;const id=run;level='mika';mika(state==='mine'?'我先看看你改了什么':'继续');setChip();
+  if(state==='mine'||state==='paused'){const n=nextFromScreen();run++;const id=run;level='vexia_zovex';vexia_zovex(state==='mine'?'我先看看你改了什么':'继续');setChip();
     sleep(1100).then(()=>{if(id===run)pick(n)});}
   else pick('paused');
 };
 $('#cYes').onclick=()=>{auto=false;pick('mine');setTag('轮到你付款');you('轮到你点「提交订单」付款')};
-$('#cNo').onclick=()=>{auto=false;pick('paused');mika('好，先不下单，东西留在购物车')};
+$('#cNo').onclick=()=>{auto=false;pick('paused');vexia_zovex('好，先不下单，东西留在购物车')};
 
 reset();pick('listen');
 </script></body></html>

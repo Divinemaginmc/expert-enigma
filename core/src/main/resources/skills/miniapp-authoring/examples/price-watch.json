@@ -3,7 +3,7 @@
     "schema": 1,
     "name": "价格盯梢",
     "description": "盯几件商品的价格，定时去看现价，画出价格走势",
-    "forMika": "用户想盯某件商品降价时用「加商品」；问价格走势时查 prices；去看现价后用「记价格」。金额单位是元。",
+    "forVexiaZovex": "用户想盯某件商品降价时用「加商品」；问价格走势时查 prices；去看现价后用「记价格」。金额单位是元。",
     "tables": {
       "products": {
         "columns": {
@@ -42,7 +42,7 @@
       },
       "check_now": {
         "title": "现在去看",
-        "kind": "ask_mika",
+        "kind": "ask_vexia_zovex",
         "goal": "逐个打开 products 表里每件商品的 url，看现在的价格，用 miniapp_run 调 record_price 记下（product 填商品的 _id，price 填元）"
       }
     },
@@ -61,7 +61,7 @@
   "files": [
     {
       "path": "ui/index.html",
-      "content": "<!doctype html>\n<html lang=\"zh\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>价格盯梢</title>\n  <link rel=\"stylesheet\" href=\"https://lib.mika.local/1/mika-ui.css\">\n  <script src=\"https://lib.mika.local/1/mika-ui.js\"></script>\n</head>\n<body>\n  <mika-form table=\"products\" action=\"add_product\" fields=\"name,url,target\"></mika-form>\n  <mika-ask action=\"check_now\" params=\"{}\"></mika-ask>\n  <mika-list delete=\"remove_product\" item=\"{{name}} · {{price}}{{target}}\"\n    query=\"SELECT p._id, p._source, p.name, CASE WHEN p.target IS NULL THEN '' ELSE ' · 想等到 ' || printf('%.2f', p.target / 100.0) || ' 元' END AS target, coalesce((SELECT '现价 ' || printf('%.2f', q.price / 100.0) || ' 元' FROM prices q WHERE q.product = p._id ORDER BY q.at DESC LIMIT 1), '还没看过价格') AS price FROM products p ORDER BY p._id\"></mika-list>\n  <h3>最近加的商品的价格走势</h3>\n  <mika-chart kind=\"line\" x=\"at\" y=\"price\"\n    query=\"SELECT at, price / 100.0 AS price FROM prices WHERE product = (SELECT max(_id) FROM products) ORDER BY at\"></mika-chart>\n  <h3>各商品记到的最低价</h3>\n  <mika-chart kind=\"bar\" x=\"name\" y=\"low\"\n    query=\"SELECT p.name, min(q.price) / 100.0 AS low FROM prices q JOIN products p ON p._id = q.product GROUP BY q.product ORDER BY p._id\"></mika-chart>\n</body>\n</html>\n"
+      "content": "<!doctype html>\n<html lang=\"zh\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>价格盯梢</title>\n  <link rel=\"stylesheet\" href=\"https://lib.vexia_zovex.local/1/vexia_zovex-ui.css\">\n  <script src=\"https://lib.vexia_zovex.local/1/vexia_zovex-ui.js\"></script>\n</head>\n<body>\n  <vexia_zovex-form table=\"products\" action=\"add_product\" fields=\"name,url,target\"></vexia_zovex-form>\n  <vexia_zovex-ask action=\"check_now\" params=\"{}\"></vexia_zovex-ask>\n  <vexia_zovex-list delete=\"remove_product\" item=\"{{name}} · {{price}}{{target}}\"\n    query=\"SELECT p._id, p._source, p.name, CASE WHEN p.target IS NULL THEN '' ELSE ' · 想等到 ' || printf('%.2f', p.target / 100.0) || ' 元' END AS target, coalesce((SELECT '现价 ' || printf('%.2f', q.price / 100.0) || ' 元' FROM prices q WHERE q.product = p._id ORDER BY q.at DESC LIMIT 1), '还没看过价格') AS price FROM products p ORDER BY p._id\"></vexia_zovex-list>\n  <h3>最近加的商品的价格走势</h3>\n  <vexia_zovex-chart kind=\"line\" x=\"at\" y=\"price\"\n    query=\"SELECT at, price / 100.0 AS price FROM prices WHERE product = (SELECT max(_id) FROM products) ORDER BY at\"></vexia_zovex-chart>\n  <h3>各商品记到的最低价</h3>\n  <vexia_zovex-chart kind=\"bar\" x=\"name\" y=\"low\"\n    query=\"SELECT p.name, min(q.price) / 100.0 AS low FROM prices q JOIN products p ON p._id = q.product GROUP BY q.product ORDER BY p._id\"></vexia_zovex-chart>\n</body>\n</html>\n"
     }
   ],
   "note": "新建价格盯梢"
