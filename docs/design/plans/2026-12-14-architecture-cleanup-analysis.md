@@ -1,950 +1,950 @@
-# Vexia Zovex 全面梳理：架构、清理与补丁式实现（2026-12-14）
+# Vexia Zovex full review: architecture, cleanup, and patch-style implementations (2026-12-14)
 
-基于提交 `6d5885c9a`（0.1.61）。这份文档是给后续动手的人和 Agent 用的工作底稿：每条有编号、位置、证据、改法、风险和把握，可以按编号单独领走。
+Based on commit `6d5885c9a` (0.1.61). This document is a working brief for the people and agents who pick up the work later: every item has an id, a location, evidence, a fix, a risk, and a confidence, and can be claimed individually by id.
 
-## 0. 怎么用这份文档
+## 0. How to use this document
 
-### 范围和三条硬约束
+### Scope and three hard constraints
 
-这一轮只做优化，三条约束贯穿所有条目：
+This round is optimization only; three constraints run through every item:
 
-- **不加新功能。**
-- **不改页面 UI**：Compose 页面的外观和交互不动。页面文件里混着的业务逻辑、重复状态、没人用的 Composable 可以动。
-- **不改对外行为**：工具名与参数、CLI 命令、MCP 协议、中继协议、盘上数据格式的可读性、拦截与放行的范围都不变。
+- **No new features.**
+- **No page UI changes**: the appearance and interaction of Compose pages stay as they are. Business logic mixed into page files, duplicated state, and unused Composables can be changed.
+- **No external behavior changes**: tool names and arguments, CLI commands, the MCP protocol, the relay protocol, the readability of on-disk data formats, and the scope of what is blocked or allowed all stay the same.
 
-有些条目价值高但会碰第三条，已单独标「碰对外行为」，放在第四批，需要维护者先拍板，不能自行动手。
+Some items are high-value but touch the third constraint; they're marked "touches external behavior" and placed in batch four, needing the maintainer's sign-off first — don't act on them alone.
 
-### 方法和可信度
+### Method and confidence
 
-全仓库约 30 万行生产代码，分 8 个区域只读审查（核心主循环、模型与服务商、能力层与设备适配、App 主干、语音与电话、渠道与 MCP、学习与小应用、全仓库横向扫描）。没有跑构建和测试，没有上真机。
+The repository is roughly 300,000 lines of production code, reviewed read-only in eight areas (core main loop, models and providers, capability layer and device adaptation, app trunk, voice and calls, channels and MCP, learning and mini apps, repository-wide cross-cutting scan). No builds or tests were run, and nothing was tried on a device.
 
-「没人调用」的结论来自对 app、core 的 main / test / androidTest、清单、资源 xml、companions、tools 的整词检索，没有做编译验证。动手删之前请再 grep 一次，删完跑 `tools/check.sh` 对应的段。
+"Nobody calls it" conclusions come from whole-word searches across app, core's main / test / androidTest, manifests, resource xml, companions, and tools, without compile verification. Grep once more before deleting, and run the matching section of `tools/check.sh` afterwards.
 
-每条的「把握」：高 = 证据确凿；中 = 现状确凿、改法或影响面有不确定；低 = 只是线索。标「已复核」的是汇总时又独立核对过一遍的。标「未核实」的部分动手前必须先查清。
+Each item's "confidence": high = the evidence is conclusive; medium = the current state is conclusive but the fix or its blast radius is uncertain; low = a lead only. "Re-checked" means independently verified again during consolidation. Anything marked "unverified" must be clarified before acting.
 
-### 路径缩写
+### Path abbreviations
 
 - `A/` = `app/src/main/java/com/wangzan101/vexia_zovex/`
 - `C/` = `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/`
 
-行号以 `6d5885c9a` 为准，之后会漂，按符号名找。
+Line numbers are as of `6d5885c9a` and will drift; find by symbol name.
 
-### 动手时遵守的项目规则
+### Project rules to follow while working
 
-- 修一类问题，不为个案打补丁。每条的「同因」列出了同一原因的其他路径，要一并覆盖；测试钉住通用规则，不只测报告里那个案例。
-- 汇报时写明：根本原因是什么，这次还覆盖了哪些路径。
-- 不顺手加防御代码、校验和兜底。
-- 品牌适配统一走设备档案 `C/device/DeviceProfile.kt`，认不出的机型退回 AOSP 通用做法。
-- 清单里登记的组件全名不能改；`a11y/`、`assist/`、`sandbox/`、`shell/`、`setup/` 这几个小包是为此保留的入口，不算遗留。
-- 不设文件行数上限，只有职责真的混杂才拆。
+- Fix a class of problem, never patch a single case. Each item's "same cause" lists other paths with the same cause that must be covered together; tests pin the general rule, not just the case in the report.
+- In reports state: what the root cause is, and which other paths this change also covered.
+- Don't casually add defensive code, validations, or fallbacks.
+- Brand adaptation goes only through the device profile `C/device/DeviceProfile.kt`, with unrecognized models falling back to generic AOSP behavior.
+- Component full names registered in the manifest must not change; the small packages `a11y/`, `assist/`, `sandbox/`, `shell/`, and `setup/` are entry points kept for that reason, not leftovers.
+- No file line caps; split only when responsibilities are genuinely mixed.
 
-### 与 12-07 那份分析的关系
+### Relationship to the 12-07 analysis
 
-[`2026-12-07-project-optimization-analysis.md`](2026-12-07-project-optimization-analysis.md) 侧重功能缺口（发布包、模型失败路径、机型适配、可诊断性），这份侧重架构、清理和补丁式实现，两份互补。那份里点名而至今没处理的两项（`CircuitBreaker`、收尾核查路径）已并入本文的 CLEAN-2、CLEAN-6。
+[`2026-12-07-project-optimization-analysis.md`](2026-12-07-project-optimization-analysis.md) focuses on feature gaps (release artifacts, model failure paths, device adaptation, diagnosability), while this one focuses on architecture, cleanup, and patch-style implementations; the two complement each other. The two items named there but still unhandled (`CircuitBreaker`, the wrap-up verification path) have been folded into CLEAN-2 and CLEAN-6 here.
 
-## 进度（2026-12-14 更新）
+## Progress (updated 2026-12-14)
 
-第一批和第二批（含 2-E、2-F）已做完，提交在 main。下面的条目正文保留原样作为记录；领活时以这一节为准，已完成的不要再做。
+Batches one and two (including 2-E and 2-F) are done, committed on main. The item bodies below are kept as-is as a record; when claiming work, follow this section, and don't redo what's finished.
 
-### 已完成
+### Done
 
-| 条目 | 提交 | 说明 |
+| Item | Commit | Notes |
 |---|---|---|
-| BUG-1、ARCH-10 | `0d1fd3b43` | 偏好密文登记支持「JSON 映射」形状，登记出图/视频 Key；`BackupPrefs.encryptedKeys` 成为唯一登记表，`PlainData`、`ENCRYPTED_FILES` 从它派生；测试改成核对「每个用 cipher 写偏好的键都已登记」和两份备份 xml 一致；删掉没有写入方的 web_fetch 登记。系统备份 xml 没有从登记表生成，只加了核对测试 |
-| BUG-2、ARCH-11、CLEAN-8 | `a4c1e0d2c` | 守卫码收成 `GuardCode` 枚举（wire 值不变），`StopRules.guard` 穷尽匹配；`same_state`、`state_cycle` 新给一句「反复回到同样几个界面」；`repeating_action` 及周边（含永远为空的 `beforeAction` 和守卫提醒即停）删掉；插话协调用的三个 State 名收成常量 |
-| CLEAN-3 | `a4c1e0d2c` | 任务级 Token 预算整条链删掉；`TaskStarted.tokenBudget` 留着读旧记录，主动能力的每日预算不动 |
-| PATCH-1 | `a4c1e0d2c` | 数字键盘只按结构认，见下面「行为变化」 |
-| PATCH-2 | `a4c1e0d2c` | 回放改由 `RunSpec.replay` 决定，评测强制网页渠道时经 `EvalHooks.skipReplay` 关掉；7 道只在目标里写了「用网页」的评测题补上 `channel` |
-| PATCH-11 | `33a8e1887`、`9ffad9b93` | 三处改走 `DeviceProfiles`；`RepoRulesTest.vendorBuildFieldsOnlyReadThroughDeviceProfiles` 守住；启动时后台预读设备档案 |
-| PATCH-12 | `ddc483130` | `core/run/ChannelPairing.kt`；顺带删了四个渠道 Runtime 的无用 import |
-| CLEAN-4 | `5ee2db017` | `ShellTransport` 整个删掉，引擎收成实际在走的一条 |
-| CLEAN-6 | `43b43b39d`、`a4c1e0d2c`、`9f5c17a69` | `ComponentLib.kt` 未动（待定） |
-| CLEAN-7、ARCH-33 | `f0c77909a`、`9ffad9b93` | `persona` 未动（待定）；关动画只留「还原」一侧 |
+| BUG-1, ARCH-10 | `0d1fd3b43` | Preference-ciphertext registration supports the "JSON map" shape, registering image/video keys; `BackupPrefs.encryptedKeys` became the single registry, with `PlainData` and `ENCRYPTED_FILES` derived from it; tests check "every preference key written with a cipher is registered" and that the two backup xml files agree; the writerless web_fetch registration was deleted. The system backup xml isn't generated from the registry — only a consistency test was added |
+| BUG-2, ARCH-11, CLEAN-8 | `a4c1e0d2c` | Guard codes collapsed into the `GuardCode` enum (wire values unchanged), `StopRules.guard` exhaustively matched; `same_state` and `state_cycle` now get the line "keeps returning to the same few screens"; `repeating_action` and its surroundings (including the always-empty `beforeAction` and the stop-on-guard-hint) deleted; three State names used for steer coordination collapsed into constants |
+| CLEAN-3 | `a4c1e0d2c` | The whole per-task token budget chain deleted; `TaskStarted.tokenBudget` kept for reading old records, the proactive capability's daily budget untouched |
+| PATCH-1 | `a4c1e0d2c` | Numeric keypads recognized structurally only, see "behavior changes" below |
+| PATCH-2 | `a4c1e0d2c` | Replay now decided by `RunSpec.replay`, disabled via `EvalHooks.skipReplay` when evals force the web channel; 7 eval tasks that only mentioned "use the web" in their goal got a `channel` |
+| PATCH-11 | `33a8e1887`, `9ffad9b93` | Three sites moved to `DeviceProfiles`; guarded by `RepoRulesTest.vendorBuildFieldsOnlyReadThroughDeviceProfiles`; device profiles pre-read in the background at startup |
+| PATCH-12 | `ddc483130` | `core/run/ChannelPairing.kt`; four channels' runtimes lost unused imports along the way |
+| CLEAN-4 | `5ee2db017` | `ShellTransport` deleted outright, the engine collapsed to the one path actually taken |
+| CLEAN-6 | `43b43b39d`, `a4c1e0d2c`, `9f5c17a69` | `ComponentLib.kt` untouched (pending) |
+| CLEAN-7, ARCH-33 | `f0c77909a`, `9ffad9b93` | `persona` untouched (pending); only the "restore" side of animation-off survives |
 | CLEAN-9 | `c34b3ab83` | |
-| CLEAN-10 | `251f2cd0a` | `voice-input.md` 同步改成现状 |
+| CLEAN-10 | `251f2cd0a` | `voice-input.md` updated to match reality |
 | CLEAN-11 | `f1ea06113` | |
 | CLEAN-12 | `9f5c17a69` | |
-| CLEAN-13 | `43b43b39d`、`064160edf`、`5e2e07b0b` | 没删：`MemoryRuntime.wipeAll`（评测跑器在用）、`ToolDispatcher.execute` 的 `pass`（只有执行入口能调的凭证）、`MiniAppIndex.render` 的 `bound`（要连 ContextBuilder 一起改）、`CallAudioPreflight`（待定） |
-| CLEAN-14 | `064160edf` | 删了 29 个 key（清单 23 个加删代码后变死的 6 个）和 39 个空文件 |
-| CLEAN-15 | 最后一次提交 | lint 基线 379 条 → 333 条 |
-| CLEAN-16 | `ea1aa5383` | GitHub noreply 地址保留 |
-| CLEAN-18（失效引用、插件示例、署名） | `ea1aa5383` | 一次性文档和 plans 的去留未动（待定）；calls/ 下带上游版本号的注释是移植出处，保留 |
-| CLEAN-19 | `ea1aa5383` | 14 个移到 `openspec/changes/archive/2026-12-14-*`；`feat-screen-map` 留在原处 |
-| PATCH-13 | `153d0d920` | 客户端只认终态和要人处理两个集合，其余按进行中；`RemoteCliContractTest` 钉住 `RemoteStatus` 全集并核对 CLI、飞书；CLI 的 api_version 判断收成 `speaks_api`，`pyproject.toml` 版本号读 `vexia_zovex_cli.VERSION` |
-| PATCH-14 | `2018d878a`、`ee14c5e13` | `build_catalog.py --check` 进 CI；`build_logos.py --check` 要联网拉 unpkg，没放进 CI |
-| ARCH-26 | `f47bf35b2` | HTTP 客户端走 `mcpHandshake`，版本常量在 `McpProtocol.kt`；手机工具挪进 `core/remote`（`DeviceTools` 等、`RemoteTool`、`RemoteToolError`），remote 经 `ProtocolEndpoint` 接口，`PackageDependencyTest.remoteDoesNotKnowMcp` 守着 |
-| ARCH-31 | `6984eb60e` | 导出契约的无读者字段删掉，格式→后端就是 `ExportProcessor` 里一张表；`ExportWarning.Code` 枚举，`ExportLabels.line/time` 在 core 共用 |
-| ARCH-9 | `f339b09a7` | `RunRecordStore`，Vexia ZovexApp 持有一份，静态 `dirStates` 改成实例字段 |
-| ARCH-13 | `ce1ae6c3f` | `media/ChatMedia`、`chat/ChatAssembly`、`StartupChores`（清单形式，各条仍各自 launch） |
-| CLEAN-22 | `50b7c66aa`、`efb32047d` | 设备信息走 `DeviceIdentity` / `DeviceProfiles.identity`；按对话找任务改用 `TaskCenterState.run`；pocket 三个 Java 改 Kotlin；下载文件名只留 `WebDownloads.cleanName`；`SystemPackages.SYSTEM_UI`。`ON_PHONE_NOTE` 合并碰对外文案，没做 |
-| PATCH-17 | `e4636e499` | 收尾改等运行流（口径仍是 `hasActiveRuns`）；`AutomaticUpdates` 的下载器没有状态流，保留轮询 |
-| ARCH-29 | `1c6fbdf3d` | 文案挪进 cap、按组件名开主界面、无障碍事件订阅分发、沙箱不再认 chat 类型；`PackageDependencyTest.appCapabilitiesDoNotKnowFeatures` 守着 |
-| ARCH-32 | `525c535a1` | `core/model/Pcm16.kt`：WAV 头、解码、音量（刻度作参数）；重采样和分句算法不同，只搬到一处不合并 |
-| CLEAN-20 | `dccfb881a` | `Log.w/e` 全换 `VexiaZovexLog`，`diag/LogRuleTest` 守着 |
-
-### 行为变化（需要维护者知道）
-
-- **PATCH-1 数字键盘**：豁免条件是「完整十键盘 + 上方有正在编辑的数 + 不在付款页 + 屏上没有别的不可逆控件」。「正在编辑的数」除了获得焦点或可编辑的输入框，还算「自己画的框里显示着数字」，因为原 PR #256 的真机数据里价格字段既不可编辑也没焦点。要收紧就删 `NumericKeypadEditing.editingNumber` 里的 `name.any(isDigit)`。
-- **PATCH-2 回放**：真实用户说「用网页……」现在也会先匹配学过的路线。
-- **BUG-2 新文案**：`task_fail_guard_circling`「反复回到同样几个界面，一直没有新进展」，13 种语言都有；`GuardWhy.Other` 和它的文案删掉。
-
-- **下载文件名**（CLEAN-22）：浏览器下载名上限由 100 字变 80 字并去掉不可见字符；Agent 下载名里的 `:*?"<>|` 换成下划线。
-- **WAV 解码**（ARCH-32）：块长度极大的坏文件现在返回 null，不再抛越界异常。
-- **启动清理**（ARCH-13）：原来 onCreate 后段才 launch 的清理现在和第一块一起 launch，开始得早一点。
-
-### 做的过程中新发现的（没动手）
-
-- `ActionOutcome.before`（及 `Refused`、`Ran`、`Cancelled` 的同名字段、`Refusals.content` 的 `before` 参数、`BatchRunner` 和 `AgentLoop` 对它的判断）在去掉 `beforeAction` 后永远为空，`ActionExecutor.aimed` 里留着 `val before = emptyList<GuardVerdict>()`。
-- `ConfirmDecision`、`ActionExecutor`、`AgentLoop` 的 `autonomous` 参数生产里没人传 true。
-- 只剩测试在用：`ProactiveBudget.limitOf`、`RealtimeSelectionController.callFollows`、`WebLogin.logout(host)`（只剩 androidTest）。
-- 生产里只走默认值：`TaskTools(sandboxBudgetMs)`、`DeviceWorkspaceImports` / `AndroidDeviceFiles` 的 `limits`、`AndroidSandbox` 的 `workspaceMax`、`VoiceCatalogStore.markVerification` 的 `scope`（关系到存盘格式）。
-- `AnimationHold` 的还原一侧和 `releaseAnimations` 只对上一版本关过动画的手机有用，过一个版本可以删。
-- `feature_flags.xml` 和 `web_search.xml` 里有 Keystore 密文，但没被系统备份排除，会以解不开的密文随云备份和换机迁移带走；这两个文件里还有普通设置，不能整份排除。
-- `CallSettings` 的 `volc_credentials_v1` 只剩读旧数据的路径，按 CLEAN-23 保留了备份登记。
-- 关于页的 `licenses_note_calls`（13 种语言）还写着「实时语音经火山引擎」，是界面文字，这轮没改。
-- `app/.../chat/ConversationStore.kt` 的 `persona` / `setPersona` 在 `docs/dev/persona.md` 里注明「已不再使用」，没核查。
-- `docs/dev/roadmap.md:58` 的「网页任务不进经验回放」与 PATCH-2 之后的现状不符。
-
-- 同类「有状态却轮询」还有 `task/RunPhoneStage.kt` 的 `while (otherRunHasDisplay) delay(...)`、`selfcheck/AndroidSelfCheck.kt` 的 `taskBusy()`。
-- 还各有一套文件名清洗：`cap/sandbox/Attachments.safeName`、`channel/ChannelImages.safeName`。
-- `AndroidSandbox.workspaceEnv`、`NotificationData`、`ScreenAccessibility` 的访问名单过滤经 `(applicationContext as VexiaZovexApp)` 取业务对象，包级规则拦不住，要在装配层改成注入。
-- `CallRecorder` 里第三个重采样器、`TtsModel.finalizeStreamingWavHeader` 自己的找块循环没并进 `Pcm16`（算法或停止条件不同）。
-- 网关控制台把 `statusClass` 也用在对话轮次上，轮次状态（succeeded、unverified）不在映射里，一直没颜色。
-- `ExportLabels` 的 `answer`、`screens` 没人读，删要连带 13 种语言的字符串。
-- `cap/phonedata/DeviceData.kt` 的机型拼法和 `DeviceIdentity.modelName` 不一致，是工具输出，没动。
-
-### 真机回归（2026-12-15，荣耀 Android 14，Vexia Zovex Dev）
-
-- 挑了和这三批改动相关的 34 个真机测试类（任务、静音、确认、接管、报告与时间线、导出、开关、自检、无障碍、沙箱、朗读、对话页、小窗、浏览器、备份对话框、配对页、渠道收图），187 条里 12 条失败；在改动前的 `70e20870f` 上跑同样几组，失败的就是这 12 条、原因一样，都是原来就有的：`TaskServiceTest` 的 `scheduledPartialOutcomeKeepsOneShotPlan`、`stopLeavesASummaryAsTheAnswer`，`CancelLeakDeviceTest.quickCancelLeavesNoDisplay`，`TakeoverTest.handOverMovesToMainAndBack`，`TaskReportScreenTest` 三条，`RunTimelineDeviceTest.opensFromTaskCard`，`ChatScreenDeviceTest` 四条。
-- 手动跑了一个真实任务：冷启动、手机助手交接、在副屏打开设置、停下来问问题、停止、运行过程页都正常。
-- 看到的体验问题（不是这轮改的）：任务在「要你回答」时，从对话框发的话被前台当成新任务派出去，原任务还停在等回答。
-
-### 还没做的
-
-第三、四批（第 6 节）和第 7 节的待定事项都没动。
-
-## 1. 总体判断
-
-底子比 2300 多次提交的体量干净，以下几块不用投入：
-
-- 唯一执行入口成立：`ActionPass()` 全仓库只在 `C/action/ActionExecutor.kt:69` 构造。
-- 主干（agent、run、tool、action、safety 等）没有品牌名、包名、模型名硬编码；按工具名判断的只有 `C/eval/RunFacts.kt:86` 一处。
-- 对话协议适配器（`OpenAiCompatModel`、`AnthropicModel`、`GeminiModel`、`ResponsesModel`）没有按模型名或服务商名写的特例，差异都走 `Capabilities`、`ListedModel` 和预设。
-- 远程这半边收口得好：局域网、USB、中继都进同一个 `RemoteEndpoints.handle`，HTTP 与 MCP 共用 `RemoteTaskService` 和 `PhoneTools`。
-- 语音识别和朗读都走 `VoiceAdapterRegistry`，各家适配器没有复制粘贴；WebSocket 只有 3 处。
-- 用户浏览器复用 `cap/web` 的 `WebTab`、`WebSites`、`PageScript`，没有重复的 WebView 封装。
-- 读屏和手机动作里没有针对个别 App 包名的特例。
-- 原子写已统一到 `C/workspace/AtomicFiles.kt`。
-- 5058 个字符串 key 只有 23 个没人用；drawable、assets、xml 没有孤儿；生产代码里 TODO、FIXME、注释掉的代码块都是 0；35 个依赖全部有 import。
-- 没有真密钥；`*.jks`、`local.properties`、`.env`、根目录 `build/` 都没被跟踪。
-- 内置知识（App、站点）没有品牌专属内容或写死坐标。
-
-债集中在三类：
-
-1. **大改之后没收尾的双路径**：服务商表盖在旧登记上、语音旧配置与语音目录并行、单任务模型与并行任务并行、渠道两代实现。
-2. **功能下线后留下的逻辑和测试**：主动学习的管理操作、收尾核查、任务 Token 预算、通道选择、写死的开关。
-3. **按语言或个案叠起来的词表和特例**：不可逆判定、记忆意图、敏感词、通知拆分、设置页文字、按模型名猜能力。
-
-## 2. 现在就错的缺陷（BUG）
-
-这两条不是清理，建议最先修。
-
-### BUG-1 出图、视频服务的 Key 备份后换机解不开
-
-- **位置**：`A/backup/BackupPrefs.kt:42-80`；`A/settings/MediaServiceKeys.kt:15-39`；`A/settings/ImageModelSettings.kt:174`；`A/settings/VideoSettings.kt:129`。
-- **证据**（已复核）：`image_service_keys`、`video_service_keys` 存在 `feature_flags.xml`，值是「服务 id → Keystore 密文」的 JSON。`BackupPrefs.encryptedKeys` 里 `feature_flags.xml` 只登记了两项语音键，所以这两项以密文原样进备份包，换机后解不开。`BackupAliasRegistryTest` 只核对别名是否登记，这两项用的别名 `vexia_zovex-provider-keys` 因 provider-keys.json 已登记，测试照过。
-- **根本原因**：加密的 prefs 键靠手工登记，测试只核对别名不核对键。
-- **改法**：让存储自己声明「哪个 prefs 键是密文、什么形状（整值，或 JSON 映射里每个值）」，备份从声明汇总；测试改成核对「每个用 cipher 写 prefs 的键都已登记」。现有登记只支持整值（`Exact`、`Prefix`），要加一种「JSON 映射」形状。
-- **同因**：`BackupPrefs.kt:51-53` 的 `web_fetch.xml` / `vexia_zovex-web-fetch-key` 在主代码里已没有任何写入方，是过时登记，一并删。与 ARCH-10 是同一件事的两半，可以合做。
-- **风险**：中，会改恢复后的结果（修正方向）。**把握**：高。
-
-### BUG-2 两种守卫叫停落到「其他」，没有对应文案
-
-- **位置**：`C/agent/StopRules.kt:48-58`；`C/safety/guard/OperationGuards.kt:203,211`。
-- **证据**（已复核）：守卫实际发 `no_progress`、`same_state`、`state_cycle`、`no_new_state`、`read_loop`、`too_many_failures`、`sandbox_loop`。`StopRules.guard` 的 `when` 没有 `same_state`、`state_cycle` 分支（也没有 `no_new_state`），落到 `GuardWhy.Other`。
-- **根本原因**：守卫码是裸字符串，发出方和映射方各写各的，见 ARCH-11。
-- **改法**：随 ARCH-11 把守卫码改成带 wire 名的枚举，`when` 变成穷尽匹配。
-- **风险**：小，会改这几种失败的文案。**把握**：高。
-
-## 3. 架构与设计（ARCH）
+| CLEAN-13 | `43b43b39d`, `064160edf`, `5e2e07b0b` | Not deleted: `MemoryRuntime.wipeAll` (used by the eval runner), the `pass` in `ToolDispatcher.execute` (credential only obtainable at the execution entry), `MiniAppIndex.render`'s `bound` (needs a ContextBuilder change too), `CallAudioPreflight` (pending) |
+| CLEAN-14 | `064160edf` | Deleted 29 keys (23 from the list plus 6 that died with the code) and 39 empty files |
+| CLEAN-15 | last commit | Lint baseline 379 → 333 entries |
+| CLEAN-16 | `ea1aa5383` | The GitHub noreply address kept |
+| CLEAN-18 (stale references, plugin examples, attribution) | `ea1aa5383` | Whether one-off docs and plans stay is pending; the comments under calls/ carrying upstream version numbers are porting provenance and stay |
+| CLEAN-19 | `ea1aa5383` | 14 moved to `openspec/changes/archive/2026-12-14-*`; `feat-screen-map` left in place |
+| PATCH-13 | `153d0d920` | Clients recognize only the terminal and needs-a-human sets, everything else counting as in progress; `RemoteCliContractTest` pins the full `RemoteStatus` set and checks the CLI and Feishu; the CLI's api_version check collapsed into `speaks_api`, and `pyproject.toml`'s version reads `vexia_zovex_cli.VERSION` |
+| PATCH-14 | `2018d878a`, `ee14c5e13` | `build_catalog.py --check` is in CI; `build_logos.py --check` needs the network for unpkg, so it wasn't added |
+| ARCH-26 | `f47bf35b2` | The HTTP client goes through `mcpHandshake`, the version constant in `McpProtocol.kt`; phone tools moved into `core/remote` (`DeviceTools` and kin, `RemoteTool`, `RemoteToolError`), remote going through the `ProtocolEndpoint` interface, guarded by `PackageDependencyTest.remoteDoesNotKnowMcp` |
+| ARCH-31 | `6984eb60e` | Reader-less fields dropped from the export contract, format→backend now one table in `ExportProcessor`; `ExportWarning.Code` enum, `ExportLabels.line/time` shared in core |
+| ARCH-9 | `f339b09a7` | `RunRecordStore`, held once by VexiaZovexApp, the static `dirStates` becoming an instance field |
+| ARCH-13 | `ce1ae6c3f` | `media/ChatMedia`, `chat/ChatAssembly`, `StartupChores` (as a list, each still launching on its own) |
+| CLEAN-22 | `50b7c66aa`, `efb32047d` | Device info through `DeviceIdentity` / `DeviceProfiles.identity`; finding a task by conversation via `TaskCenterState.run`; the three pocket Java files converted to Kotlin; download file names keeping only `WebDownloads.cleanName`; `SystemPackages.SYSTEM_UI`. Merging `ON_PHONE_NOTE` touches external copy, so not done |
+| PATCH-17 | `e4636e499` | Wrap-up now waits on the run flow (still via `hasActiveRuns`); `AutomaticUpdates`' downloader has no state flow, so polling stays |
+| ARCH-29 | `1c6fbdf3d` | Copy moved into cap, main UI opened by component name, accessibility events subscribed and dispatched, the sandbox no longer knowing chat types; guarded by `PackageDependencyTest.appCapabilitiesDoNotKnowFeatures` |
+| ARCH-32 | `525c535a1` | `core/model/Pcm16.kt`: WAV headers, decoding, volume (scale as a parameter); resampling and sentence splitting differ algorithmically, so they're only moved, not merged |
+| CLEAN-20 | `dccfb881a` | Every `Log.w/e` swapped for `VexiaZovexLog`, guarded by `diag/LogRuleTest` |
+
+### Behavior changes (the maintainer should know)
+
+- **PATCH-1 numeric keypads**: the exemption is "a complete ten-key pad + a number being edited above it + not on a payment page + no other irreversible control on screen". "A number being edited" includes not just a focused or editable field but "a self-drawn box showing a number", because the real-device data in the original PR #256 had a price field that was neither editable nor focused. To tighten it, delete `name.any(isDigit)` in `NumericKeypadEditing.editingNumber`.
+- **PATCH-2 replay**: real users saying "use the web…" now also match learned routes first.
+- **BUG-2 new copy**: `task_fail_guard_circling` — "keeps returning to the same few screens without progress", present in all 13 languages; `GuardWhy.Other` and its copy deleted.
+
+- **Download file names** (CLEAN-22): the browser's download-name cap drops from 100 to 80 characters and strips invisible characters; the agent's download names replace `:*?"<>|` with underscores.
+- **WAV decoding** (ARCH-32): a corrupt file with a huge chunk length now returns null instead of throwing an out-of-bounds exception.
+- **Startup cleanup** (ARCH-13): cleanup that used to launch late in onCreate now launches together with the first block, starting slightly earlier.
+
+### Found during the work (not acted on)
+
+- `ActionOutcome.before` (and the same-named fields on `Refused`, `Ran`, `Cancelled`, the `before` parameter of `Refusals.content`, and `BatchRunner`'s and `AgentLoop`'s checks of it) are always empty after `beforeAction` went away, leaving `val before = emptyList<GuardVerdict>()` in `ActionExecutor.aimed`.
+- Nobody in production passes true for the `autonomous` parameter of `ConfirmDecision`, `ActionExecutor`, or `AgentLoop`.
+- Used only by tests: `ProactiveBudget.limitOf`, `RealtimeSelectionController.callFollows`, `WebLogin.logout(host)` (androidTest only).
+- Production only uses defaults for: `TaskTools(sandboxBudgetMs)`, the `limits` of `DeviceWorkspaceImports` / `AndroidDeviceFiles`, `AndroidSandbox`'s `workspaceMax`, `VoiceCatalogStore.markVerification`'s `scope` (which affects the on-disk format).
+- `AnimationHold`'s restore side and `releaseAnimations` only matter for phones that had animations turned off by the previous version; deletable after one version.
+- `feature_flags.xml` and `web_search.xml` hold Keystore ciphertext but aren't excluded from system backup, so undecryptable ciphertext rides along into cloud backups and device transfers; both files also hold ordinary settings, so they can't be excluded wholesale.
+- `CallSettings`' `volc_credentials_v1` now has only the old-data read path, kept registered for backup per CLEAN-23.
+- The about page's `licenses_note_calls` (13 languages) still says "realtime voice runs through Volcano Engine"; it's UI text, unchanged this round.
+- `persona` / `setPersona` in `app/.../chat/ConversationStore.kt` are noted as "no longer used" in `docs/dev/persona.md`, unverified.
+- `docs/dev/roadmap.md:58`'s "web tasks don't enter experience replay" no longer matches reality after PATCH-2.
+
+- Other "stateful yet polling" cases: `task/RunPhoneStage.kt`'s `while (otherRunHasDisplay) delay(...)` and `selfcheck/AndroidSelfCheck.kt`'s `taskBusy()`.
+- Two more file-name sanitizers: `cap/sandbox/Attachments.safeName` and `channel/ChannelImages.safeName`.
+- `AndroidSandbox.workspaceEnv`, `NotificationData`, and `ScreenAccessibility`'s access-list filtering fetch business objects via `(applicationContext as VexiaZovexApp)`, which no package-level rule can catch; they should be injected at the assembly layer.
+- `CallRecorder`'s third resampler and `TtsModel.finalizeStreamingWavHeader`'s own chunk-search loop weren't folded into `Pcm16` (different algorithms or stop conditions).
+- The gateway console applies `statusClass` to conversation turns too, and turn states (succeeded, unverified) aren't in the mapping, so they never get a color.
+- `ExportLabels`' `answer` and `screens` are unread; deleting them means deleting strings in 13 languages too.
+- `cap/phonedata/DeviceData.kt`'s model-name composition differs from `DeviceIdentity.modelName`; it's tool output, so untouched.
+
+### On-device regression (2026-12-15, Honor Android 14, Vexia Zovex Dev)
+
+- 34 on-device test classes relevant to these three batches were picked (tasks, muting, confirmation, takeover, reports and timelines, export, switches, self-check, accessibility, sandbox, read-aloud, conversation page, small window, browser, backup dialogs, pairing page, channel image intake); 12 of 187 failed. Running the same groups on `70e20870f` before the changes failed the same 12 for the same reasons, all pre-existing: `TaskServiceTest`'s `scheduledPartialOutcomeKeepsOneShotPlan` and `stopLeavesASummaryAsTheAnswer`, `CancelLeakDeviceTest.quickCancelLeavesNoDisplay`, `TakeoverTest.handOverMovesToMainAndBack`, three in `TaskReportScreenTest`, `RunTimelineDeviceTest.opensFromTaskCard`, four in `ChatScreenDeviceTest`.
+- One real task was run by hand: cold start, phone assistant handoff, opening settings on the secondary screen, stopping to ask a question, stopping, and the run-progress page all worked.
+- An experience problem noticed (not changed this round): while a task is "waiting for your answer", words sent from the dialog get dispatched by the front desk as a new task while the original task still waits for its answer.
+
+### Not done yet
+
+Batches three and four (section 6) and the pending items in section 7 are untouched.
+
+## 1. Overall judgment
+
+The foundation is cleaner than 2,300+ commits' worth of volume would suggest; these areas need no investment:
+
+- The single execution entry holds: `ActionPass()` is constructed only at `C/action/ActionExecutor.kt:69` across the repository.
+- The trunk (agent, run, tool, action, safety, etc.) has no hard-coded brand names, package names, or model names; the only tool-name-based judgment is one site, `C/eval/RunFacts.kt:86`.
+- The conversation protocol adapters (`OpenAiCompatModel`, `AnthropicModel`, `GeminiModel`, `ResponsesModel`) have no special cases keyed on model or provider name; all differences go through `Capabilities`, `ListedModel`, and presets.
+- The remote half is well contained: LAN, USB, and relay all enter the same `RemoteEndpoints.handle`, and HTTP and MCP share `RemoteTaskService` and `PhoneTools`.
+- Speech recognition and read-aloud both go through `VoiceAdapterRegistry`, with no copy-paste between vendor adapters; only 3 WebSockets exist.
+- The user browser reuses `cap/web`'s `WebTab`, `WebSites`, and `PageScript`, with no duplicate WebView wrapper.
+- Screen reads and phone actions have no special cases for individual app package names.
+- Atomic writes are unified in `C/workspace/AtomicFiles.kt`.
+- Of 5,058 string keys only 23 are unused; drawables, assets, and xml have no orphans; TODO, FIXME, and commented-out code blocks in production code are all 0; all 35 dependencies have imports.
+- No real keys; `*.jks`, `local.properties`, `.env`, and the root `build/` are untracked.
+- Built-in knowledge (apps, sites) has no brand-exclusive content or hard-coded coordinates.
+
+Debt clusters in three categories:
+
+1. **Dual paths left unclosed after big changes**: the provider table layered over the old registry, legacy voice configuration running parallel to the voice catalog, single-task model alongside parallel tasks, two generations of channel implementations.
+2. **Logic and tests left behind after features were retired**: proactive learning's management operations, wrap-up verification, per-task token budgets, transport selection, hard-coded switches.
+3. **Word lists and special cases stacked by language or by individual case**: irreversibility judgment, memory intent, sensitive words, notification splitting, settings page copy, capability guessing by model name.
+
+## 2. Defects that are wrong right now (BUG)
+
+These two aren't cleanup; fix them first.
+
+### BUG-1 Image and video service keys can't be decrypted after a backup and device transfer
+
+- **Location**: `A/backup/BackupPrefs.kt:42-80`; `A/settings/MediaServiceKeys.kt:15-39`; `A/settings/ImageModelSettings.kt:174`; `A/settings/VideoSettings.kt:129`.
+- **Evidence** (re-checked): `image_service_keys` and `video_service_keys` live in `feature_flags.xml` with values being JSON of "service id → Keystore ciphertext". `BackupPrefs.encryptedKeys` registers only two voice keys for `feature_flags.xml`, so these two go into the backup package as ciphertext and can't be decrypted after a device transfer. `BackupAliasRegistryTest` only checks whether aliases are registered, and the alias these two use, `vexia_zovex-provider-keys`, is registered because provider-keys.json registered it, so the test passes.
+- **Root cause**: encrypted prefs keys rely on manual registration, and the test checks aliases rather than keys.
+- **Fix**: let storage declare "which prefs key is ciphertext, in what shape (whole value, or each value of a JSON map)", and derive backup registration from those declarations; change the test to check "every prefs key written with a cipher is registered". The current registry only supports whole values (`Exact`, `Prefix`), so a "JSON map" shape is needed.
+- **Same cause**: `BackupPrefs.kt:51-53`'s `web_fetch.xml` / `vexia_zovex-web-fetch-key` has no writer left in main code — a stale registration, delete it too. This and ARCH-10 are two halves of one thing and can be done together.
+- **Risk**: medium, changes post-restore results (in the fixing direction). **Confidence**: high.
+
+### BUG-2 Two guard stops fall through to "other" with no copy
+
+- **Location**: `C/agent/StopRules.kt:48-58`; `C/safety/guard/OperationGuards.kt:203,211`.
+- **Evidence** (re-checked): guards actually emit `no_progress`, `same_state`, `state_cycle`, `no_new_state`, `read_loop`, `too_many_failures`, `sandbox_loop`. `StopRules.guard`'s `when` has no `same_state` or `state_cycle` branch (nor `no_new_state`), falling through to `GuardWhy.Other`.
+- **Root cause**: guard codes are bare strings, each producer and mapper writing its own, see ARCH-11.
+- **Fix**: with ARCH-11, turn guard codes into an enum with wire names so the `when` becomes exhaustive.
+- **Risk**: small, changes the copy for these failure kinds. **Confidence**: high.
+
+## 3. Architecture and design (ARCH)
 
-### ARCH-1 服务商表不是唯一来源：「这个地址是哪一家」有 6 套匹配
-
-- **位置**：`A/settings/ProviderPresets.kt:38`、`A/settings/ProviderKeySites.kt:10`、`C/model/VendorVideos.kt:44,105,172,222`、`A/voice/model/VoiceVendors.kt:232-282`、`C/model/ModelFacts.kt:36`、`A/settings/AllowanceRoute.kt:23`、`C/model/usage/DeepSeekPricing.kt:26`。
-- **证据**：
-  - MiniMax 主机名单在视频里是 4 个（`VendorVideos.kt:105`），在语音里是 3 个（`VoiceVendors.kt:265`）。
-  - 申请 Key 的网址有两份且内容不同：`Vendor.keyUrl` 和 `ProviderKeySites.byHost`（百炼、智谱、火山、Gemini 都对不上），`A/settings/ui/models/ModelsVendorForm.kt:128` 两个都读。
-  - DeepSeek 的 `/v1` 别名只在 `AllowanceRoute.kt:23` 特判。
-  - `host == "api.openai.com"` 的「是不是 OpenAI 官方」在 5 处各写一遍：`C/model/ResponsesModel.kt:155`、`A/settings/ProviderTypes.kt:139`、`C/model/OpenAiVideos.kt:49`、`C/model/OpenAiSpeechModel.kt:110,157`。
-- **根本原因**：提交 `7e2a24a35` 加的服务商表是盖在旧的几套登记上面的「认亲层」，数据没搬家。
-- **改法**：服务商表每家声明一次官方地址（含别名和套餐地址），其余全部经 `Vendors.of(provider)` 取属性（keyUrl、余额、计价、视频、语音）。`ProviderKeySites` 并进表里。「是不是这家的官方地址」收成一个函数。
-- **风险**：中，不改行为。**把握**：高。
+### ARCH-1 The provider table isn't the only source: "which vendor is this address" has 6 matchers
+
+- **Location**: `A/settings/ProviderPresets.kt:38`, `A/settings/ProviderKeySites.kt:10`, `C/model/VendorVideos.kt:44,105,172,222`, `A/voice/model/VoiceVendors.kt:232-282`, `C/model/ModelFacts.kt:36`, `A/settings/AllowanceRoute.kt:23`, `C/model/usage/DeepSeekPricing.kt:26`.
+- **Evidence**:
+  - MiniMax's host list is 4 entries in video (`VendorVideos.kt:105`) and 3 in voice (`VoiceVendors.kt:265`).
+  - Key-request URLs exist twice with different content: `Vendor.keyUrl` and `ProviderKeySites.byHost` (Bailian, Zhipu, Volcano, and Gemini all disagree), and `A/settings/ui/models/ModelsVendorForm.kt:128` reads both.
+  - DeepSeek's `/v1` alias is special-cased only at `AllowanceRoute.kt:23`.
+  - "Is this official OpenAI" via `host == "api.openai.com"` is written in 5 places: `C/model/ResponsesModel.kt:155`, `A/settings/ProviderTypes.kt:139`, `C/model/OpenAiVideos.kt:49`, `C/model/OpenAiSpeechModel.kt:110,157`.
+- **Root cause**: the provider table added in `7e2a24a35` is a "kinship layer" laid over the older registries; the data never moved house.
+- **Fix**: each vendor declares its official addresses once (including aliases and plan addresses), and everything else fetches attributes through `Vendors.of(provider)` (keyUrl, balance, pricing, video, voice). `ProviderKeySites` folds into the table. "Is this the vendor's official address" becomes one function.
+- **Risk**: medium, no behavior change. **Confidence**: high.
 
-### ARCH-2 服务商「能做什么」有两个真相来源
+### ARCH-2 Provider "what it can do" has two sources of truth
 
-- **位置**：`A/settings/ui/models/ModelsVendors.kt:78`（`keyAbilities`）、`A/settings/Vendors.kt:47,53`、`A/settings/VideoSelection.kt:46`、`C/model/ArkSeedance.kt:32`、`C/model/VendorVideos.kt:44`。
-- **证据**：服务商行文案用 `v.abilities.filter(v::sharesKey)`，不看 `imageFor(p)`，也不看 `VideoBackend.serves(baseUrl)`。图片页用 `Vendors.imageFor`，视频页用 `VideoBackends.forBaseUrl`。按代码推，「火山方舟 Coding Plan」「百炼 Token Plan」这类套餐地址的行会写「出图 · 视频」，但两页都不列它。**未在真机验证。**
-- **改法**：加一个 `Vendors.abilitiesOf(provider)`，行文案、图片页、视频页都走它。`Vendor.video` 的字符串 id 和 core 的 host 名单留一处。
-- **风险**：中，会改正一处错误文案。**把握**：中。
+- **Location**: `A/settings/ui/models/ModelsVendors.kt:78` (`keyAbilities`), `A/settings/Vendors.kt:47,53`, `A/settings/VideoSelection.kt:46`, `C/model/ArkSeedance.kt:32`, `C/model/VendorVideos.kt:44`.
+- **Evidence**: provider row copy uses `v.abilities.filter(v::sharesKey)`, ignoring `imageFor(p)` and ignoring `VideoBackend.serves(baseUrl)`. The image page uses `Vendors.imageFor`, the video page `VideoBackends.forBaseUrl`. By the code, rows for plan addresses like "Volcano Ark Coding Plan" and "Bailian Token Plan" would read "images · video" while neither page lists them. **Not verified on a device.**
+- **Fix**: add `Vendors.abilitiesOf(provider)` used by row copy, the image page, and the video page. Keep `Vendor.video`'s string id and core's host list in one place.
+- **Risk**: medium, corrects one wrong piece of copy. **Confidence**: medium.
 
-### ARCH-3 预设拿中文显示名当主键
+### ARCH-3 Presets use Chinese display names as primary keys
 
-- **位置**：`A/settings/Vendors.kt:80-118`、`A/settings/AllowanceRoute.kt:24-28`、`A/settings/ui/models/ModelSetupUiState.kt:122`、`A/settings/ui/models/ModelsCopy.kt:211`。
-- **证据**：`presets = listOf("通义千问", …)`、`when (label) { "硅基流动" -> … }`、`preset == "Cloudflare Workers AI"`。`ProviderPreset` 没有 id，改显示名就断关联。
-- **改法**：给 `ProviderPreset` 加稳定 id，表和各处判断引用 id；label 只管显示。先看 `RepoRulesTest` 的「服务商预设」规则守了什么。
-- **风险**：小到中。**把握**：高。
+- **Location**: `A/settings/Vendors.kt:80-118`, `A/settings/AllowanceRoute.kt:24-28`, `A/settings/ui/models/ModelSetupUiState.kt:122`, `A/settings/ui/models/ModelsCopy.kt:211`.
+- **Evidence**: `presets = listOf("通义千问", …)` (Qwen and friends), `when (label) { "硅基流动" -> … }` (SiliconFlow), `preset == "Cloudflare Workers AI"` — literal Chinese provider names used as keys. `ProviderPreset` has no id, so changing a display name breaks the association.
+- **Fix**: give `ProviderPreset` a stable id, tables and checks referencing the id; label only for display. First check what `RepoRulesTest`'s "provider presets" rule guards.
+- **Risk**: small to medium. **Confidence**: high.
 
-ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务商表成为「这家是谁、能做什么」的唯一来源。
+ARCH-1, 2, 3, and PATCH-4 are one thing; make them one task: the provider table becomes the single source for "who this is and what it can do".
 
-### ARCH-4 语音保留「旧配置 / 语音目录」两条完整运行路径
+### ARCH-4 Voice keeps two complete runtime paths, "legacy config" and "voice catalog"
 
-- **位置**：按 `.migrated` 分叉 27 处（已复核计数）。`A/VexiaZovexApp.kt:509-524`、`A/voice/VoiceInput.kt:55,103`、`A/task/TaskRun.kt:100,631`、`A/media/AndroidTranscribePort.kt:44`、`A/calls/CallVoiceOps.kt:22-166`、`A/calls/CallWorkRun.kt:96`、`A/voicecall/ui/VoiceCallController.kt:138-148,339`、`A/voice/ui/VoiceModelScreen.kt:61`、`A/voice/ui/SpeechModelScreen.kt:223`、`A/settings/ProviderServices.kt:207`、`A/settings/VoiceSettings.kt:22-48`。
-- **证据**：`LegacyVoiceMigration`（11-22 加入）启动时一次性迁移，失败就一直走旧路。旧路整套还在：`A/voice/SpeechChoice.kt` 与 `SpeechSettings`（334 行）、`VoiceChoice` 与旧版 `readAloud`（`A/media/ReadAloud.kt:13`）、`ProviderStore.ttsModel`、`CallVoiceProfiles` 和它的页面、`VoiceModelContent`、`LiveSpeechSetup`。`VoiceSettingsState` 里 `choice.voice/speed` 和 `voice/speed` 各存一份。有两个同名的 `TtsProtocol` 枚举（settings 包和 voice.model 包）。新路还借旧形状：`CallRealtimeProvider.connect(profile, credentials…)` 的参数在目录路径里被忽略，`CallVoiceOps.kt:177` 直接传空的 `CallVoiceProfile()`。
-- **改法**：旧存储只当迁移的输入，运行期只认目录。迁移失败改成「目录为空，提示重试」，然后删掉旧分支、旧页面和旧存储的读写。
-- **风险**：中到大。只影响迁移失败的旧安装，正常用户行为不变。**把握**：现状高，能否一次删净中。**需维护者拍板**（见第 7 节）。
+- **Location**: forked by `.migrated` in 27 places (re-checked count). `A/VexiaZovexApp.kt:509-524`, `A/voice/VoiceInput.kt:55,103`, `A/task/TaskRun.kt:100,631`, `A/media/AndroidTranscribePort.kt:44`, `A/calls/CallVoiceOps.kt:22-166`, `A/calls/CallWorkRun.kt:96`, `A/voicecall/ui/VoiceCallController.kt:138-148,339`, `A/voice/ui/VoiceModelScreen.kt:61`, `A/voice/ui/SpeechModelScreen.kt:223`, `A/settings/ProviderServices.kt:207`, `A/settings/VoiceSettings.kt:22-48`.
+- **Evidence**: `LegacyVoiceMigration` (added 11-22) migrates once at startup and falls back to the old path forever on failure. The whole old path is still there: `A/voice/SpeechChoice.kt` with `SpeechSettings` (334 lines), `VoiceChoice` with the old `readAloud` (`A/media/ReadAloud.kt:13`), `ProviderStore.ttsModel`, `CallVoiceProfiles` and its pages, `VoiceModelContent`, `LiveSpeechSetup`. `VoiceSettingsState` stores `choice.voice/speed` and `voice/speed` separately. There are two same-named `TtsProtocol` enums (settings package and voice.model package). The new path even borrows the old shape: `CallRealtimeProvider.connect(profile, credentials…)`'s parameters are ignored on the catalog path, with `CallVoiceOps.kt:177` directly passing an empty `CallVoiceProfile()`.
+- **Fix**: treat the old storage as migration input only, with the runtime recognizing only the catalog. Change migration failure to "catalog empty, prompt to retry", then delete the old branches, old pages, and old storage reads/writes.
+- **Risk**: medium to large. Affects only old installs whose migration failed; normal users unchanged. **Confidence**: high on the current state, medium on deleting it all in one go. **Needs the maintainer's sign-off** (see section 7).
 
-### ARCH-5 四个渠道分成两代实现
+### ARCH-5 Four channels in two generations of implementation
 
-- **位置**：
-  - 存档：`A/wechat/WechatStore.kt:81-126`、`A/telegram/TelegramStore.kt:87-132` 对比 `A/discord/DiscordStore.kt:107-123`、`A/slack/SlackStore.kt:116-132`。
-  - 图片：`A/telegram/TelegramImageFiles.kt:61-184`、`A/wechat/WechatImageFiles.kt:58-129` 对比 `A/channel/ChannelImages.kt:69`（`StoredRemoteImages`）；`A/discord/DiscordImageFiles.kt` 对比 `A/slack/SlackImageFiles.kt`（替换名字后只差约 20 行）。
-  - 发送与收件：`A/discord/DiscordChannel.kt:54-99,139-167` 对比 `A/slack/SlackChannel.kt:58-100,164-193`。
-- **证据**：微信与 Telegram 的 `setEnabled` / `setUnlockAllowed` / `canUnlock` / `writeAtomic` 几乎逐行相同；Discord 和 Slack 是另一种写法，彼此又是复制品。四个 Store 各有一份 `MAX_ACKNOWLEDGED_MESSAGES = 512` 和待处理 / 已确认账本。「unsupported → 纯文字 → 带图 → 收图失败」四段在四家各写一遍。
-- **改法**：抽 `ChannelJournal`（pending + acknowledged + 去重）和 `ChannelUnlockGrant` 四家共用；微信、Telegram 的图片落盘迁到 `StoredRemoteImages`；把「一条归一化消息 → `PendingChannelMessage`」收进 `ChannelInbox`，渠道只做协议到归一化消息的映射；`send` 抽成共用骨架加 `sendText` / `sendImage` 两个钩子。预计删 600–800 行。
-- **约束**：存档文件格式保持兼容。
-- **风险**：中。**把握**：高。
+- **Location**:
+  - Archives: `A/wechat/WechatStore.kt:81-126`, `A/telegram/TelegramStore.kt:87-132` versus `A/discord/DiscordStore.kt:107-123`, `A/slack/SlackStore.kt:116-132`.
+  - Images: `A/telegram/TelegramImageFiles.kt:61-184`, `A/wechat/WechatImageFiles.kt:58-129` versus `A/channel/ChannelImages.kt:69` (`StoredRemoteImages`); `A/discord/DiscordImageFiles.kt` versus `A/slack/SlackImageFiles.kt` (about 20 lines apart after renaming).
+  - Sending and intake: `A/discord/DiscordChannel.kt:54-99,139-167` versus `A/slack/SlackChannel.kt:58-100,164-193`.
+- **Evidence**: WeChat's and Telegram's `setEnabled` / `setUnlockAllowed` / `canUnlock` / `writeAtomic` are nearly identical line by line; Discord and Slack are written another way and are copies of each other. All four stores have their own `MAX_ACKNOWLEDGED_MESSAGES = 512` and pending/acknowledged ledger. The "unsupported → text only → with image → image intake failed" four stages are written once per vendor.
+- **Fix**: extract `ChannelJournal` (pending + acknowledged + dedup) and `ChannelUnlockGrant` shared by all four; migrate WeChat's and Telegram's image persistence onto `StoredRemoteImages`; fold "one normalized message → `PendingChannelMessage`" into `ChannelInbox`, leaving channels only mapping protocol to normalized message; extract `send` into a shared skeleton with `sendText` / `sendImage` hooks. Estimated 600–800 lines deleted.
+- **Constraint**: archive file formats stay compatible.
+- **Risk**: medium. **Confidence**: high.
 
-### ARCH-6 渠道设置页把绑定流程状态机写在 Composable 里，三家各一份
+### ARCH-6 Channel settings pages put the binding state machine in Composables, once per vendor
 
-- **位置**：`A/discord/ui/DiscordSettings.kt`（527 行）、`A/slack/ui/SlackSettings.kt`（574 行）、`A/telegram/ui/TelegramSettings.kt`（523 行）。
-- **证据**：Discord 与 Slack 替换名字后 diff 只有 189 行不同。验证 token → 生成配对码 → `awaitPairing` → 开关 / 测试消息 / 解绑，全是页面内的 `remember` 加 `scope.launch`。
-- **改法**：抽一个 `ChannelBindingController`（纯逻辑）加共用的「已绑定」区块，页面外观不变。
-- **风险**：中，不改 UI。**把握**：高。
+- **Location**: `A/discord/ui/DiscordSettings.kt` (527 lines), `A/slack/ui/SlackSettings.kt` (574 lines), `A/telegram/ui/TelegramSettings.kt` (523 lines).
+- **Evidence**: after renaming, Discord and Slack differ in only 189 lines. Verify token → generate pairing code → `awaitPairing` → switch / test message / unbind are all in-page `remember` plus `scope.launch`.
+- **Fix**: extract a `ChannelBindingController` (pure logic) plus a shared "bound" section, page appearance unchanged.
+- **Risk**: medium, no UI change. **Confidence**: high.
 
-### ARCH-7 取依赖有四种写法，同名 `get(context)` 的实例语义不一致
+### ARCH-7 Four ways to get a dependency, and same-named `get(context)` with inconsistent instance semantics
 
-- **位置**：`A/VexiaZovexApp.kt:85-91`（类注释称「其余代码经构造参数拿到」）、`A/chat/ConversationStore.kt:1068`、`A/settings/FeatureFlags.kt:418`、`A/voice/SpeechChoice.kt:330`、`A/settings/VideoSettings.kt:131`、`A/settings/ImageModelSettings.kt:176`、`A/settings/NetProxyStore.kt:81`、`A/settings/ProviderStore.kt:255`。
-- **证据**：
-  - Owner 接口：ProviderStore、SandboxState、VoiceSettings。
-  - 静态 `instance`：NetProxyStore、DecisionSettings、EnvVarStore、MiniApps。
-  - 每次 new 一份：FeatureFlags、SpeechSettings、VideoSettings、ImageModelSettings、DeviceImportStore。后三个设置类内部有 `MutableStateFlow`，`VexiaZovexApp.kt:249` 的注释已记下「两份实例互相看不到对方的 set」。
-  - 直接强转：`as VexiaZovexApp` 全 app 137 处；`ConversationStore.shared()` 38 处，与 `app.conversations` 14 处并存。
-  - VexiaZovexApp 自己也绕路：`:118` 用 `PhoneServices.of(this)`，`:521` 用 `ProviderStore.get(this)`。
-- **改法**：定一条规则。有内存状态的一律由 VexiaZovexApp 持有一份，`get()` 只做查找；纯 prefs 读写的才允许随手 new。先收掉「每次 new 且带 StateFlow」这一类。
-- **同因**：ARCH-8、ARCH-9 是同一规则下的两个具体实例。
-- **风险**：中，不碰对外行为。**把握**：高。
+- **Location**: `A/VexiaZovexApp.kt:85-91` (the class comment claims "other code gets them through constructor parameters"), `A/chat/ConversationStore.kt:1068`, `A/settings/FeatureFlags.kt:418`, `A/voice/SpeechChoice.kt:330`, `A/settings/VideoSettings.kt:131`, `A/settings/ImageModelSettings.kt:176`, `A/settings/NetProxyStore.kt:81`, `A/settings/ProviderStore.kt:255`.
+- **Evidence**:
+  - Owner interfaces: ProviderStore, SandboxState, VoiceSettings.
+  - Static `instance`: NetProxyStore, DecisionSettings, EnvVarStore, MiniApps.
+  - A fresh copy each time: FeatureFlags, SpeechSettings, VideoSettings, ImageModelSettings, DeviceImportStore. The last three settings classes hold `MutableStateFlow`s internally, and the comment at `VexiaZovexApp.kt:249` already records that "two instances can't see each other's set".
+  - Direct casting: `as VexiaZovexApp` 137 times across app; `ConversationStore.shared()` 38 times, coexisting with `app.conversations` 14 times.
+  - VexiaZovexApp detours too: `:118` uses `PhoneServices.of(this)`, `:521` uses `ProviderStore.get(this)`.
+- **Fix**: set one rule. Anything with in-memory state is held once by VexiaZovexApp, with `get()` only looking it up; only pure prefs read/write classes may be constructed freely. Start by collecting the "fresh copy with a StateFlow" kind.
+- **Same cause**: ARCH-8 and ARCH-9 are two concrete instances of the same rule.
+- **Risk**: medium, no external behavior involved. **Confidence**: high.
 
-### ARCH-8 定时计划存储是唯一不由 VexiaZovexApp 持有的账本
+### ARCH-8 The schedule store is the only ledger not held by VexiaZovexApp
 
-- **位置**：`A/task/TriggerRuntime.kt:44-45,205-212,276-277`；`A/task/FileTriggerStore.kt:23-123`。
-- **证据**：`store(context)` 每次调用都 new `FileTriggerStore`（重读两个文件、算 sha256），靠 `object` 级 `@Synchronized` 和静态 `recovered` 标记维持。`runStore` / `outbox` / `followUpQueue` 都是 VexiaZovexApp 一份（`VexiaZovexApp.kt:268` 注明「同一个文件不能有两份实例」）。`TriggerDefinition` 拆成主文件加 `.conditions` sidecar，用 hash 和 `previous` 对账，每加一个字段要改四处，现已 14 个字段。
-- **改法**：Vexia ZovexApp 持有一份 store 和 engine。sidecar 合回单文件是第二步（需一次性迁移）。
-- **未核实**：sidecar 是为「旧版本能读主文件」留的，是否仍有备份恢复到旧版的场景。
-- **风险**：中，第二步改盘上格式。**把握**：实例问题高，sidecar 可合并中。
+- **Location**: `A/task/TriggerRuntime.kt:44-45,205-212,276-277`; `A/task/FileTriggerStore.kt:23-123`.
+- **Evidence**: `store(context)` constructs a new `FileTriggerStore` on every call (re-reading two files, computing sha256), held together by an `object`-level `@Synchronized` and a static `recovered` flag. `runStore` / `outbox` / `followUpQueue` are all single copies in VexiaZovexApp (`VexiaZovexApp.kt:268` notes "one file can't have two instances"). `TriggerDefinition` split into a main file plus a `.conditions` sidecar, reconciled by hash and `previous`, needing four edits per new field; now at 14 fields.
+- **Fix**: VexiaZovexApp holds one store and one engine. Merging the sidecar back into a single file is step two (needs a one-time migration).
+- **Unverified**: whether the sidecar exists so "old versions can read the main file" and whether a backup-restore-to-old-version scenario remains.
+- **Risk**: medium, step two changes the on-disk format. **Confidence**: high on the instance problem, medium on merging the sidecar.
 
-### ARCH-9 两个 `RunStore` 同名，运行记录那个到处 new
+### ARCH-9 Two same-named `RunStore`s, with the run-record one constructed everywhere
 
-- **位置**：`A/record/RunStore.kt:44`（运行记录）与 `C/run/RunStore`（运行账本，`VexiaZovexApp.kt:269`）；`RunStore(context)` 共 13 处：`VexiaZovexApp.kt:171,294`、`A/ui/MainActivity.kt:965,972,981`、`A/task/RunPrepStages.kt:75`、`A/task/RunToolStage.kt:230`、`A/capsule/CapsuleController.kt:169` 等。
-- **证据**：靠 companion 里的 `dirStates` 静态表让多份实例共享状态；Vexia ZovexApp 里只能用全限定名区分两个类。
-- **改法**：记录那个改名（如 `RunRecordStore`），Vexia ZovexApp 持有一份。
-- **风险**：小。**把握**：高。
+- **Location**: `A/record/RunStore.kt:44` (run records) and `C/run/RunStore` (the run ledger, `VexiaZovexApp.kt:269`); `RunStore(context)` appears 13 times: `VexiaZovexApp.kt:171,294`, `A/ui/MainActivity.kt:965,972,981`, `A/task/RunPrepStages.kt:75`, `A/task/RunToolStage.kt:230`, `A/capsule/CapsuleController.kt:169`, and so on.
+- **Evidence**: state is shared among instances via the companion's static `dirStates` table; VexiaZovexApp can only tell the two classes apart by fully qualified name.
+- **Fix**: rename the record one (e.g. `RunRecordStore`) and hold one copy in VexiaZovexApp.
+- **Risk**: small. **Confidence**: high.
 
-### ARCH-10 备份和迁移清单分散在五处手工维护
+### ARCH-10 Backup and migration lists are maintained by hand in five places
 
-- **位置**：`A/backup/BackupEngine.kt:145-165`（`ENCRYPTED_FILES`）、`A/backup/BackupPrefs.kt:42`、`A/backup/PlainData.kt:25-41`、`app/src/main/res/xml/data_extraction_rules.xml`（云备份和设备迁移两段内容相同）、`backup_rules.xml`。
-- **证据**：普通文件靠遍历 filesDir，新增存储不会漏；但每加一个加密或明文迁移的存储要同步改 3 到 5 处，两份 xml 没有测试核对。
-- **改法**：一张存储登记表（路径、别名、是否秘密、是否进系统备份），代码各表从它派生，加一条测试核对 xml。与 BUG-1 合做。
-- **同因**：`docs/dev/architecture.md` §24 写「不带个人助手的回放」，`excludedDirs` 里并没有这一项，文档已脱节。
-- **风险**：中，不碰对外行为。**把握**：高。
+- **Location**: `A/backup/BackupEngine.kt:145-165` (`ENCRYPTED_FILES`), `A/backup/BackupPrefs.kt:42`, `A/backup/PlainData.kt:25-41`, `app/src/main/res/xml/data_extraction_rules.xml` (cloud backup and device transfer sections identical), `backup_rules.xml`.
+- **Evidence**: ordinary files rely on walking filesDir, so new storage can't be missed; but every new encrypted or plaintext-migrated store means editing 3 to 5 places, and no test checks the two xml files against each other.
+- **Fix**: one storage registry (path, alias, secret or not, in system backup or not), with the code's tables derived from it, plus a test checking the xml. Do it together with BUG-1.
+- **Same cause**: `docs/dev/architecture.md` §24 says "replay without the personal assistant" while `excludedDirs` has no such entry — the doc has drifted.
+- **Risk**: medium, no external behavior involved. **Confidence**: high.
 
-### ARCH-11 守卫码和运行状态名是裸字符串，映射已经漂移
+### ARCH-11 Guard codes and run state names are bare strings, and the mapping has already drifted
 
-- **位置**：`C/agent/StopRules.kt:49-57`、`C/agent/StuckAdvice.kt:26`、`C/action/ActionExecutor.kt:282,290`、`C/safety/guard/OperationGuards.kt:156-292`、`C/cap/sandbox/SandboxGuard.kt:64`、`A/task/ui/RunTimelineViewModel.kt:344-346`、`A/task/TaskRun.kt:493-495`。
-- **证据**：见 BUG-2。另外 `RunEvent.State` 有 25 种名字，全是字面量，`TaskRun` 靠 `e.name == "reply_interrupted"` 等三个字符串驱动插话协调。
-- **改法**：守卫码改成带 wire 名的枚举，`GuardVerdict.code` 用它；用作控制流的 State 名收成常量或子类型。wire 值不变。
-- **风险**：中。**把握**：高。
+- **Location**: `C/agent/StopRules.kt:49-57`, `C/agent/StuckAdvice.kt:26`, `C/action/ActionExecutor.kt:282,290`, `C/safety/guard/OperationGuards.kt:156-292`, `C/cap/sandbox/SandboxGuard.kt:64`, `A/task/ui/RunTimelineViewModel.kt:344-346`, `A/task/TaskRun.kt:493-495`.
+- **Evidence**: see BUG-2. Also `RunEvent.State` has 25 names, all literals, and `TaskRun` drives steer coordination off three strings like `e.name == "reply_interrupted"`.
+- **Fix**: turn guard codes into an enum with wire names used by `GuardVerdict.code`; collapse State names used as control flow into constants or subtypes. Wire values unchanged.
+- **Risk**: medium. **Confidence**: high.
 
-### ARCH-12 单任务时代的「显示中的任务」模型与按对话取任务并存
+### ARCH-12 The single-task era's "displayed task" model coexists with per-conversation task lookup
 
-- **位置**：`A/task/TaskCenterState.kt:70-145`、`A/task/TaskRunState.kt:20-45,97`、`A/chat/ui/ChatActions.kt:20-45`、`A/VexiaZovexApp.kt:580-603,616`。
-- **证据**：14 个 `Mirrored` 流加 `shownLock` 把每个 Run 的状态再抄到全局。全局那份里，`state` / `takeoverStage` / `sharedFiles` / `audios` / `photos` / `videos` / `miniapps` / `endedRunId` / `activities` / `steers` / `shownTask` 各只有 VexiaZovexApp 装配 ChatViewModel 一处在读，`frames` / `pipInput` / `pipSoundOn` 只有 MainActivity 在读。同一个 ChatViewModel 又收 `runState` / `runStage` / `runActivities` 这组按对话取的入口。`TaskCenterState` 的 `_runs` / `_state` 等可变流是 public。
-- **改法**：分两步。第一步见 CLEAN-9（删无参动作，小）。第二步让 ChatViewModel 只按屏上对话从 `runs` 派生，去掉镜像和 `shownLock`。
-- **风险**：第二步大，单独排期。**把握**：中。
+- **Location**: `A/task/TaskCenterState.kt:70-145`, `A/task/TaskRunState.kt:20-45,97`, `A/chat/ui/ChatActions.kt:20-45`, `A/VexiaZovexApp.kt:580-603,616`.
+- **Evidence**: 14 `Mirrored` flows plus `shownLock` copy every Run's state into a global again. In that global copy, `state` / `takeoverStage` / `sharedFiles` / `audios` / `photos` / `videos` / `miniapps` / `endedRunId` / `activities` / `steers` / `shownTask` are each read only at the single place VexiaZovexApp assembles ChatViewModel, and `frames` / `pipInput` / `pipSoundOn` only by MainActivity. The same ChatViewModel also takes the per-conversation entry group `runState` / `runStage` / `runActivities`. `TaskCenterState`'s mutable flows like `_runs` / `_state` are public.
+- **Fix**: two steps. Step one is CLEAN-9 (delete the no-argument actions, small). Step two has ChatViewModel derive only from `runs` for the on-screen conversation, dropping the mirrors and `shownLock`.
+- **Risk**: step two is large, schedule separately. **Confidence**: medium.
 
-### ARCH-13 VexiaZovexApp 除了容器还装着业务和装配
+### ARCH-13 VexiaZovexApp carries business logic and assembly besides being a container
 
-- **位置**：`A/VexiaZovexApp.kt:486-557`（工作区音频、视频播放、朗读、封面）；`:565-724`（ChatViewModel 约 60 个参数、160 行装配，含前台 brain 和标题逻辑）；`:757-855`（约 15 条启动清理各 launch 一次）。
-- **改法**：媒体播放挪到 chat 或 media 的一个类；聊天装配挪到 `chat/` 下的装配函数；启动清理收成一张列表。纯移动。
-- **风险**：小。**把握**：高。
+- **Location**: `A/VexiaZovexApp.kt:486-557` (workspace audio, video playback, read-aloud, covers); `:565-724` (ChatViewModel's ~60 parameters, 160 lines of assembly, including the front-desk brain and title logic); `:757-855` (~15 startup cleanup items each launched once).
+- **Fix**: move media playback into a class under chat or media; move chat assembly into an assembly function under `chat/`; collapse startup cleanup into one list. Pure moves.
+- **Risk**: small. **Confidence**: high.
 
-### ARCH-14 AgentLoop 不止调度
+### ARCH-14 AgentLoop does more than scheduling
 
-- **位置**：`C/agent/AgentLoop.kt:594-665`（`handleAnswer`）、`:783-822`（`handleTool`）。
-- **证据**：`emptyNudged` / `leakNudged` / `followUpNudged` / `resultReadNudged` / `languageNudged` / `gapsNudged` / `endQuestioned` / `changeWentThrough` / `paymentHandedOver` / `progressOnlyTurns>=3` 这些「提醒过没有」的状态和先后顺序都在循环里，`TurnPolicy` 只负责拼文案。另有两条英文提醒直接写在循环里（`:545`、`:644`），没走 `Feedback`。
-- **改法**：收成一条「交回答前的关卡」链，每关自带一次性状态，循环只遍历；两条内联提醒挪进 `feedback/loop.md`。
-- **风险**：中，顺序敏感，靠现有快照测试兜住。**把握**：中。
+- **Location**: `C/agent/AgentLoop.kt:594-665` (`handleAnswer`), `:783-822` (`handleTool`).
+- **Evidence**: `emptyNudged` / `leakNudged` / `followUpNudged` / `resultReadNudged` / `languageNudged` / `gapsNudged` / `endQuestioned` / `changeWentThrough` / `paymentHandedOver` / `progressOnlyTurns>=3` — these "have we reminded yet" states and their ordering all live in the loop, with `TurnPolicy` only composing copy. Two English reminders are inline in the loop (`:545`, `:644`) instead of going through `Feedback`.
+- **Fix**: collapse into a chain of "gates before handing in an answer", each carrying its own one-shot state, with the loop only iterating; move the two inline reminders into `feedback/loop.md`.
+- **Risk**: medium, order-sensitive, covered by existing snapshot tests. **Confidence**: medium.
 
-### ARCH-15 工具调用漏成文字有两套实现、两份标记表
+### ARCH-15 Leaked tool calls turned into text: two implementations, two marker tables
 
-- **位置**：`C/model/LeakedToolMarkup.kt`（只有 `OpenAiCompatModel.kt:377,470,492` 调用）和 `C/agent/LeakedToolCall.kt:12-18`（`AgentLoop.kt:621` 调用）。
-- **证据**：前者按 DeepSeek DSML、Qwen `<tool_call>` 还原或剥离；后者另列一份 `<|python_tag|>`、`[TOOL_CALLS]` 等标记做退回。只有兼容接口走还原。
-- **改法**：在 model 层合成一张「漏出格式」表（标记加可选解析器），适配器统一处理，还原不了就在 `ModelReply` 上打标记，循环只读标记。
-- **风险**：中。别的接口也会开始还原，属于行为增强，**碰对外行为**，放第四批。**把握**：中。
+- **Location**: `C/model/LeakedToolMarkup.kt` (called only from `OpenAiCompatModel.kt:377,470,492`) and `C/agent/LeakedToolCall.kt:12-18` (called from `AgentLoop.kt:621`).
+- **Evidence**: the former restores or strips by DeepSeek DSML and Qwen `<tool_call>`; the latter lists another set of markers like `<|python_tag|>` and `[TOOL_CALLS]` for fallback. Only the compatible interface does restoration.
+- **Fix**: compose one "leaked format" table at the model layer (marker plus optional parser), have adapters handle it uniformly, and when restoration fails mark the `ModelReply`, with the loop reading only the marker.
+- **Risk**: medium. Other interfaces would start restoring too, which is a behavior improvement — **touches external behavior**, so batch four. **Confidence**: medium.
 
-### ARCH-16 给用户看的文案有两套多语言机制
+### ARCH-16 User-facing copy has two localization mechanisms
 
-- **位置**：`C/agent/StopSummary.kt:43-55,81-97,112-125,303 起`（`StopPhrases`），对照 `C/agent/FailureCode.kt` + `FailureTexts`；`C/agent/AgentLoop.kt:851,854`。
-- **证据**：架构文档写「core 不替界面选语言」，失败文案由 App 注入。但 `StopSummary` 在 core 里自带多语言短语表和 `isZh` 分支，用 `rolePrompt.replace("例:\n已经停下…")` 按中文字面量替换提示词里的例子（提示词文件一改就静默失效）。`VERIFYING_NOTE = "正在核实结果"`、`UNCONFIRMED_NOTE = "未确认:"` 同类。
-- **改法**：停止小结的短语走和 `FailureTexts` 一样的注入口；例子做成提示词里的 `{{example}}` 占位。文案保持不变。
-- **风险**：中。**把握**：高。
+- **Location**: `C/agent/StopSummary.kt:43-55,81-97,112-125,303ff` (`StopPhrases`), versus `C/agent/FailureCode.kt` + `FailureTexts`; `C/agent/AgentLoop.kt:851,854`.
+- **Evidence**: the architecture doc says "core doesn't pick languages for the UI", with failure copy injected by the app. But `StopSummary` carries its own multilingual phrase table and `isZh` branch inside core, replacing examples in the prompt by Chinese literal with `rolePrompt.replace("例:\n已经停下…")` — silently a no-op once the prompt file changes. `VERIFYING_NOTE = "正在核实结果"` and `UNCONFIRMED_NOTE = "未确认:"` are the same kind.
+- **Fix**: stop-summary phrases go through the same injection point as `FailureTexts`; the examples become `{{example}}` placeholders in the prompt. Copy unchanged.
+- **Risk**: medium. **Confidence**: high.
 
-### ARCH-17 实时语音的通用接口沿用火山命名，OpenAI 方言塞在同一个类里
+### ARCH-17 Realtime voice's generic interface carries Volcano naming, with the OpenAI dialect stuffed into the same class
 
-- **位置**：`A/calls/VolcRealtimeClient.kt`（869 行，`openAi` 出现 44 次）；`CallVoiceProtocol`（`A/calls/CallVoiceProfiles.kt:18`）对 `RealtimeProtocol`（`A/voice/model/VoiceCatalog.kt:112`）。
-- **证据**：`VolcRealtimeEvent`、`VolcRealtimeCredentials`、`VolcRealtimeException` 被 cascade、voicecall、briefing 等 23 个文件当通用类型用；协议枚举有两份。
-- **改法**：事件、凭证、异常改成中性名字，并入一份协议枚举；把 OpenAI 的帧解析和发送拆成同接口的独立会话实现。
-- **风险**：中，纯重构，测试多。**把握**：高。
+- **Location**: `A/calls/VolcRealtimeClient.kt` (869 lines, `openAi` appears 44 times); `CallVoiceProtocol` (`A/calls/CallVoiceProfiles.kt:18`) versus `RealtimeProtocol` (`A/voice/model/VoiceCatalog.kt:112`).
+- **Evidence**: `VolcRealtimeEvent`, `VolcRealtimeCredentials`, and `VolcRealtimeException` are used as generic types by 23 files (cascade, voicecall, briefing, etc.); there are two protocol enums.
+- **Fix**: rename the events, credentials, and exceptions neutrally and merge into one protocol enum; split OpenAI's frame parsing and sending into an independent session implementation of the same interface.
+- **Risk**: medium, pure refactor, many tests. **Confidence**: high.
 
-### ARCH-18 「语音交代任务」绕过了统一的实时入口
+### ARCH-18 "Voice-briefed errands" bypass the unified realtime entry
 
-- **位置**：`A/calls/briefing/VoiceBriefingController.kt:93,279`、`A/calls/ui/CallVoiceBriefingHost.kt:43`、`A/calls/briefing/AndroidVoiceBriefingAudio.kt:58-90`，对照 `A/voicecall/VoiceCallAudio.kt:95-150`。
-- **证据**：briefing 直接 `VolcRealtimeClient(endpoint).connect`，不走 `CallRealtimeProvider` / `RealtimeSelectionController`，所以用不上标准引擎（cascade）和目录的凭证解析。它还自带一套 `AudioRecord`、焦点和 AEC，和 `VoiceCallAudio`（走 `PcmRecorder`）是两套。
-- **改法**：briefing 改拿 `CallRealtimeSession`，音频复用 `VoiceCallAudio`。
-- **风险**：中，碰交代任务的音频行为，需真机验证。**把握**：现状高。
+- **Location**: `A/calls/briefing/VoiceBriefingController.kt:93,279`, `A/calls/ui/CallVoiceBriefingHost.kt:43`, `A/calls/briefing/AndroidVoiceBriefingAudio.kt:58-90`, versus `A/voicecall/VoiceCallAudio.kt:95-150`.
+- **Evidence**: briefing calls `VolcRealtimeClient(endpoint).connect` directly instead of `CallRealtimeProvider` / `RealtimeSelectionController`, so it can't use the standard engine (cascade) or the catalog's credential resolution. It also carries its own `AudioRecord`, focus, and AEC, a second stack beside `VoiceCallAudio` (which goes through `PcmRecorder`).
+- **Fix**: briefing takes `CallRealtimeSession` and reuses `VoiceCallAudio` for audio.
+- **Risk**: medium, touches briefed errands' audio behavior, needs on-device verification. **Confidence**: high on the current state.
 
-### ARCH-19 三处各写一遍「实时事件 → 播放队列 / 转写 / 工具」循环
+### ARCH-19 Three separate implementations of the "realtime events → playback queue / transcript / tools" loop
 
-- **位置**：`A/calls/CallPcmBridge.kt:140-260`、`A/voicecall/VoiceCallSession.kt:381-465`、`A/calls/briefing/VoiceBriefingController.kt:165-200`。
-- **证据**：都有助手文字缓冲加上限、打断时 `queue.invalidate()`、`UserTranscript` 的 final / currentTurn 判定。「OpenAI 的 function_call 可能先于转写到，扣住 3 秒」只在 `VoiceCallSession.kt:382-400,590` 有，电话侧同一个时序问题走另一条逻辑。
-- **改法**：抽一个共用的回合状态机，三处只接各自的副作用（道别、前台闸、授权）；`HELD_CALL_MS` 这类按服务商时序的等待下沉到会话层。
-- **风险**：中。**把握**：中。
+- **Location**: `A/calls/CallPcmBridge.kt:140-260`, `A/voicecall/VoiceCallSession.kt:381-465`, `A/calls/briefing/VoiceBriefingController.kt:165-200`.
+- **Evidence**: all three have assistant-text buffering with caps, `queue.invalidate()` on interruption, and `UserTranscript` final / currentTurn decisions. "OpenAI's function_call may arrive before the transcript, hold 3 seconds" exists only in `VoiceCallSession.kt:382-400,590`, while the phone side handles the same timing problem through different logic.
+- **Fix**: extract a shared turn state machine, with the three sites only wiring their own side effects (farewell, front-desk gate, authorization); vendor-timing waits like `HELD_CALL_MS` sink into the session layer.
+- **Risk**: medium. **Confidence**: medium.
 
-### ARCH-20 视频「提交 → 轮询 → 取结果」有三套；出图和视频是两种登记模式
+### ARCH-20 Three video "submit → poll → fetch result" implementations; images and video use two registration models
 
-- **位置**：`C/model/AsyncVideoModel.kt:27`（新基类，5 家在用）、`C/model/OpenAiVideos.kt:170-254`、`C/model/ArkSeedanceModel.kt`（约 :230）；`A/settings/ImageModelSettings.kt:24-52,109-123`、`C/model/VendorImages.kt:32-45`、`C/model/VideoBackend.kt:28`。
-- **证据**：三处各有一份 `transient()`、`MAX_POLL_ERRORS = 5` 和轮询循环。视频是 core 里的 `VideoBackend` 注册表；出图是 app 的 `ImageProtocol` 枚举和 core 的 `ImageDialect` 枚举一一对应，再在 4 处 `when(dialect)`，OpenAI / Gemini 的出图能力还单独写在 app 的 `ImageModelSettings.capabilities()` 里。
-- **改法**：基类加可选的「取消任务」「下载要带鉴权」钩子，OpenAI 和方舟迁上去。出图照 `VideoBackend` 做成 `ImageBackend` 注册表，把两个枚举合成一个。
-- **风险**：中，纯重构。**把握**：轮询高，出图注册表中。
+- **Location**: `C/model/AsyncVideoModel.kt:27` (the new base class, used by 5 vendors), `C/model/OpenAiVideos.kt:170-254`, `C/model/ArkSeedanceModel.kt` (around :230); `A/settings/ImageModelSettings.kt:24-52,109-123`, `C/model/VendorImages.kt:32-45`, `C/model/VideoBackend.kt:28`.
+- **Evidence**: three copies each of `transient()`, `MAX_POLL_ERRORS = 5`, and the polling loop. Video is a core `VideoBackend` registry; images are the app's `ImageProtocol` enum mapped one-to-one to core's `ImageDialect` enum, then `when(dialect)` in 4 places, with OpenAI and Gemini image capabilities written separately in the app's `ImageModelSettings.capabilities()`.
+- **Fix**: add optional "cancel job" and "download needs auth" hooks to the base class, migrate OpenAI and Ark onto it. Model images after `VideoBackend` as an `ImageBackend` registry, merging the two enums into one.
+- **Risk**: medium, pure refactor. **Confidence**: high on polling, medium on the image registry.
 
-### ARCH-21 账号登录有三种表示法
+### ARCH-21 Account sign-in has three representations
 
-- **位置**：`A/settings/ProviderConnections.kt:87`、`A/settings/ProviderTypes.kt:150`、`A/settings/ProviderServices.kt:330-335`、`A/settings/ui/models/ModelsAccounts.kt:62`、`A/settings/ui/models/ModelSetupSignInOps.kt:179`。
-- **证据**：ChatGPT 是 `Kind.ChatGpt`，xAI 是 `Kind.Xai`，OpenRouter 是 `OpenAiCompat` 加 `signIn="openrouter"`。`Kind` 把协议和登录方式混在一起，全 app 有 56 处引用这两个 Kind。`tokensFor` / `accountTokensFor`、`signOutAccount` / `signOutOpenRouter` 各成对并行。
-- **改法**：`Provider` 上放一个 `auth`（ApiKey / 某种账号登录），`Kind` 只表示协议，谓词收成 `provider.isAccountLogin`。
-- **风险**：大，要动存储读写。**把握**：中。放第四批。
+- **Location**: `A/settings/ProviderConnections.kt:87`, `A/settings/ProviderTypes.kt:150`, `A/settings/ProviderServices.kt:330-335`, `A/settings/ui/models/ModelsAccounts.kt:62`, `A/settings/ui/models/ModelSetupSignInOps.kt:179`.
+- **Evidence**: ChatGPT is `Kind.ChatGpt`, xAI is `Kind.Xai`, OpenRouter is `OpenAiCompat` plus `signIn="openrouter"`. `Kind` mixes protocol with sign-in method, and 56 sites in the app reference these two Kinds. `tokensFor` / `accountTokensFor` and `signOutAccount` / `signOutOpenRouter` run in parallel pairs.
+- **Fix**: put an `auth` on `Provider` (ApiKey / some account sign-in), with `Kind` meaning protocol only and the predicate collapsed into `provider.isAccountLogin`.
+- **Risk**: large, touches storage reads and writes. **Confidence**: medium. Batch four.
 
-### ARCH-22 四套 HTTP 错误映射骨架相同、细节分叉
+### ARCH-22 Four HTTP error-mapping skeletons, same frame with forked details
 
-- **位置**：`C/model/ModelHttp.kt:31,125`、`C/model/AnthropicModel.kt:186`、`C/model/ResponsesModel.kt:249`。
-- **证据**：Gemini 的「上下文超长」另写了一套较弱的判断（`ModelHttp.kt:138`），没用共享的 `saysContextTooLong`。
-- **改法**：公共骨架加各协议的前置钩子，超长统一走 `saysContextTooLong`。
-- **同因**：语音侧 `A/voice/vendors/VendorTts.kt:123,146` 与 `VendorStt.kt:117,182` 的服务商错误码映射重复，可收到 `VendorHttp` 里按厂商一处映射。
-- **风险**：小。**把握**：中。
+- **Location**: `C/model/ModelHttp.kt:31,125`, `C/model/AnthropicModel.kt:186`, `C/model/ResponsesModel.kt:249`.
+- **Evidence**: Gemini's "context too long" writes a weaker check of its own (`ModelHttp.kt:138`) instead of the shared `saysContextTooLong`.
+- **Fix**: a shared skeleton with per-protocol pre-hooks, with context-too-long uniformly going through `saysContextTooLong`.
+- **Same cause**: voice-side provider error-code mapping is duplicated between `A/voice/vendors/VendorTts.kt:123,146` and `VendorStt.kt:117,182`; it could collapse into `VendorHttp` mapping per vendor in one place.
+- **Risk**: small. **Confidence**: medium.
 
-### ARCH-23 七份单文件 JSON 存储各写一遍，坏文件处理有三种口径
+### ARCH-23 Seven single-file JSON stores each written separately, with three policies for corrupt files
 
-- **位置**：`A/memory/EncryptedMemoryFile.kt`、`TaskMemoryFile.kt`、`FileProfileBackend.kt`；`A/proactive/TopicPoolFile.kt`、`ContactPoolFile.kt`、`DigestFile.kt`、`NoticeJournalFile.kt`；`A/knowledge/FileScreenMapStore.kt:26-29`（自己手写 tmp + `Files.move`，没用 `AtomicFiles`）。
-- **证据**：TopicPoolFile 和 ContactPoolFile 去掉名字后只差版本号；memory 两份逐行相同。坏文件口径：memory 按异常黑名单另存，proactive 按 `StoreCodec` 白名单，Digest 直接删，Profile 不处理直接抛。`EncryptedMemoryFile` 现在写的是明文，名字已过时。
-- **改法**：抽一个 `JsonFileStore<T>(file, cipher, serializer, version, onBroken)`，以 `StoreCodec` 口径为准，七处变成声明。
-- **风险**：中，memory / profile 的坏文件行为会统一。**把握**：高。
+- **Location**: `A/memory/EncryptedMemoryFile.kt`, `TaskMemoryFile.kt`, `FileProfileBackend.kt`; `A/proactive/TopicPoolFile.kt`, `ContactPoolFile.kt`, `DigestFile.kt`, `NoticeJournalFile.kt`; `A/knowledge/FileScreenMapStore.kt:26-29` (hand-rolled tmp + `Files.move`, not using `AtomicFiles`).
+- **Evidence**: TopicPoolFile and ContactPoolFile differ only in a version number after renaming; the two memory files are identical line by line. Corrupt-file policies: memory saves aside per an exception blacklist, proactive per a `StoreCodec` whitelist, Digest deletes outright, Profile throws untouched. `EncryptedMemoryFile` now writes plaintext — its name is already stale.
+- **Fix**: extract `JsonFileStore<T>(file, cipher, serializer, version, onBroken)`, taking `StoreCodec`'s policy as the standard, and the seven become declarations.
+- **Risk**: medium, memory and profile corrupt-file behavior will unify. **Confidence**: high.
 
-### ARCH-24 一个通知监听，两条各自实现的摄入路径
+### ARCH-24 One notification listener, two separately implemented intake paths
 
-- **位置**：`A/proactive/NoticeListenerService.kt:46-50`、`A/proactive/NoticeMapper.kt:66-106`、`A/miniapp/NoticeFeedDispatcher.kt:100-108,258-279`。
-- **证据**：小应用数据来源自己从 extras 取标题和正文、自己去重（`SEEN_MAX`）、自己截断，认「自己的包」用 `== packageName`；主动能力用 `NoticeMapper` + `NoticeFilter.sanitize`，认自己用 `startsWith("com.wangzan101.vexia_zovex")`（.dev 等变体两边结论不同）。绑定 / 解绑的协调散在 `ProactiveRuntime.kt:440-461`、`NoticeFeedListener`、`ListenerReconnect` 三处。
-- **改法**：监听服务只做一次「sbn → 清洗好的 NoticeRecord」，两个消费方订阅同一份；「要不要连着」收成一个判断。
-- **风险**：中。小应用拿到的正文会经过清洗，**略碰对外行为**。**把握**：中。
+- **Location**: `A/proactive/NoticeListenerService.kt:46-50`, `A/proactive/NoticeMapper.kt:66-106`, `A/miniapp/NoticeFeedDispatcher.kt:100-108,258-279`.
+- **Evidence**: the mini app data source pulls title and body from extras itself, dedups itself (`SEEN_MAX`), truncates itself, and recognizes "its own package" with `== packageName`; the proactive capability uses `NoticeMapper` + `NoticeFilter.sanitize` and recognizes itself with `startsWith("com.wangzan101.vexia_zovex")` (so variants like .dev reach different conclusions). Bind/unbind coordination is scattered across `ProactiveRuntime.kt:440-461`, `NoticeFeedListener`, and `ListenerReconnect`.
+- **Fix**: the listener service produces "sbn → sanitized NoticeRecord" once and both consumers subscribe to the same copy; "should we stay connected" becomes one decision.
+- **Risk**: medium. Mini apps would receive sanitized bodies — **slightly touches external behavior**. **Confidence**: medium.
 
-### ARCH-25 手机对话的只读投影有两套接口
+### ARCH-25 Two interfaces for read-only projections of phone conversations
 
-- **位置**：`A/task/PhoneHistory.kt`（`/api/v1/history/conversations…`，CLI 桌面页用）对比 `A/chat/RemoteConversationReader.kt` + `C/remote/CompanionApi.kt`（`/api/v1/conversations`、`/running`，中继网页用）。
-- **证据**：两套各自分页、截断、定字段名，授权也各走各的：前者看「允许查看历史」开关，后者只看是否注入了 companion。`C/remote/RemoteEndpoints.kt:35` 注释写中继「never local history」，但中继恰好通过 companion 读对话。`CompanionApi.kt:102-126` 还重抄了 `RemoteTaskApi` 的 `query` / `method` / `invalid` / Accept 校验。
-- **改法**：两条路由都保留（对外协议不变），底下合成一个 reader 和一套截断规则；HTTP 小工具提到共用处；改正那句注释。
-- **未核实**：两套授权差异是否有意。
-- **风险**：中。**把握**：中。
+- **Location**: `A/task/PhoneHistory.kt` (`/api/v1/history/conversations…`, used by the CLI desktop page) versus `A/chat/RemoteConversationReader.kt` + `C/remote/CompanionApi.kt` (`/api/v1/conversations`, `/running`, used by the relay web page).
+- **Evidence**: both paginate, truncate, and name fields their own way, and authorize differently: the former checks the "allow viewing history" switch, the latter only whether companion was injected. `C/remote/RemoteEndpoints.kt:35`'s comment says the relay "never local history", yet the relay reads conversations precisely through companion. `CompanionApi.kt:102-126` also re-copies `RemoteTaskApi`'s `query` / `method` / `invalid` / Accept validation.
+- **Fix**: keep both routes (external protocol unchanged) but merge the underlying reader and truncation rules; hoist the HTTP helpers to a shared place; correct that comment.
+- **Unverified**: whether the authorization difference is intentional.
+- **Risk**: medium. **Confidence**: medium.
 
-### ARCH-26 MCP 客户端握手有两份；`core/remote` 与 `core/mcp` 互相依赖
+### ARCH-26 Two MCP client handshakes; `core/remote` and `core/mcp` depend on each other
 
-- **位置**：`C/cap/mcp/McpHandshake.kt:25` 对比 `C/cap/mcp/HttpMcpClient.kt:181-330`；`PROTOCOL_VERSION = "2025-03-26"` 在 `HttpMcpClient.kt:165` 和 `StdioMcpClient.kt:111` 各写一次。`C/remote/RemoteTaskApi.kt:28,39,93` 依赖 `mcp.PhoneTools` 和 `McpTaskTools.ToolError`；`C/mcp/McpTaskTools.kt` 依赖 `remote.RemoteTaskService`。
-- **改法**：`HttpMcpClient` 也走 `mcpHandshake(request, notify)`，协议版本常量放到 `McpProtocol.kt`。`PhoneTools`、`Tool`、`ToolError` 是协议无关的，挪进 `remote`，`mcp` 只留 JSON-RPC 适配。
-- **风险**：小到中。**把握**：中高。
+- **Location**: `C/cap/mcp/McpHandshake.kt:25` versus `C/cap/mcp/HttpMcpClient.kt:181-330`; `PROTOCOL_VERSION = "2025-03-26"` written once each in `HttpMcpClient.kt:165` and `StdioMcpClient.kt:111`. `C/remote/RemoteTaskApi.kt:28,39,93` depends on `mcp.PhoneTools` and `McpTaskTools.ToolError`; `C/mcp/McpTaskTools.kt` depends on `remote.RemoteTaskService`.
+- **Fix**: `HttpMcpClient` also goes through `mcpHandshake(request, notify)`, with the protocol version constant in `McpProtocol.kt`. `PhoneTools`, `Tool`, and `ToolError` are protocol-agnostic, so move them into `remote` and leave only JSON-RPC adaptation in `mcp`.
+- **Risk**: small to medium. **Confidence**: medium-high.
 
-### ARCH-27 写日程有两套实现，语义不一致
+### ARCH-27 Two calendar-event writers with inconsistent semantics
 
-- **位置**：`A/cap/phonedata/CalendarData.kt:75-126`（`save`）；`A/cap/phone/a11y/CalendarBulkWriter.kt:19-78`（`insert`，`AndroidScreen.kt:319` 调用）。
-- **证据**：两处各写一遍「挑可写日历 + 组 Events 字段」。全天事件一处存 `utcMidnight`，另一处直接存 `beginMs`。挑日历一处会退到不可见日历，另一处只认可见的。
-- **改法**：抽一个写日程的小模块（挑日历、全天规则、默认时长），两边共用。cap 目录互不引用，要放到公共位置。
-- **风险**：中，统一后其中一条路的行为会变，**略碰对外行为**（修正方向）。**把握**：高。
+- **Location**: `A/cap/phonedata/CalendarData.kt:75-126` (`save`); `A/cap/phone/a11y/CalendarBulkWriter.kt:19-78` (`insert`, called from `AndroidScreen.kt:319`).
+- **Evidence**: both write "pick a writable calendar + assemble Events fields" independently. All-day events store `utcMidnight` in one and `beginMs` in the other. Calendar picking falls back to invisible calendars in one and only accepts visible ones in the other.
+- **Fix**: extract a small calendar-writing module (calendar picking, all-day rules, default duration) shared by both. Cap packages don't reference each other, so it needs a common location.
+- **Risk**: medium, unifying changes one of the paths' behavior, **slightly touching external behavior** (in the fixing direction). **Confidence**: high.
 
-### ARCH-28 设置页自动点按：两个 Navigator 各带一套同样的工具函数
+### ARCH-28 Settings-page auto-tapping: two Navigators each carrying the same helper functions
 
-- **位置**：`A/cap/phone/setup/DeveloperOptionsNavigator.kt:210-307`；`WirelessPairingNavigator.kt:156-277`。
-- **证据**：找设置包、`Resources?.strings`、`findOffSwitch`、`findRow`、`matchesHeading`、`matches`、`runAction`、弹窗 id 表、`systemPromptPackages` / `consentPackages` 各写一份。「开发者选项」标题表有三份（`DeveloperOptionsNavigator.kt:36`、`WirelessPairingNavigator.kt:35`、`DeveloperOptionsProfiles.kt:67`）。
-- **改法**：抽一个 `SettingsPageDriver`（找包、读资源串、找行 / 开关、判弹窗、滚动），两个 Navigator 只留各自流程；标签表收成一份。与 PATCH-8 合做。
-- **风险**：小。**把握**：高。
+- **Location**: `A/cap/phone/setup/DeveloperOptionsNavigator.kt:210-307`; `WirelessPairingNavigator.kt:156-277`.
+- **Evidence**: finding the settings package, `Resources?.strings`, `findOffSwitch`, `findRow`, `matchesHeading`, `matches`, `runAction`, the dialog id table, and `systemPromptPackages` / `consentPackages` each written twice. The "developer options" heading table exists three times (`DeveloperOptionsNavigator.kt:36`, `WirelessPairingNavigator.kt:35`, `DeveloperOptionsProfiles.kt:67`).
+- **Fix**: extract a `SettingsPageDriver` (find package, read resource strings, find rows / switches, judge dialogs, scroll), leaving each Navigator only its own flow; collapse the label tables into one. Do it with PATCH-8.
+- **Risk**: small. **Confidence**: high.
 
-### ARCH-29 能力层反向依赖界面和别的业务域
+### ARCH-29 The capability layer depends backwards on UI and other business domains
 
-- **位置**：`A/cap/phone/setup/PairingNotifier.kt:18-19`、`PairingCoordinator.kt:16-17`（依赖 `settings.ui.PhoneSetupCopy`、`ui.MainActivity`）；`A/cap/phone/a11y/ScreenAccessibility.kt:15,107`（直接调 `calls.onCallerLabelEvent`）；`A/cap/sandbox/SandboxUsage.kt:3-4`、`WorkspaceKey.kt:3`（依赖 `chat.*`）。
-- **证据**：`PackageDependencyTest` 只管 core，App 侧 cap 对 UI、calls、chat 的引用没有约束。
-- **改法**：文案对象挪出 `settings/ui`；无障碍事件改成订阅分发，calls 自己注册。
-- **风险**：小。**把握**：高。
+- **Location**: `A/cap/phone/setup/PairingNotifier.kt:18-19`, `PairingCoordinator.kt:16-17` (depending on `settings.ui.PhoneSetupCopy` and `ui.MainActivity`); `A/cap/phone/a11y/ScreenAccessibility.kt:15,107` (calling `calls.onCallerLabelEvent` directly); `A/cap/sandbox/SandboxUsage.kt:3-4`, `WorkspaceKey.kt:3` (depending on `chat.*`).
+- **Evidence**: `PackageDependencyTest` only covers core; the app side has no rule against cap referencing UI, calls, or chat.
+- **Fix**: move copy objects out of `settings/ui`; turn accessibility events into subscribe-and-dispatch, with calls registering itself.
+- **Risk**: small. **Confidence**: high.
 
-### ARCH-30 触摸与输入的通道回退顺序各处自定
+### ARCH-30 Touch and input channel fallback order defined ad hoc per site
 
-- **位置**：`A/cap/phone/a11y/TouchInjector.kt:73-93`；`TextInput.kt:52-260`。
-- **证据**：`touch` 是无障碍手势 → 助手逐点注入（仅有节奏时）→ `injectTap`。`drag` 有节奏时反过来先助手后无障碍，无节奏时只有无障碍。文本输入有五条通道，换道条件分散在 `typeField` / `typeAt` / `typeUnseen` 的 if 里。
-- **改法**：把「通道 + 是否确定未发出才可换道」做成一张有序策略表。只做结构整理，不改行为。
-- **风险**：中，容易动到真机行为。**把握**：中（文本输入部分没逐行读完）。
+- **Location**: `A/cap/phone/a11y/TouchInjector.kt:73-93`; `TextInput.kt:52-260`.
+- **Evidence**: `touch` is accessibility gesture → assistant point-by-point injection (only when paced) → `injectTap`. `drag` reverses to assistant-first when paced, and uses accessibility only when unpaced. Text input has five channels with fallback conditions scattered across the `if`s of `typeField` / `typeAt` / `typeUnseen`.
+- **Fix**: make "channel + may only switch when definitely not sent" an ordered policy table. Structural tidying only, no behavior change.
+- **Risk**: medium, easy to disturb on-device behavior. **Confidence**: medium (the text-input part wasn't read line by line).
 
-### ARCH-31 导出契约里一批没人读的抽象；Markdown 和 HTML 后端的重复
+### ARCH-31 Reader-less abstractions in the export contract; Markdown and HTML backends duplicated
 
-- **位置**：`C/export/ExportContracts.kt:26-65`、`C/export/ExportBackend.kt:42-61`；`C/export/markdown/MarkdownExportBackend.kt:61-71,170`、`A/export/html/HtmlExportBackend.kt:191-199`。
-- **证据**：`ExportCapability` 11 个值由三个后端声明，没有任何地方读 `descriptor.capabilities`。`ExportPresentation`（theme / pageSize / imageQuality）三处调用都传默认值，后端不读。`presentationKeys`、`maxBlocksPerVolume`、`nameKey`、`defaultKind`、`includeSystemPrompt` 全仓库只有声明。警告码 → 文案的 `when`（5 个字符串码）和时间格式各抄一份。
-- **改法**：删掉没读者的字段，Registry 退成「格式 → 后端」映射；`ExportWarning.code` 改枚举，`ExportLabels.line(warning)` 和时间格式放 core 共用。
-- **风险**：小。**把握**：高。
+- **Location**: `C/export/ExportContracts.kt:26-65`, `C/export/ExportBackend.kt:42-61`; `C/export/markdown/MarkdownExportBackend.kt:61-71,170`, `A/export/html/HtmlExportBackend.kt:191-199`.
+- **Evidence**: `ExportCapability`'s 11 values are declared by three backends and `descriptor.capabilities` is read nowhere. All three `ExportPresentation` (theme / pageSize / imageQuality) call sites pass defaults, and backends don't read it. `presentationKeys`, `maxBlocksPerVolume`, `nameKey`, `defaultKind`, and `includeSystemPrompt` exist only as declarations. The warning-code→copy `when` (5 string codes) and the time format are each copied per backend.
+- **Fix**: delete fields with no readers, demote Registry to a "format → backend" map; make `ExportWarning.code` an enum and share `ExportLabels.line(warning)` and the time format in core.
+- **Risk**: small. **Confidence**: high.
 
-### ARCH-32 PCM 小工具散落
+### ARCH-32 PCM helpers scattered
 
-- **位置**：WAV 头 4 处（`A/voice/Pcm16.kt:55`、`C/model/TtsModel.kt:116`、`A/calls/CallRecorder.kt:276`、`A/cap/phone/shell/ShellSystemAudio.kt:111`）；WAV 解码 2 处（`Wav.decode`、`Pcm16.parseWav`）；RMS 4 处且满刻度不同（`Pcm16.kt:47` 除 32768、`PcmRecorder.kt:104` 除 8000、`VoiceCallSession.kt:551,558`）；重采样 2 处（`Pcm16.resample`、`A/calls/OpenAiCallProtocol.kt:163`）；分句 2 处（`A/media/ReadAloud.kt:81`、`A/calls/cascade/SentenceSplitter.kt`）。
-- **改法**：统一到 `Pcm16`（可下沉 core）。音量刻度先不统一，统一会影响波形观感。
-- **风险**：小。**把握**：高。
+- **Location**: WAV headers in 4 places (`A/voice/Pcm16.kt:55`, `C/model/TtsModel.kt:116`, `A/calls/CallRecorder.kt:276`, `A/cap/phone/shell/ShellSystemAudio.kt:111`); WAV decoding in 2 (`Wav.decode`, `Pcm16.parseWav`); RMS in 4 with different full scales (`Pcm16.kt:47` divides by 32768, `PcmRecorder.kt:104` by 8000, `VoiceCallSession.kt:551,558`); resampling in 2 (`Pcm16.resample`, `A/calls/OpenAiCallProtocol.kt:163`); sentence splitting in 2 (`A/media/ReadAloud.kt:81`, `A/calls/cascade/SentenceSplitter.kt`).
+- **Fix**: unify in `Pcm16` (may sink into core). Leave volume scales un-unified for now; unifying changes waveform appearance.
+- **Risk**: small. **Confidence**: high.
 
-### ARCH-33 `FeatureFlags` 名不副实
+### ARCH-33 `FeatureFlags` is misnamed
 
-- **位置**：`A/settings/FeatureFlags.kt:125-129,138-304`。
-- **证据**：同一段 `callbackFlow { OnSharedPreferenceChangeListener… }` 写了 9 遍，而 `booleanChanges` 助手已存在。`setAppPaceOverrides` 手拼 JSON，读取却用 kotlinx。类里混着主题、皮肤、logo、胶囊位置；`feature_flags` 这个 prefs 文件另被 VoiceSettings、SpeechSettings、ImageModelSettings、VideoSettings 共用。
-- **改法**：抽一个泛型 `changes(keys, read)`；外观和胶囊各拆一个类，prefs 文件名不动。与 CLEAN-7 合做。
-- **风险**：小。**把握**：高。
+- **Location**: `A/settings/FeatureFlags.kt:125-129,138-304`.
+- **Evidence**: the same `callbackFlow { OnSharedPreferenceChangeListener… }` block is written 9 times although the `booleanChanges` helper already exists. `setAppPaceOverrides` hand-assembles JSON while reading uses kotlinx. The class mixes theme, skin, logo, and capsule position; the `feature_flags` prefs file is also shared by VoiceSettings, SpeechSettings, ImageModelSettings, and VideoSettings.
+- **Fix**: extract a generic `changes(keys, read)`; split appearance and capsule into their own classes, prefs file names unchanged. Do it with CLEAN-7.
+- **Risk**: small. **Confidence**: high.
 
-### ARCH-34 `assistant/` 与 `assist/` 是同一功能拆成两个包
+### ARCH-34 `assistant/` and `assist/` are one feature split into two packages
 
-- **位置**：`A/assist/`（4 个系统组件，87 行）；`A/assistant/`（会话、面板、角色）。
-- **证据**：两个包都属于「默认数字助理」，和已退役的个人助手无关。
-- **改法**：可以不动。要合就合进一个包并保留 `assist/` 的组件类名。优先级低。
-- **风险**：小。**把握**：高。
+- **Location**: `A/assist/` (4 system components, 87 lines); `A/assistant/` (session, panel, role).
+- **Evidence**: both packages belong to "default digital assistant" and have nothing to do with the retired personal assistant.
+- **Fix**: may be left alone. If merging, merge into one package keeping `assist/`'s component class names. Low priority.
+- **Risk**: small. **Confidence**: high.
 
-## 4. 代码清理（CLEAN）
+## 4. Code cleanup (CLEAN)
 
-### CLEAN-1 主动学习里界面撤掉后留下的整套管理操作
+### CLEAN-1 The whole management-operation set proactive learning kept after its UI was withdrawn
 
-- **位置**：
-  - `A/proactive/LearnTopicOps.kt:21`（`deleteTopic`）、`:50`（`mergeTopic`）、`:129`（`deleteSensitive`）、`:132`（`clearApp`）、`:135`（`deleteContact`）、`:148-158`（`setContactRelation`、`allowDeletedTopics`、`allowDeletedContacts`）
-  - `A/proactive/LearnDigestOps.kt:126`（`deleteNote`）、`:189`（`digestToday`）、`:198`（`deleteDay`）、`:282,294`（`digestWeek`、`digestMonth`）、`:307`（`deleteSpan`）
-  - `A/proactive/LearnJournalOps.kt:127`（`rawFor`）
-  - `A/proactive/LearnRunner.kt:120-144`（`digestDays` / `Weeks` / `Months` / `Removed` / `RemovedDays` / `topicsBlocked` / `digestNotes` 七个 StateFlow）
-  - `C/proactive/TopicPool.kt:363`（`mergeCandidates`）、`C/proactive/ContactIdentity.kt` 的 `ContactIdStrategy.Key`
-- **证据**：main 里没有调用方，只有 `LearnRunnerTest.kt`（3384 行，约 80–130 处引用）在用。「Vexia Zovex 知道了什么」页在 `29109aac4` 下线，架构文档 §21 写明话题、联系人、归纳不在界面上。
-- **同因**：`A/proactive/ProactiveRuntime.kt:133` 的 `sensitive = { false }` 和 `:136` 的 `digest = { true }` 是写死的，所以 `allowSensitive` / `includeSensitive` / `PURGE_SENSITIVE` 整条分支永远走不到。
-- **改法**：删掉无调用方的操作和对应测试；敏感开关去掉参数，按「不做」写死。
-- **未核实**：删除后 `purge` / `LearnPurges` 还剩哪些 mark 真有来源。
-- **风险**：中（量大），不碰行为。**把握**：高。**需维护者确认不再做这个界面**。
+- **Location**:
+  - `A/proactive/LearnTopicOps.kt:21` (`deleteTopic`), `:50` (`mergeTopic`), `:129` (`deleteSensitive`), `:132` (`clearApp`), `:135` (`deleteContact`), `:148-158` (`setContactRelation`, `allowDeletedTopics`, `allowDeletedContacts`)
+  - `A/proactive/LearnDigestOps.kt:126` (`deleteNote`), `:189` (`digestToday`), `:198` (`deleteDay`), `:282,294` (`digestWeek`, `digestMonth`), `:307` (`deleteSpan`)
+  - `A/proactive/LearnJournalOps.kt:127` (`rawFor`)
+  - `A/proactive/LearnRunner.kt:120-144` (seven StateFlows: `digestDays` / `Weeks` / `Months` / `Removed` / `RemovedDays` / `topicsBlocked` / `digestNotes`)
+  - `C/proactive/TopicPool.kt:363` (`mergeCandidates`), `C/proactive/ContactIdentity.kt`'s `ContactIdStrategy.Key`
+- **Evidence**: no callers in main; only `LearnRunnerTest.kt` (3,384 lines, about 80–130 references) uses them. The "what Vexia Zovex has learned" page was withdrawn in `29109aac4`, and architecture doc §21 states topics, contacts, and digests aren't in the UI.
+- **Same cause**: `A/proactive/ProactiveRuntime.kt:133`'s `sensitive = { false }` and `:136`'s `digest = { true }` are hard-coded, so the whole `allowSensitive` / `includeSensitive` / `PURGE_SENSITIVE` branch is unreachable.
+- **Fix**: delete the caller-less operations and their tests; drop the sensitive switch's parameter, hard-coding "don't do it".
+- **Unverified**: after deletion, which marks in `purge` / `LearnPurges` still have real sources.
+- **Risk**: medium (volume), no behavior involved. **Confidence**: high. **Needs the maintainer to confirm this UI isn't coming back**.
 
-### CLEAN-2 收尾核查整条路径在产品里不可达
+### CLEAN-2 The whole wrap-up verification path is unreachable in the product
 
-- **位置**：`C/safety/verify/Verifier.kt`（317 行）、`C/agent/AnswerReview.kt:59-85`、`C/agent/AgentLoopFinish.kt:105-119`、`TurnPolicy.unconfirmed`、`core/src/main/resources/prompts/roles/verifier.md`、`RunEvent.Verifier` / `AnswerCheck` / `Unconfirmed`。
-- **证据**（已复核）：`A/task/RunAgentStage.kt:113` 和 `A/task/RunToolStage.kt:127` 都写死 `reviewFinalAnswer = false`；`Verifier(` 在主代码里没有任何构造处；`C/agent/AgentLoop.kt:177` 的默认值却是 true，测试默认走一条产品没有的路。
-- **保留**：`Grounding.check` 还被 `C/eval/Checks.kt` 用；`EvidenceLedger` 仍在用；旧记录里的事件类型要保留反序列化。
-- **改法**：二选一。不打算再开就删 Verifier、review 分支和相关提醒，只留 `sourcesOnly` 和 Grounding；要留就把 core 默认值改成 false。
-- **风险**：中，删的量大但产品行为不变。**把握**：高。**需维护者拍板**。
+- **Location**: `C/safety/verify/Verifier.kt` (317 lines), `C/agent/AnswerReview.kt:59-85`, `C/agent/AgentLoopFinish.kt:105-119`, `TurnPolicy.unconfirmed`, `core/src/main/resources/prompts/roles/verifier.md`, `RunEvent.Verifier` / `AnswerCheck` / `Unconfirmed`.
+- **Evidence** (re-checked): `A/task/RunAgentStage.kt:113` and `A/task/RunToolStage.kt:127` both hard-code `reviewFinalAnswer = false`; `Verifier(` has no construction site in main code; the default at `C/agent/AgentLoop.kt:177` is true, so tests by default take a path the product doesn't have.
+- **Keep**: `Grounding.check` is still used by `C/eval/Checks.kt`; `EvidenceLedger` is still in use; event types in old records must stay deserializable.
+- **Fix**: pick one. If it won't be turned back on, delete Verifier, the review branch, and the related reminders, keeping only `sourcesOnly` and Grounding; if keeping it, change the core default to false.
+- **Risk**: medium, large deletions but no product behavior change. **Confidence**: high. **Needs the maintainer's sign-off**.
 
-### CLEAN-3 任务级 Token 预算整条链在生产里走不到
+### CLEAN-3 The whole per-task token budget chain is unreachable in production
 
-- **位置**：`C/run/RunContracts.kt:26`、`C/model/usage/RunUsageTally.kt:17,48`、`C/model/ModelError.kt:15`、`C/agent/StopRules.kt:42`、`C/agent/ModelCaller.kt:153,245`、`C/agent/AgentLoop.kt:271`、`C/model/usage/TokenBudgetLimits.kt`。
-- **证据**（已复核）：主代码里没有任何地方给 `RunSpec.tokenBudget` 赋非空值；`docs/dev/ui.md:198` 写明「任务不设预算」。`A/settings/FeatureFlags.kt:82` 的 `proactiveDailyTokenBudget()` 是常量，`FeatureFlagsTokenBudgetTest` 只测这个常量。
-- **保留**：`TaskStarted.tokenBudget` 读旧记录的字段；主动能力的每日预算（`ProactiveBudget`）仍在用，不要误删。
-- **改法**：删到 `RunUsageTally` 只管费用。
-- **风险**：中，要动 agent 包，不改行为。**把握**：高。
+- **Location**: `C/run/RunContracts.kt:26`, `C/model/usage/RunUsageTally.kt:17,48`, `C/model/ModelError.kt:15`, `C/agent/StopRules.kt:42`, `C/agent/ModelCaller.kt:153,245`, `C/agent/AgentLoop.kt:271`, `C/model/usage/TokenBudgetLimits.kt`.
+- **Evidence** (re-checked): nothing in main code assigns a non-null `RunSpec.tokenBudget`; `docs/dev/ui.md:198` states "tasks have no budget". `A/settings/FeatureFlags.kt:82`'s `proactiveDailyTokenBudget()` is a constant, and `FeatureFlagsTokenBudgetTest` only tests that constant.
+- **Keep**: the `TaskStarted.tokenBudget` field reading old records; the proactive capability's daily budget (`ProactiveBudget`) is still in use — don't delete it by mistake.
+- **Fix**: delete down to `RunUsageTally` only tracking cost.
+- **Risk**: medium, touches the agent package, no behavior change. **Confidence**: high.
 
-### CLEAN-4 内置手机助手的通道选择已退役，分支还在
+### CLEAN-4 The built-in phone assistant's transport selection is retired but its branches remain
 
-- **位置**：`A/cap/phone/setup/BuiltinShellManager.kt:81-89,134,235-242,429`；`C/device/shell/BuiltinShellEngine.kt:145-418` 约 15 处 `ShellTransport.Shizuku` / `WirelessDebugging` 分支及 `selectTransport`（:282）；`C/device/shell/BuiltinShell.kt:136-139`；`A/cap/phone/setup/BuiltinShellRecovery.kt:181`；`A/settings/Prerequisites.kt:47`。
-- **证据**：生产里 `transport()` 恒返回 `Auto`（注释「设置里不再选」）；`selectTransport` 只有测试调用；`_transport` 流永远是 Auto；`KEY_TRANSPORT` 只写不读。选择界面在 `954babb5d` 去掉。
-- **改法**：删掉枚举的选择语义，引擎只留 Auto 一条逻辑（Shizuku 就绪优先 → root → 无线调试），连同 prefs 键和对应测试。
-- **风险**：中（引擎分支多），不碰对外行为。**把握**：高。
+- **Location**: `A/cap/phone/setup/BuiltinShellManager.kt:81-89,134,235-242,429`; `C/device/shell/BuiltinShellEngine.kt:145-418` with about 15 `ShellTransport.Shizuku` / `WirelessDebugging` sites plus `selectTransport` (:282); `C/device/shell/BuiltinShell.kt:136-139`; `A/cap/phone/setup/BuiltinShellRecovery.kt:181`; `A/settings/Prerequisites.kt:47`.
+- **Evidence**: in production `transport()` always returns `Auto` (the comment says "no longer chosen in settings"); `selectTransport` is called only by tests; the `_transport` flow is always Auto; `KEY_TRANSPORT` is written but never read. The selection UI was removed in `954babb5d`.
+- **Fix**: delete the enum's selection semantics, leaving the engine only the Auto logic (Shizuku ready → root → wireless debugging), along with the prefs key and its tests.
+- **Risk**: medium (many engine branches), no external behavior. **Confidence**: high.
 
-### CLEAN-5 「解除配对」无生产入口
+### CLEAN-5 "Unpair" has no production entry point
 
-- **位置**：`C/device/shell/BuiltinShellEngine.kt:680`（`unpair`）；`C/device/shell/BuiltinShell.kt:152`；`C/device/shell/RecoveryPermissions.kt:201`（`revokeAll`）；`docs/dev/capabilities.md:79,96,107`。
-- **证据**：`unpair` 在主代码里只有定义；`revokeAll` 只有测试调用，调用点在 `94a0e1cc8` 移除。文档仍写「解除配对收回已生效的几项」。
-- **改法**：确认是有意下线就删这两个方法、测试和文档段落。如果是入口丢了，那是功能回归，另行处理，不在这一轮。
-- **风险**：小。**把握**：高。**需维护者确认**。
+- **Location**: `C/device/shell/BuiltinShellEngine.kt:680` (`unpair`); `C/device/shell/BuiltinShell.kt:152`; `C/device/shell/RecoveryPermissions.kt:201` (`revokeAll`); `docs/dev/capabilities.md:79,96,107`.
+- **Evidence**: `unpair` has only its definition in main code; `revokeAll` is called only by tests, its call site removed in `94a0e1cc8`. The docs still say "unpairing revokes the items already in effect".
+- **Fix**: if it's confirmed retired deliberately, delete both methods, their tests, and the doc paragraphs. If the entry point was lost, that's a feature regression handled separately, not this round.
+- **Risk**: small. **Confidence**: high. **Needs the maintainer's confirmation**.
 
-### CLEAN-6 core 里只有测试在用的整块
+### CLEAN-6 Blocks in core used only by tests
 
-| 位置 | 说明 |
+| Location | Notes |
 |---|---|
-| `C/model/CircuitBreaker.kt`（约 145 行） | `CircuitBreaker.shared` 没人取，只有 `KeyPoolManagerTest:225-263` 在测（已复核） |
-| `C/model/KeyPoolManager.kt:207,217,229` | `hasAvailableKey`、`allKeys`、`activeKeyCount` |
-| `C/learn/replay/RouteShare.kt`（115 行）、`RouteImport.kt`（85 行） | 路线导出导入，app 侧没有入口，对应的 `strings_routes_share.xml` 已空 |
-| `C/mcp/McpServer.kt:81` `class McpServer` | 注释自称「本机传输桩」，只有 `McpServerTest` |
-| `C/mcp/McpTaskTools.kt:270-280` | `DEFAULT_WAIT_S` 等六个别名、`newConversation` / `isConversation`、`(tasks, pollMs, device)` 次构造函数 |
-| `C/run/ChildRuns.kt:28` `MemoryChildRunStore` | 测试替身放在 main，可挪到 testFixtures |
+| `C/model/CircuitBreaker.kt` (about 145 lines) | Nobody takes `CircuitBreaker.shared`; only `KeyPoolManagerTest:225-263` tests it (re-checked) |
+| `C/model/KeyPoolManager.kt:207,217,229` | `hasAvailableKey`, `allKeys`, `activeKeyCount` |
+| `C/learn/replay/RouteShare.kt` (115 lines), `RouteImport.kt` (85 lines) | Route export/import, no app-side entry, and `strings_routes_share.xml` is already empty |
+| `C/mcp/McpServer.kt:81` `class McpServer` | Comment calls itself a "local transport stub", only `McpServerTest` uses it |
+| `C/mcp/McpTaskTools.kt:270-280` | Six aliases like `DEFAULT_WAIT_S`, `newConversation` / `isConversation`, the `(tasks, pollMs, device)` secondary constructor |
+| `C/run/ChildRuns.kt:28` `MemoryChildRunStore` | A test double in main; can move to testFixtures |
 | `C/screen/map/ScreenNode.kt:54` `ScreenNodeCodec` | |
 | `C/screen/uistate/Interfaces.kt:346` `actionAfter` | |
-| `C/cap/sandbox/Sha256.kt` | 整个文件只有 `Sha256Test` 用 |
+| `C/cap/sandbox/Sha256.kt` | Only `Sha256Test` uses the whole file |
 | `C/agent/StopRules.kt:63` `userReason` | |
 | `C/trigger/ExecutionWindow.kt:71` `isWithinExecutionWindow` | |
 | `C/run/Outbox.kt:67` `pendingRecovery` | |
 | `C/agent/ContextBuilder.kt:27` `clipKnowledge` | |
 | `C/learn/knowledge/KnowledgeStore.kt:64` `packageFor` | |
-| `C/miniapp/ComponentLib.kt` | 只被测试拿来核对技能例子，留不留看是否有意 |
+| `C/miniapp/ComponentLib.kt` | Only tests use it to check skill examples; keep or not depends on whether it's intentional |
 
-删前逐个确认不是给即将做的功能预留的。`C/eval/` 整包（1278 行）主代码没有 import，但 androidTest 的评测跑器在用，属正常，不动。
+Confirm one by one before deleting that none is reserved for an upcoming feature. The whole `C/eval/` package (1,278 lines) isn't imported by main code, but the androidTest eval runner uses it — that's normal, leave it alone.
 
-- **风险**：小。**把握**：高。
+- **Risk**: small. **Confidence**: high.
 
-### CLEAN-7 写死的开关和死分支
+### CLEAN-7 Hard-coded switches and dead branches
 
-`A/settings/FeatureFlags.kt:51-99` 里 11 个函数是常量（已复核）：
+Eleven functions in `A/settings/FeatureFlags.kt:51-99` are constants (re-checked):
 
-| 开关 | 值 | 调用点与连带 |
+| Switch | Value | Call sites and knock-on effects |
 |---|---|---|
-| `animationsOffInTasks()` | 恒 false | `A/task/RunPhoneStage.kt:150` 永不执行；连带 `A/task/AnimationHold.kt`（77 行）的「关动画」一侧和 `TaskRecovery.holdAnimations`（`A/task/TaskRecovery.kt:211`）。「恢复」一侧先留一个版本，防止上一版关了动画的手机没被还原 |
-| `triggerRunMinutes()` | 恒 null | `A/task/TaskLaunchOps.kt:251-256` 的 `withTimeout` 分支和文案 `task_trigger_time_limit` 是死的 |
-| `taskStepLimit()` | 恒 null | `A/task/RunPrepStages.kt:215` |
-| `keepScreenOn()` | 恒 true | `A/task/TaskRun.kt:791` 的 else 分支 |
-| `muteTarget()` | 恒 true | `A/task/PhoneRuntime.kt:286` |
-| `pipOperate()` | 恒 true | `A/ui/MainActivity.kt:789` |
-| `parallelMax()`、`sandboxBudgetMinutes()`、`attachmentMaxMb()`、`workspaceMaxGb()`、`proactiveDailyTokenBudget()` | 常量 | 挪到各自模块当常量；`workspaceMaxGb()` 只被同文件的 `workspaceMaxBytes()` 用，并掉 |
+| `animationsOffInTasks()` | always false | `A/task/RunPhoneStage.kt:150` never executes; takes with it the "turn animations off" side of `A/task/AnimationHold.kt` (77 lines) and `TaskRecovery.holdAnimations` (`A/task/TaskRecovery.kt:211`). Keep the "restore" side one more version so phones that had animations turned off by the last version get restored |
+| `triggerRunMinutes()` | always null | The `withTimeout` branch in `A/task/TaskLaunchOps.kt:251-256` and the `task_trigger_time_limit` copy are dead |
+| `taskStepLimit()` | always null | `A/task/RunPrepStages.kt:215` |
+| `keepScreenOn()` | always true | The else branch of `A/task/TaskRun.kt:791` |
+| `muteTarget()` | always true | `A/task/PhoneRuntime.kt:286` |
+| `pipOperate()` | always true | `A/ui/MainActivity.kt:789` |
+| `parallelMax()`, `sandboxBudgetMinutes()`, `attachmentMaxMb()`, `workspaceMaxGb()`, `proactiveDailyTokenBudget()` | constants | Move into their modules as constants; `workspaceMaxGb()` is only used by `workspaceMaxBytes()` in the same file, so merge them |
 
-- **同因**：
-  - `persona()`（`FeatureFlags.kt:222-227`）：`setPersona` 只有测试调用，生产里没有任何地方能关。只有以前手动关过的旧安装会读到 false，删之前要先决定这类用户怎么办。
-  - `SPEED_UPGRADES` v2 到 v5（`FeatureFlags.kt:375-383`）已被 v6 完全覆盖（v6 把六项全部置 true，待做的升级是 fold 一次做完），只留 v6 一条。
-  - `openspec/changes/feat-774-sandbox-budget-setting`、`feat-774-sandbox-storage-settings` 描述的设置项现在已写死，内容与现状不符。
-  - `FeatureFlagsFixedDefaultsTest`、`FeatureFlagsTokenBudgetTest` 专门钉着这些常量，同步处理。
-- **不算死开关**：`SpeedFlags` 的 6 项是评测跑器做对比用的；`deepLinks` 默认关、仅调试版可开，与「深链延后」的决定一致。
-- **改法**：删访问器和死分支。
-- **风险**：小。**把握**：高。
+- **Same cause**:
+  - `persona()` (`FeatureFlags.kt:222-227`): `setPersona` is called only by tests, and nothing in production can turn it off. Only old installs where it was manually turned off read false, so decide what happens to those users before deleting.
+  - `SPEED_UPGRADES` v2 through v5 (`FeatureFlags.kt:375-383`) are fully covered by v6 (v6 sets all six true; pending upgrades are done in one fold), so keep only v6.
+  - `openspec/changes/feat-774-sandbox-budget-setting` and `feat-774-sandbox-storage-settings` describe settings that are now hard-coded, so their content no longer matches reality.
+  - `FeatureFlagsFixedDefaultsTest` and `FeatureFlagsTokenBudgetTest` pin these constants specifically — handle them together.
+- **Not dead switches**: `SpeedFlags`' 6 items are for the eval runner's comparisons; `deepLinks` is off by default and only enableable in debug builds, consistent with the "deep links deferred" decision.
+- **Fix**: delete the accessors and dead branches.
+- **Risk**: small. **Confidence**: high.
 
-### CLEAN-8 `repeating_action` 守卫没有发出方，周边一圈还留着
+### CLEAN-8 The `repeating_action` guard has no producer, and a ring of surroundings remains
 
-- **位置**：`C/safety/guard/OperationGuards.kt:290,302-303`（`GuardScope.loop` / `loopWarnedAt`）、`C/safety/guard/GuardRules.kt:35`（`repeatLadder`）、`C/agent/StopRules.kt:51`、`C/agent/FailureCode.kt:99,184`、`core/src/main/resources/prompts/feedback/tools.md:42`、`A/task/TaskFailureCopy.kt:77`、`A/task/ui/RunTimelineViewModel.kt:344`。
-- **证据**（已复核）：全仓库没有 `verdict("repeating_action"…)`。`repeatLadder` 只有 `GuardRulesTest` 在用，`loopWarnedAt` 没有读写。架构文档 §3 还写着「重复同一动作」会叫停。
-- **改法**：整条删掉并改文档；旧运行记录里若有这个码，详情页的翻译可以保留。如果是误删了发出方，那是另一件事，先看 git log 确认。与 ARCH-11 合做。
-- **风险**：小。**把握**：高。
+- **Location**: `C/safety/guard/OperationGuards.kt:290,302-303` (`GuardScope.loop` / `loopWarnedAt`), `C/safety/guard/GuardRules.kt:35` (`repeatLadder`), `C/agent/StopRules.kt:51`, `C/agent/FailureCode.kt:99,184`, `core/src/main/resources/prompts/feedback/tools.md:42`, `A/task/TaskFailureCopy.kt:77`, `A/task/ui/RunTimelineViewModel.kt:344`.
+- **Evidence** (re-checked): no `verdict("repeating_action"…)` anywhere in the repository. `repeatLadder` is used only by `GuardRulesTest`, and `loopWarnedAt` is never read or written. Architecture doc §3 still says "repeating the same action" stops a task.
+- **Fix**: delete the whole chain and update the doc; if old run records carry this code, the detail page's translation can stay. If the producer was deleted by mistake, that's another matter — check git log first. Do it with ARCH-11.
+- **Risk**: small. **Confidence**: high.
 
-### CLEAN-9 `TaskActions` 的十个无参方法
+### CLEAN-9 `TaskActions`' ten no-argument methods
 
-- **位置**：`A/chat/ui/ChatActions.kt:20-45`；`A/VexiaZovexApp.kt:580-603` 的实现。
-- **证据**：`cancel()` / `resume()` / `takeOver()` / `handBack()` / `finishedMyself()` / `skip()` / `answer()` / `approve()` / `approveForTask()` / `decline()` 是接口的抽象方法，`xxxIn(conversationId)` 版本默认回退到它们。`A/chat/ui/ChatSendOps.kt:556-584` 全走 `xxxIn`，无参版只剩接口默认回退、Vexia ZovexApp 的实现和测试假对象。
-- **改法**：把 `xxxIn` 改成抽象方法，删无参版；测试假对象跟着改。这是 ARCH-12 的第一步。
-- **风险**：小。**把握**：高。
+- **Location**: `A/chat/ui/ChatActions.kt:20-45`; the implementation at `A/VexiaZovexApp.kt:580-603`.
+- **Evidence**: `cancel()` / `resume()` / `takeOver()` / `handBack()` / `finishedMyself()` / `skip()` / `answer()` / `approve()` / `approveForTask()` / `decline()` are the interface's abstract methods, with `xxxIn(conversationId)` versions defaulting back to them. `A/chat/ui/ChatSendOps.kt:556-584` goes entirely through `xxxIn`, leaving the no-argument versions only in the interface's default fallback, VexiaZovexApp's implementation, and test fakes.
+- **Fix**: make `xxxIn` the abstract methods and delete the no-argument versions; update the test fakes. This is step one of ARCH-12.
+- **Risk**: small. **Confidence**: high.
 
-### CLEAN-10 语音包「从文件导入 / 复制下载地址」的残留
+### CLEAN-10 Leftovers of voice packs' "import from file / copy download URL"
 
-- **位置**：`A/voice/ondevice/VoicePackInstaller.kt:67-80,111,172-199,221-309`（`ImportInput`、`ImportResult`、`import`、`importInto`、`isZip`、`downloadUrls`）；`docs/dev/voice-input.md:104,113`。
-- **证据**：界面和 `VoicePackOps` 在 `72ca48545` 已删，现在只有 `VoicePackInstallerTest` 在调。
-- **改法**：连同测试和文档段落一起删；`packFileName` 若只被导入用也一并删。
-- **未核实**：core 的 `AudioCapability(saveEnabled, askBeforeSave)` 参数还在，现在传的是不是常量需要确认。
-- **风险**：小。**把握**：高。
+- **Location**: `A/voice/ondevice/VoicePackInstaller.kt:67-80,111,172-199,221-309` (`ImportInput`, `ImportResult`, `import`, `importInto`, `isZip`, `downloadUrls`); `docs/dev/voice-input.md:104,113`.
+- **Evidence**: the UI and `VoicePackOps` were deleted in `72ca48545`, and only `VoicePackInstallerTest` calls them now.
+- **Fix**: delete them along with the test and the doc paragraphs; if `packFileName` is only used by import, delete it too.
+- **Unverified**: core's `AudioCapability(saveEnabled, askBeforeSave)` parameters still exist — confirm whether they now receive constants.
+- **Risk**: small. **Confidence**: high.
 
-### CLEAN-11 图片页「自己添加的服务」只剩读和删
+### CLEAN-11 The image page's "services you added" is read-and-delete only
 
-- **位置**：`A/settings/ImageModelSettings.kt:96`、`A/settings/ui/models/ImageModelScreen.kt:73,75`。
-- **证据**：`ImageModelSettings.addService` 在主代码里没有调用，只有 `ImageModelSettingsTest` 和 `MediaServiceScreenTest:90` 在用。视频的 `addService` 还给可灵用（`VideoModelScreen.kt:193`），不要误删。
-- **改法**：删 `addService` 和对应测试，保留老数据的读和删。
-- **风险**：小。**把握**：高。
+- **Location**: `A/settings/ImageModelSettings.kt:96`, `A/settings/ui/models/ImageModelScreen.kt:73,75`.
+- **Evidence**: `ImageModelSettings.addService` has no caller in main code; only `ImageModelSettingsTest` and `MediaServiceScreenTest:90` use it. Video's `addService` is still used by Kling (`VideoModelScreen.kt:193`) — don't delete that by mistake.
+- **Fix**: delete `addService` and its tests, keeping old data's read and delete paths.
+- **Risk**: small. **Confidence**: high.
 
-### CLEAN-12 `files/personal/` 用户笔记是死路径
+### CLEAN-12 `files/personal/` user notes are a dead path
 
-- **位置**：`A/task/RunPrepStages.kt:56-57`；`C/learn/knowledge/KnowledgeStore.kt:139`；`A/chat/PersonalHistoryImport.kt:23-32`。
-- **证据**：每次任务开局都读 `files/personal/{apps,sites}`，但全仓库没有写入方；`PersonalHistoryImport` 每次启动还会把整个 `files/personal/` 递归删掉。
-- **改法**：删掉 `loadNotes` 和 `KnowledgeStore` 的 `userNotes` 这一路。`PersonalHistoryImport` 本身是 12-11 才加的迁移，保留。
-- **风险**：小。**把握**：高。
+- **Location**: `A/task/RunPrepStages.kt:56-57`; `C/learn/knowledge/KnowledgeStore.kt:139`; `A/chat/PersonalHistoryImport.kt:23-32`.
+- **Evidence**: every task start reads `files/personal/{apps,sites}`, but nothing in the repository writes them; `PersonalHistoryImport` also deletes the whole `files/personal/` recursively at every startup.
+- **Fix**: delete `loadNotes` and `KnowledgeStore`'s `userNotes` path. `PersonalHistoryImport` itself is a migration added 12-11; keep it.
+- **Risk**: small. **Confidence**: high.
 
-### CLEAN-13 零散死代码
+### CLEAN-13 Scattered dead code
 
-**生产和测试都没人用：**
+**Unused by production and tests:**
 
-| 位置 | 声明 |
+| Location | Declaration |
 |---|---|
 | `A/calls/ui/CallVoiceSetup.kt:294` | `callAudioSummary` |
 | `A/calls/CallRuntime.kt:305` | `callVoiceFollows` |
 | `A/voice/ui/VoiceSetup.kt:338` | `voiceServiceCount` |
-| `A/ui/components/Rows.kt:583` | `PickRow`（只剩 `LiveSpeechSetup.kt:149` 的 KDoc 提到） |
+| `A/ui/components/Rows.kt:583` | `PickRow` (only mentioned by `LiveSpeechSetup.kt:149`'s KDoc) |
 | `A/memory/ui/MemoryScreen.kt:214` | `private SwitchRow` |
-| `A/capsule/region/RegionRedaction.kt:112` | `mosaicBlock`（旧矩形马赛克，已被笔画版取代） |
-| `A/capsule/region/RegionGeometry.kt:24,53-54` | `intersects`、`contentW`、`contentH` |
+| `A/capsule/region/RegionRedaction.kt:112` | `mosaicBlock` (the old rectangular mosaic, superseded by the stroke version) |
+| `A/capsule/region/RegionGeometry.kt:24,53-54` | `intersects`, `contentW`, `contentH` |
 | `A/capsule/region/RegionCaptureOverlay.kt:108` | `textPlace` |
 | `A/assistant/AssistantRole.kt:28` | `shellReady` |
 | `A/settings/ui/StatusCopy.kt:74` | `accessibilityValue` |
-| `A/cap/phone/a11y/OverlayHost.kt:478` | `hiddenWhile`（两处 KDoc 还在引用） |
+| `A/cap/phone/a11y/OverlayHost.kt:478` | `hiddenWhile` (still referenced by two KDocs) |
 | `A/terminal/TerminalSession.kt:91` | `echoInput = false` |
 | `C/action/Origin.kt:111` | `typealias Invoker = Origin` |
 | `C/learn/skills/SkillFetch.kt:52` | `latestCommit` |
 | `C/cap/discord/DiscordApi.kt:167` | `createDm` |
 
-**只剩测试在用（app）：**
+**Used only by tests (app):**
 
-| 位置 | 声明 |
+| Location | Declaration |
 |---|---|
-| `A/settings/ProviderRoleOps.kt:107` | `setMainFallback`（注释写「保持旧方法签名完全兼容」，测试里 27 处引用，改调通用函数） |
+| `A/settings/ProviderRoleOps.kt:107` | `setMainFallback` (the comment says "keep the old signature fully compatible"; 27 references in tests, switch them to the generic function) |
 | `A/settings/ProviderModelFactory.kt:227` | `modelForConfig` |
 | `A/settings/ProviderTypes.kt:163` | `MAX_MAIN_FALLBACKS` |
 | `A/settings/ModelOptions.kt:28` | `canSee` |
-| `A/capsule/region/RegionRedaction.kt:122,370` | `mosaicPixels`、`cropPixels` |
+| `A/capsule/region/RegionRedaction.kt:122,370` | `mosaicPixels`, `cropPixels` |
 | `A/voice/model/LegacyVoiceMigration.kt:253` | `toLegacySelection` |
-| `A/calls/RealtimeSelectionController.kt:123-127` | `isAudioVerified`、`markAudioVerified` |
-| `A/voice/ui/VoiceCatalogViewModel.kt:181,214` | `updateEndpoint`、`probeAsync` |
+| `A/calls/RealtimeSelectionController.kt:123-127` | `isAudioVerified`, `markAudioVerified` |
+| `A/voice/ui/VoiceCatalogViewModel.kt:181,214` | `updateEndpoint`, `probeAsync` |
 | `A/task/ui/TaskReportScreen.kt:35` | `TaskReportEntries` |
 | `A/chat/ui/ChatEvidence.kt:24` | `evidenceSource` |
 | `A/memory/MemoryRuntime.kt:117` | `wipeAll` |
 | `A/cap/phone/setup/ShizukuController.kt:223` | `stopHelperAsync` |
 | `A/cap/sandbox/RootfsInstaller.kt:168` | `clearWorkspaces` |
-| `A/cap/web/WebTabPool.kt:266` | `clearSiteData`（只有 androidTest 用） |
+| `A/cap/web/WebTabPool.kt:266` | `clearSiteData` (androidTest only) |
 
-**没人引用的文案常量：** `A/settings/ui/models/ModelsCopy.kt:62,63,66,326,363`（`KEY_SAVED`、`KEY_NONE`、`NEW_KEY_HINT`、`SPEECH_LABEL`、`IMAGE_LABEL`）、`A/settings/ui/models/ModelSetupScreen.kt:683`（`KEY_HINT`）、`A/capsule/CapsuleContent.kt:105`（`CapsuleCopy.TALK`）、`A/capsule/ui/CapsuleSettingsScreen.kt:50-56`（`SUBTITLE`、`IDLE_OPACITY_DETAIL`、`CARD_SIZE_DETAIL`）。这些常量引用的字符串 key 删掉后也会变成没人用，一并查。
+**Unreferenced copy constants**: `A/settings/ui/models/ModelsCopy.kt:62,63,66,326,363` (`KEY_SAVED`, `KEY_NONE`, `NEW_KEY_HINT`, `SPEECH_LABEL`, `IMAGE_LABEL`), `A/settings/ui/models/ModelSetupScreen.kt:683` (`KEY_HINT`), `A/capsule/CapsuleContent.kt:105` (`CapsuleCopy.TALK`), `A/capsule/ui/CapsuleSettingsScreen.kt:50-56` (`SUBTITLE`, `IDLE_OPACITY_DETAIL`, `CARD_SIZE_DETAIL`). The string keys these constants reference also become unused once deleted — check those too.
 
-**小毛病：**
+**Minor blemishes:**
 
-- `A/settings/ui/models/ModelSetupForm.kt:107`：`if (!f.urlEditable) 0.dp else 0.dp`。
-- 悬空 KDoc（下面没有声明）：`A/VexiaZovexApp.kt:412,444,451`（`:451` 是个人助手残留的「长期个人主会话」）、`A/settings/ProviderServices.kt:225`。
-- `A/VexiaZovexApp.kt:822` 的「微信渠道」注释对应的已是通用 `channels`。
-- 6 处 `@Suppress("UNUSED_PARAMETER")`：`A/settings/ProviderServices.kt:116,123`（`source`）、`VoiceCallFeed.kt:62`、`Surfaces.kt:282`（`icon`）、`MiniAppIndex.kt:36`（`bound`）、`ToolDispatcher.kt:234`。
-- `C/proactive/ContactIdentity.kt:12`：注释标「不再用」的字段。
-- 四个渠道 Runtime 留着抽基类前的无用 import：`channelTaskGateway`、`startChannelService`、`MemoryOwnerIdentity`、`MutableStateFlow` 四家都只出现在 import 行；`ChannelNetworkWatch` 三家、`kotlin.math.min` 两家同样。位置：`A/telegram/TelegramRuntime.kt:3-40`、`A/discord/DiscordRuntime.kt`、`A/slack/SlackRuntime.kt`、`A/wechat/WechatRuntime.kt`。
-- 四家都写 `remoteUnlock = true`，`A/channel/RemoteChannels.kt:20,66` 的这个开关没有区分作用。
-- `A/plugin/PluginManifest.kt:71` 一带的 `ERR_PERMISSIONS` 没有任何地方产生，只在 `A/plugin/ui/PluginsScreen.kt:248` 被匹配。
-- `A/cap/sandbox/SkillsSync.kt:62-63`：清旧版 `skills.sha256` 标记的迁移行。
+- `A/settings/ui/models/ModelSetupForm.kt:107`: `if (!f.urlEditable) 0.dp else 0.dp`.
+- Dangling KDocs (no declaration following): `A/VexiaZovexApp.kt:412,444,451` (`:451` is a leftover "long-lived personal main session" from the personal assistant era), `A/settings/ProviderServices.kt:225`.
+- `A/VexiaZovexApp.kt:822`'s "WeChat channel" comment now refers to generic `channels`.
+- 6 `@Suppress("UNUSED_PARAMETER")` sites: `A/settings/ProviderServices.kt:116,123` (`source`), `VoiceCallFeed.kt:62`, `Surfaces.kt:282` (`icon`), `MiniAppIndex.kt:36` (`bound`), `ToolDispatcher.kt:234`.
+- `C/proactive/ContactIdentity.kt:12`: a field whose comment says "no longer used".
+- Four channel Runtimes keep unused imports from before the base class was extracted: `channelTaskGateway`, `startChannelService`, `MemoryOwnerIdentity`, and `MutableStateFlow` appear only on import lines in all four; `ChannelNetworkWatch` in three and `kotlin.math.min` in two likewise. Locations: `A/telegram/TelegramRuntime.kt:3-40`, `A/discord/DiscordRuntime.kt`, `A/slack/SlackRuntime.kt`, `A/wechat/WechatRuntime.kt`.
+- All four write `remoteUnlock = true`, so the switch at `A/channel/RemoteChannels.kt:20,66` makes no difference.
+- `ERR_PERMISSIONS` around `A/plugin/PluginManifest.kt:71` is never produced anywhere, only matched at `A/plugin/ui/PluginsScreen.kt:248`.
+- `A/cap/sandbox/SkillsSync.kt:62-63`: a migration line clearing the old `skills.sha256` marker.
 
-**由维护者定：** `A/cap/phone/shell/CallAudioPreflight.kt:14` 是 `@Keep` 的 app_process 手动诊断入口，全仓库（含文档、CLI）没有任何地方调用。
+**Up to the maintainer**: `A/cap/phone/shell/CallAudioPreflight.kt:14` is a `@Keep` app_process manual diagnostic entry point with no caller anywhere in the repository (docs and CLI included).
 
-**不是死代码，别删：** `A/shell/ScreenInspectMain.kt` 由 `companions/vexia_zovex/scripts/vexia_zovex_cli.py` 按类名字符串启动；`NioFdSys` 注释写明只给 JVM 测试；`SANDBOX_PACKAGES` 被 `tools/sandbox/build-runtime.py` 读。
+**Not dead code, don't delete**: `A/shell/ScreenInspectMain.kt` is started by class-name string from `companions/vexia_zovex/scripts/vexia_zovex_cli.py`; `NioFdSys`'s comment says it's JVM-tests-only; `SANDBOX_PACKAGES` is read by `tools/sandbox/build-runtime.py`.
 
-- **风险**：小。**把握**：高。
+- **Risk**: small. **Confidence**: high.
 
-### CLEAN-14 没人引用的字符串和空文件
+### CLEAN-14 Unreferenced strings and empty files
 
-- **23 个没人引用的 key**（连同 12 种译文约 300 行）：
-  - `personal_replay_close / empty / live / live_screen / loading / pause / play / recorded_screen / return_live / title`（`strings.xml:151` 起，个人助手在 `292839981` 下线时漏删）
-  - `appaccess_allowed`、`desk_card_steps`、`device_access_save`、`mcp_request_received`、`memory_fact`、`model_reasoning_inherit`、`no_thanks`、`notice_hint_open`、`settings_saved_data`、`settings_status`、`skin_pick`、`vendor_signin_sub`、`voice_hub_services_sub`
-- **39 个空的字符串文件**：`strings_phonedata.xml`、`strings_routes_share.xml`、`strings_workflows.xml` 一个条目都没有，13 个语言目录各 3 个。
-- **说明**：`tools/i18n/translations.py check` 只保证各语言与默认语言对齐，不查「默认语言里有、代码没人用」。生产代码里没有 `getIdentifier`、没有拼 key，可以放心按名字判断。
-- **改法**：删 key 和空文件，删完跑 `python3 tools/i18n/translations.py check`。可以考虑给这个脚本加一条「没人引用的 key」检查，防止再积累。
-- **风险**：无。**把握**：高。
+- **23 unreferenced keys** (about 300 lines including 12 translations):
+  - `personal_replay_close / empty / live / live_screen / loading / pause / play / recorded_screen / return_live / title` (from `strings.xml:151`, missed when the personal assistant was retired in `292839981`)
+  - `appaccess_allowed`, `desk_card_steps`, `device_access_save`, `mcp_request_received`, `memory_fact`, `model_reasoning_inherit`, `no_thanks`, `notice_hint_open`, `settings_saved_data`, `settings_status`, `skin_pick`, `vendor_signin_sub`, `voice_hub_services_sub`
+- **39 empty string files**: `strings_phonedata.xml`, `strings_routes_share.xml`, and `strings_workflows.xml` have no entries at all, three in each of the 13 language directories.
+- **Note**: `tools/i18n/translations.py check` only ensures each language matches the default language; it doesn't check "present in the default language but unused in code". Production code has no `getIdentifier` and no assembled keys, so judging by name is safe.
+- **Fix**: delete the keys and empty files, then run `python3 tools/i18n/translations.py check`. Consider adding an "unreferenced key" check to that script to stop future accumulation.
+- **Risk**: none. **Confidence**: high.
 
-### CLEAN-15 `lint-baseline.xml` 过期
+### CLEAN-15 `lint-baseline.xml` is stale
 
-- **位置**：`app/lint-baseline.xml`，共 381 条。
-- **证据**：4 条指向已删除的文件（`proactive/ProactiveLearnScreen.kt` ×2、`strings_checklists.xml`、`strings_pause.xml`）；16 条带个人 worktree 路径（`:1189` 起，`$HOME/coding-projects/VexiaZovex/.claude/worktrees/agent-a3702b…`）；`:139,150` 留着已删代码的条目；3 条 UnusedResources 里 `mcp_servers_help` 现在已有引用。
-- **改法**：做完 CLEAN-14 后重新生成一次基线。
-- **风险**：无。**把握**：高。
+- **Location**: `app/lint-baseline.xml`, 381 entries.
+- **Evidence**: 4 point at deleted files (`proactive/ProactiveLearnScreen.kt` ×2, `strings_checklists.xml`, `strings_pause.xml`); 16 carry personal worktree paths (from `:1189`, `$HOME/coding-projects/VexiaZovex/.claude/worktrees/agent-a3702b…`); `:139,150` keep entries for deleted code; among 3 UnusedResources entries, `mcp_servers_help` now has a reference.
+- **Fix**: regenerate the baseline once CLEAN-14 is done.
+- **Risk**: none. **Confidence**: high.
 
-### CLEAN-16 文档里的私有痕迹
+### CLEAN-16 Private traces in docs
 
-代码里没有，都在文档和测试里：
+None in code — all in docs and tests:
 
-| 位置 | 内容 |
+| Location | Content |
 |---|---|
-| `docs/design/plans/2026-11-22-voice-model-integration.md:15` | 个人主目录下的 `.claude/worktrees/…` 路径 |
-| 同上 `:561` | 测试机 adb 序列号（出现两次） |
-| `docs/design/plans/2026-11-23-front-desk-handoff.md:7,36,77,79` | 个人主目录、`.claude` 插件缓存路径、记忆目录路径；整份是给代理的交接单 |
-| `docs/design/plans/2026-11-25-*.md` 共 6 份 | `Co-authored-by` 行里有 4 个外部贡献者的邮箱（约 13 行） |
-| `app/src/test/java/com/wangzan101/vexia_zovex/settings/ui/models/ModelSetupViewModelTest.kt:320,418` | `192.168.2.231:8091`，像真实局域网机器，换成示例地址 |
-| `app/lint-baseline.xml:1189` 起 | 见 CLEAN-15 |
+| `docs/design/plans/2026-11-22-voice-model-integration.md:15` | A `.claude/worktrees/…` path under a personal home directory |
+| Same file `:561` | A test device's adb serial number (appears twice) |
+| `docs/design/plans/2026-11-23-front-desk-handoff.md:7,36,77,79` | Personal home directory, `.claude` plugin cache paths, memory directory paths; the whole file is a handoff sheet for agents |
+| `docs/design/plans/2026-11-25-*.md`, 6 files | `Co-authored-by` lines with 4 external contributors' email addresses (about 13 lines) |
+| `app/src/test/java/com/wangzan101/vexia_zovex/settings/ui/models/ModelSetupViewModelTest.kt:320,418` | `192.168.2.231:8091`, looking like a real LAN machine — replace with an example address |
+| `app/lint-baseline.xml:1189ff` | See CLEAN-15 |
 
-不算问题：`C/model/oauth/XaiAuth.kt:173` 的 xAI OAuth client id 是公开客户端 id；`res/drawable-nodpi/wechat_qr.jpg` 是关于页的二维码；`app/signing/vexia_zovex.lineage` 是有意跟踪的签名沿袭证明，不含私钥。
+Not a problem: the xAI OAuth client id at `C/model/oauth/XaiAuth.kt:173` is a public client id; `res/drawable-nodpi/wechat_qr.jpg` is the about page's QR code; `app/signing/vexia_zovex.lineage` is a deliberately tracked signing-lineage proof with no private key.
 
-- **风险**：无。**把握**：高。
+- **Risk**: none. **Confidence**: high.
 
-### CLEAN-17 大文件和没人引用的媒体
+### CLEAN-17 Large files and unreferenced media
 
-- `docs/media`：108 个文件 23.6MB，其中 12 个没被任何 .md / .html / .kt 引用，共 13.8MB：`wechat-group.gif`、`xhs-summary.gif`、`amazon-cart.gif`、`boss-greet.gif`、`google-flights.gif`、`hacker-news.gif`、`wechat-send-side.gif`、`conversation-usage.png`、`food-order.jpg`、`job-greet.jpg`、`music-vip.jpg`、`star-banner-v2.png`。**只查了仓库内引用**，外部 issue 或发布说明若用 raw 链接引用，删了会断。
-- `docs/design/prototypes`：111 个文件 18.4MB。`2026-11-25-empty-chat-greeting.html` 一个就 11MB（内嵌了图片）；`2026-11-25-empty-chat-ideas.html` 1.4MB、`2026-12-12-visual-pass.html` 1.1MB、`readme-draft/hero/hero.mp4` 1.7MB。除 readme-draft 外的 107 个里有 100 个没被任何地方引用。
-- `openspec/changes/fix-workspace-ref-percent-decode/evidence/*.png` 两张共 1.2MB。
-- `app/src/main/jniLibs` 下的 `libvexia_zovexrun.so` 源码在 `app/src/main/cpp/vexia_zovexrun/vexia_zovexrun.c`，但 gradle 里没有 NDK 构建，是手工编好提交的。只登记，不建议这轮动。
-- `.git` 打包后 372MB，主要来自 `rootfs.tar.xz`（57.8MB，6 个历史版本）和 `sherpa-onnx-2.0.3-static.aar`（38.1MB）。瘦身要改写历史，不建议这轮动。
-- **需维护者定**：删哪些、原型留多少。
+- `docs/media`: 108 files, 23.6MB, of which 12 aren't referenced by any .md / .html / .kt, totaling 13.8MB: `wechat-group.gif`, `xhs-summary.gif`, `amazon-cart.gif`, `boss-greet.gif`, `google-flights.gif`, `hacker-news.gif`, `wechat-send-side.gif`, `conversation-usage.png`, `food-order.jpg`, `job-greet.jpg`, `music-vip.jpg`, `star-banner-v2.png`. **Only repository-internal references were checked**; if external issues or release notes reference them by raw link, deleting breaks those.
+- `docs/design/prototypes`: 111 files, 18.4MB. `2026-11-25-empty-chat-greeting.html` alone is 11MB (embedded images); `2026-11-25-empty-chat-ideas.html` 1.4MB, `2026-12-12-visual-pass.html` 1.1MB, `readme-draft/hero/hero.mp4` 1.7MB. Of the 107 outside readme-draft, 100 are referenced nowhere.
+- `openspec/changes/fix-workspace-ref-percent-decode/evidence/*.png`: two files, 1.2MB total.
+- `libvexia_zovexrun.so` under `app/src/main/jniLibs` has its source at `app/src/main/cpp/vexia_zovexrun/vexia_zovexrun.c`, but gradle has no NDK build — it's compiled by hand and committed. Registering only, not recommended to touch this round.
+- `.git` packs to 372MB, mainly from `rootfs.tar.xz` (57.8MB across 6 historical versions) and `sherpa-onnx-2.0.3-static.aar` (38.1MB). Slimming means rewriting history, not recommended this round.
+- **Up to the maintainer**: what to delete, and how many prototypes to keep.
 
-### CLEAN-18 过时文档
+### CLEAN-18 Stale docs
 
-- **`docs/dev` 下的一次性文档**（都还挂在 `docs/dev/README.md` 和 `.en.md` 的索引里）：
-  - `triage-2026-11-18.md`（222 行，当时 95 个 open issue 的分诊快照）
-  - `triage-2026-11-29.md`（72 行，基于 v0.1.51）
-  - `miniapps-acceptance-2026-12-01.md`（241 行）
-  - `remote-device-access-check.md`（55 行，10-31、0.1.16 时的一次验证记录）
-  - `flashphone-v1.1.6-v1.1.12.md`（97 行，PR #670 的一次性移植记录；文件名写到 v1.1.12，内容到 v1.1.13，v1.1.14–16 的移植只记在 `licenses/THIRD_PARTY_NOTICES.md:16-38`）
-  - **不过时，别动**：`chatgpt-signin-check.md` 是 `core/src/chatgptCheck` 的使用说明，`core/build.gradle.kts` 引用它。
-- **`docs/design/plans`**：29 份里 27 份没被任何地方链接，且都是已经做完的功能；合计 1000 多个没勾的 `- [ ]`。`docs/design/acceptance` 3 份、`specs` 17 份同理。
-- **失效引用**：
-  - `docs/dev/architecture.md:648`：`ModelSetupViewModel.PROBE_CANDIDATES`、`ModelSetupUi.probeBeforePick`，代码里都没有了。
-  - `docs/dev/architecture.md:675`：`ChatTokens.cost`，对象现在叫 `ChatTokensCopy`。
-  - `docs/dev/persona.md:111`：`RunSpec.disabledCapabilities`，已不存在。
-  - `docs/dev/architecture.md` §3 还写「重复同一动作」会叫停（见 CLEAN-8）；§24 写「不带个人助手的回放」（见 ARCH-10）。
-  - `docs/dev/voice-input.md:22` 还按「流式朗读开关」的旧模型描述；`:104,113` 见 CLEAN-10。
-  - `docs/dev/capabilities.md:79,96,107` 见 CLEAN-5。
-- **插件示例停在「P1a 只收技能」**：`plugins/examples/README.md:8,35,39`、`plugins/examples/com.example.feishu/README.md:5`、`A/plugin/PluginManifest.kt:8,27`（注释）。官方 `plugins/vexia_zovex.translate/manifest.json` 已带 `tools` 和 `run-scripts`；README 还写「等 PR #160 合入」，而 `companions/vexia_zovex-feishu` 早已在仓库；示例 `manifest.full.json` 的脚本是 `send.py`，会被现行 `script_not_sh` 规则拒收。
-- **署名**：`licenses/THIRD_PARTY_NOTICES.md:39` 写「实时语音经火山引擎」，现在还有 OpenAI 和 cascade。代码里 3 处带上游版本号的注释：`A/calls/CallStandbyRecoveryJob.kt:17`、`CallStandbyService.kt:153`、`CallStateOps.kt:155`。
-- **风险**：无。**把握**：高。**一次性文档和 plans 是删还是归档，需维护者定**。
+- **One-off docs under `docs/dev`** (all still listed in the indexes of `docs/dev/README.md` and `.en.md`):
+  - `triage-2026-11-18.md` (222 lines, a triage snapshot of the then-95 open issues)
+  - `triage-2026-11-29.md` (72 lines, based on v0.1.51)
+  - `miniapps-acceptance-2026-12-01.md` (241 lines)
+  - `remote-device-access-check.md` (55 lines, one verification record from 10-31, 0.1.16)
+  - `flashphone-v1.1.6-v1.1.12.md` (97 lines, a one-off porting record for PR #670; the filename says up to v1.1.12 while the content goes to v1.1.13, and v1.1.14–16 porting is only recorded in `licenses/THIRD_PARTY_NOTICES.md:16-38`)
+  - **Not stale, don't touch**: `chatgpt-signin-check.md` is usage notes for `core/src/chatgptCheck`, referenced by `core/build.gradle.kts`.
+- **`docs/design/plans`**: 27 of 29 are linked from nowhere and all describe finished features; over 1,000 unticked `- [ ]` in total. Likewise `docs/design/acceptance` (3) and `specs` (17).
+- **Stale references**:
+  - `docs/dev/architecture.md:648`: `ModelSetupViewModel.PROBE_CANDIDATES` and `ModelSetupUi.probeBeforePick` no longer exist in code.
+  - `docs/dev/architecture.md:675`: `ChatTokens.cost`, the object is now `ChatTokensCopy`.
+  - `docs/dev/persona.md:111`: `RunSpec.disabledCapabilities`, which no longer exists.
+  - `docs/dev/architecture.md` §3 still says "repeating the same action" stops a task (see CLEAN-8); §24 says "replay without the personal assistant" (see ARCH-10).
+  - `docs/dev/voice-input.md:22` still describes the old "streaming read-aloud switch" model; `:104,113` see CLEAN-10.
+  - `docs/dev/capabilities.md:79,96,107` see CLEAN-5.
+- **Plugin examples stuck at "P1a accepts skills only"**: `plugins/examples/README.md:8,35,39`, `plugins/examples/com.example.feishu/README.md:5`, `A/plugin/PluginManifest.kt:8,27` (comments). The official `plugins/vexia_zovex.translate/manifest.json` already carries `tools` and `run-scripts`; the README still says "waiting for PR #160 to merge" although `companions/vexia_zovex-feishu` has long been in the repository; the example `manifest.full.json` uses `send.py`, which the current `script_not_sh` rule rejects.
+- **Attribution**: `licenses/THIRD_PARTY_NOTICES.md:39` says "realtime voice runs through Volcano Engine", while OpenAI and cascade now exist too. Three code comments carry upstream version numbers: `A/calls/CallStandbyRecoveryJob.kt:17`, `CallStandbyService.kt:153`, `CallStateOps.kt:155`.
+- **Risk**: none. **Confidence**: high. **Whether one-off docs and plans are deleted or archived is up to the maintainer**.
 
-### CLEAN-19 openspec 没归档
+### CLEAN-19 openspec isn't archived
 
-`openspec/changes/` 下 15 个目录，没有 `archive/`，都由同一次提交 `7ff1703f6`（11-25）带入。
+`openspec/changes/` holds 15 directories with no `archive/`, all brought in by the same commit `7ff1703f6` (11-25).
 
-| 变更 | 状态 | 依据 |
+| Change | State | Basis |
 |---|---|---|
-| computer-link-port | 已合入 | `A/mcp/McpRuntime.kt:132` `setPort` |
-| feat-574-per-app-pace | 已合入 | `493fa7967` (#673) |
-| feat-774-sandbox-budget-setting | 已合入，现已写死 | `6789ff59c` (#780)；见 CLEAN-7 |
-| feat-774-sandbox-storage-settings | 已合入，现已写死 | `148078c90` (#797)；见 CLEAN-7 |
-| feat-do-each-loop | 已合入 | `f82f3fd82`、`40f8aa832` |
-| fix-314-cli-version-mismatch-errors | 已合入 | `eea52de1e` (#707) |
-| fix-323-capsule-open-stall | 已合入 | `594856a98` (#621)；两条真机断言任务仍标「受阻」 |
-| fix-361-user-ca-trust | 已合入 | `0745d7afd`；`network_security_config.xml` 已含 `src="user"` |
-| fix-589-pip-sound-toggle | 已合入 | `143e65765` |
-| fix-638-locked-pause-stuck | 已合入 | `8c07c5540` |
-| fix-ja-step-reason-hidden | 已合入 | `d34b9f702` (#771) |
-| fix-keypool-auth-exhaustion | 已合入 | `C/model/KeyPoolManager.kt`，后续有 `952db7f0f` 等 |
-| fix-voicecall-feed-step-loss | 已合入 | `adf9c5a9e` |
-| fix-workspace-ref-percent-decode | 已合入 | `55849966b` |
-| feat-screen-map | 部分合入，**未核实** | Task 1–6、8、9 有代码和提交；Task 7 回放接图、Task 10 merge gate 没逐项核实 |
+| computer-link-port | merged | `A/mcp/McpRuntime.kt:132` `setPort` |
+| feat-574-per-app-pace | merged | `493fa7967` (#673) |
+| feat-774-sandbox-budget-setting | merged, now hard-coded | `6789ff59c` (#780); see CLEAN-7 |
+| feat-774-sandbox-storage-settings | merged, now hard-coded | `148078c90` (#797); see CLEAN-7 |
+| feat-do-each-loop | merged | `f82f3fd82`, `40f8aa832` |
+| fix-314-cli-version-mismatch-errors | merged | `eea52de1e` (#707) |
+| fix-323-capsule-open-stall | merged | `594856a98` (#621); two on-device assertion tasks still marked "blocked" |
+| fix-361-user-ca-trust | merged | `0745d7afd`; `network_security_config.xml` already contains `src="user"` |
+| fix-589-pip-sound-toggle | merged | `143e65765` |
+| fix-638-locked-pause-stuck | merged | `8c07c5540` |
+| fix-ja-step-reason-hidden | merged | `d34b9f702` (#771) |
+| fix-keypool-auth-exhaustion | merged | `C/model/KeyPoolManager.kt`, with follow-ups like `952db7f0f` |
+| fix-voicecall-feed-step-loss | merged | `adf9c5a9e` |
+| fix-workspace-ref-percent-decode | merged | `55849966b` |
+| feat-screen-map | partially merged, **unverified** | Tasks 1–6, 8, 9 have code and commits; Task 7 (replay with images) and Task 10 (merge gate) weren't verified item by item |
 
-- **改法**：前 14 个归档；feat-screen-map 的 Task 7 和 Task 10 单独确认。
-- **把握**：高（screen-map 中）。
+- **Fix**: archive the first 14; confirm feat-screen-map's Task 7 and Task 10 separately.
+- **Confidence**: high (medium on screen-map).
 
-### CLEAN-20 日志两条路
+### CLEAN-20 Two logging paths
 
-- **证据**：App 主干裸 `Log.*` 41 处、`VexiaZovexLog.*` 41 处；裸的集中在任务核心：`A/task/TriggerRuntime.kt` 8 处、`RemoteTaskHub.kt` 4 处、`PhoneRuntime.kt` 4 处、`TaskRun.kt` 3 处。这些警告进不了诊断包。
-- **改法**：w 和 e 统一换成 `VexiaZovexLog`。
-- **风险**：小。**把握**：高。
+- **Evidence**: the app trunk has 41 bare `Log.*` calls and 41 `VexiaZovexLog.*` calls; the bare ones concentrate in the task core: `A/task/TriggerRuntime.kt` 8, `RemoteTaskHub.kt` 4, `PhoneRuntime.kt` 4, `TaskRun.kt` 3. Those warnings never reach the diagnostics bundle.
+- **Fix**: uniformly swap w and e for `VexiaZovexLog`.
+- **Risk**: small. **Confidence**: high.
 
-### CLEAN-21 测试留在旧包位置
+### CLEAN-21 Tests left in old package locations
 
-- **证据**：`app/src/test/.../ui/` 22 个里有 20 个、`androidTest/.../ui/` 33 个里约 10 个不引用 `ui` 包的任何东西，测的是 settings、chat、skills、teach、selfcheck、about 的代码。例如 `JevSettingsTest`、`OpenRouterSignInTest`、`WebSearchCopyTest`、`SkillPreviewTest`、`TeachEntryTest`、`LicensesTest`、`SavedTasksDeviceTest`、`ProjectDrawerUiTest`。
-- **改法**：搬回各自功能包。纯位置，可选，优先级低。
+- **Evidence**: 20 of the 22 in `app/src/test/.../ui/` and about 10 of the 33 in `androidTest/.../ui/` reference nothing from the `ui` package, testing settings, chat, skills, teach, selfcheck, and about code. For example `JevSettingsTest`, `OpenRouterSignInTest`, `WebSearchCopyTest`, `SkillPreviewTest`, `TeachEntryTest`, `LicensesTest`, `SavedTasksDeviceTest`, `ProjectDrawerUiTest`.
+- **Fix**: move them back to their feature packages. Position only, optional, low priority.
 
-### CLEAN-22 零散重复
+### CLEAN-22 Scattered duplication
 
-- `"com.android.systemui"` 字面量写了 8 处（`DeviceUnlockInput.kt:168`、`ScreenAccessibility.kt:302`、`AndroidDeviceAccess.kt:310`、`ScreenSpill.kt:78`、`MainSplashSkip.kt:38`、`UserAppHandoff.kt:31`、两个 Navigator），收成一个常量。
-- 设备信息拼了三遍：`A/ui/MainActivity.kt:907`、`A/about/DiagnosticsCollector.kt:76`、`A/selfcheck/AndroidSelfCheck.kt:109`。
-- 同一查找散写：`A/VexiaZovexApp.kt:363,398`、`A/ui/MainActivity.kt` 的 `liveRun` 和 `frames` 两处都手写 `taskState.runs.value.firstOrNull { it.conversationId == id }`，而 `TaskCenterState.run(id)` 已存在。
-- `A/pocket/` 下的 `PocketDetector.java`、`GuardLifecycle.java`、`CompletionLockGate.java` 是全仓库主代码仅有的三个 Java 文件（贡献者 PR #679 带入，每个约 20 行纯逻辑，不是外部拷入的库）。改成 Kotlin，时长 500 / 2000 毫秒提成具名常量。
-- `C/mcp/McpTaskTools.kt:276` 私有的 `ON_PHONE_NOTE` 与 `C/remote/RemoteTasks.kt:83` 是同一句话的两份文案。合并会改 MCP 返回的提示文字，**碰对外文案**，由维护者定。
-- 下载文件名清洗两套规则串联：`A/browser/BrowserDownloads.kt:203-232`（`DownloadNames`，100 字符上限）、`A/cap/web/WebDownloads.kt:406-438`（80 字、按字节截）、`A/browser/PageDownloads.kt:42-43`（先后各过一遍）。留一套。**未核实**：`A/browser/*Downloads*`（约 500 行）与 `cap/web/WebDownloads.kt` 在带 Cookie 下载上是否还有可合并的重复。
+- The `"com.android.systemui"` literal is written in 8 places (`DeviceUnlockInput.kt:168`, `ScreenAccessibility.kt:302`, `AndroidDeviceAccess.kt:310`, `ScreenSpill.kt:78`, `MainSplashSkip.kt:38`, `UserAppHandoff.kt:31`, and two Navigators); collapse into one constant.
+- Device info is composed three times: `A/ui/MainActivity.kt:907`, `A/about/DiagnosticsCollector.kt:76`, `A/selfcheck/AndroidSelfCheck.kt:109`.
+- The same lookup is written out: `A/VexiaZovexApp.kt:363,398` and both `liveRun` and `frames` in `A/ui/MainActivity.kt` hand-write `taskState.runs.value.firstOrNull { it.conversationId == id }`, although `TaskCenterState.run(id)` exists.
+- `PocketDetector.java`, `GuardLifecycle.java`, and `CompletionLockGate.java` under `A/pocket/` are the only three Java files in main code across the repository (from contributor PR #679, each about 20 lines of pure logic, not an externally copied library). Convert to Kotlin and hoist the 500 / 2000 millisecond durations into named constants.
+- The private `ON_PHONE_NOTE` at `C/mcp/McpTaskTools.kt:276` and `C/remote/RemoteTasks.kt:83` are two copies of the same sentence. Merging changes the hint text MCP returns — **touches external copy**, up to the maintainer.
+- Two download file-name sanitizers chained: `A/browser/BrowserDownloads.kt:203-232` (`DownloadNames`, 100-character cap), `A/cap/web/WebDownloads.kt:406-438` (80 characters, byte-truncated), `A/browser/PageDownloads.kt:42-43` (both applied, one after the other). Keep one. **Unverified**: whether `A/browser/*Downloads*` (about 500 lines) and `cap/web/WebDownloads.kt` still have mergeable duplication in cookie-carrying downloads.
 
-### CLEAN-23 迁移和兼容代码：只登记，这轮不删
+### CLEAN-23 Migration and compatibility code: register only, don't delete this round
 
-项目首个提交是 2026-10-29，至今约 6 周，这些代码都很新，删了会影响老版本升级：
+The project's first commit is 2026-10-29, about 6 weeks ago, so all of this code is very new and deleting it would break upgrades from old versions:
 
-- `A/voice/model/LegacyVoiceMigration.kt`（371 行）+ `LegacyVoiceSnapshot.kt`（11-22）
-- `A/backup/PlainData.migrate`、`A/chat/PersonalHistoryImport.kt`、`dropOldCutTitles`（12-11）
-- `A/settings/ProviderPersistence.kt:88,105,154`（`migrateRoles`、`migrate`、`repairStaleContextDefaults`）
+- `A/voice/model/LegacyVoiceMigration.kt` (371 lines) + `LegacyVoiceSnapshot.kt` (11-22)
+- `A/backup/PlainData.migrate`, `A/chat/PersonalHistoryImport.kt`, `dropOldCutTitles` (12-11)
+- `A/settings/ProviderPersistence.kt:88,105,154` (`migrateRoles`, `migrate`, `repairStaleContextDefaults`)
 - `A/settings/WebSearchSettings.kt:68-80,131`
-- `A/settings/VoiceSettings.kt:74`（`reconcileTtsChoice`，每次服务商变动都调）
-- `C/tool/LegacyNames.kt`（115 行）、`C/assembly/TaskTools.kt:300-334`（三代工具改名）
-- `C/run/record/LegacyEvents.kt`、`C/run/trace/TraceFiles.kt:130-182`
-- `C/eval/RunFacts.kt:75-89`（`LEGACY_FINISH`）、`C/eval/RecordedEvidence.kt:44`
-- `C/agent/SpeedFlags.kt:28` 的 `RETIRED` 名单
-- `C/cap/mcp/LegacySseMcpClient.kt`（280 行）是 MCP 旧传输协议，属于功能，不是遗留
+- `A/settings/VoiceSettings.kt:74` (`reconcileTtsChoice`, called on every provider change)
+- `C/tool/LegacyNames.kt` (115 lines), `C/assembly/TaskTools.kt:300-334` (three generations of tool renames)
+- `C/run/record/LegacyEvents.kt`, `C/run/trace/TraceFiles.kt:130-182`
+- `C/eval/RunFacts.kt:75-89` (`LEGACY_FINISH`), `C/eval/RecordedEvidence.kt:44`
+- `SpeedFlags.kt:28`'s `RETIRED` list
+- `C/cap/mcp/LegacySseMcpClient.kt` (280 lines) is MCP's legacy transport protocol — a feature, not a leftover
 
-建议定一条「低于某版本不再直升」的线再一起删，不要零敲碎打。
+Suggested: draw a "no direct upgrade below version X" line and delete them all together, not piecemeal.
 
-## 5. 补丁式实现（PATCH）
+## 5. Patch-style implementations (PATCH)
 
-### PATCH-1 数字键盘豁免只认一个 App 的一张面板
+### PATCH-1 The numeric-keypad exemption recognizes one app's one panel only
 
-- **位置**：`C/safety/gate/NumericKeypadEditing.kt:14,51-53`。
-- **证据**（已复核）：`priceFieldNames = listOf("价格设置", "原价设置", "库存设置")`，要求三个标签同时出现在键盘上方才豁免「确定 / 删除」。另有一组 30 / 60 / 200 / 500 的坐标魔法数。
-- **改法**：只按结构判（完整的十键盘，加上方有获得焦点的数值输入，且不在付款页），去掉标签名单。
-- **风险**：小到中。别的 App 的数字键盘也不再误拦，属于放宽，**碰对外行为**。**把握**：高。
+- **Location**: `C/safety/gate/NumericKeypadEditing.kt:14,51-53`.
+- **Evidence** (re-checked): `priceFieldNames = listOf("价格设置", "原价设置", "库存设置")` (price/stock setting labels), requiring all three labels above the keypad before exempting "confirm / delete". There's also a set of 30 / 60 / 200 / 500 coordinate magic numbers.
+- **Fix**: judge structurally only (a complete ten-key pad plus a focused numeric input above and not on a payment page), dropping the label list.
+- **Risk**: small to medium. Other apps' numeric keypads stop being falsely blocked too, a relaxation that **touches external behavior**. **Confidence**: high.
 
-### PATCH-2 主循环按评测用的中文前缀跳过回放
+### PATCH-2 The main loop skips replay based on an eval-only Chinese prefix
 
-- **位置**：`C/agent/AgentLoop.kt:516,909`（`WEB_CHANNEL_PREFIX = "用网页"`），前缀来自 `C/eval/EvalTask.kt:181`。
-- **证据**（已复核）：产品代码用 `task.trimStart().startsWith("用网页")` 决定不回放。真实用户说「用浏览器……」或用英文说都不命中。
-- **改法**：渠道约束走 `RunSpec` 或评测钩子的字段，或者由路线匹配器按「路线只有手机做法」自己判。
-- **风险**：小。**把握**：高。
+- **Location**: `C/agent/AgentLoop.kt:516,909` (`WEB_CHANNEL_PREFIX = "用网页"` — "use the web"), the prefix coming from `C/eval/EvalTask.kt:181`.
+- **Evidence** (re-checked): product code uses `task.trimStart().startsWith("用网页")` to decide not to replay. Real users saying "use the browser…" or saying it in English never match.
+- **Fix**: carry the channel constraint in a `RunSpec` or eval-hook field, or let the route matcher decide itself based on "the route only has a phone approach".
+- **Risk**: small. **Confidence**: high.
 
-### PATCH-3 定时执行窗口写死 DeepSeek 一家
+### PATCH-3 The scheduled execution window is hard-coded to DeepSeek
 
-- **位置**：`C/trigger/ExecutionWindow.kt:28-39`、`C/general/ScheduleTask.kt:67-70,260,286`、`C/trigger/Triggers.kt`、`C/trigger/PlanEditor.kt`、`A/task/ui/PlanEditorDialog.kt`。
-- **证据**：枚举值是 `DeepSeekOffPeak`，工具参数是 `deepseek_off_peak`，不管任务实际用哪家模型。
-- **改法**：错峰时段登记到服务商表上，窗口类型叫 `off_peak`，按任务的服务商解析；旧值读取时映射。
-- **同因**：任务费用只为 DeepSeek 实现（`C/model/usage/DeepSeekPricing.kt`，字段叫 `deepSeekCost`），12-07 分析的 2.9 已点名。
-- **风险**：中，碰工具参数和已存的计划，**碰对外行为**。**把握**：中。
+- **Location**: `C/trigger/ExecutionWindow.kt:28-39`, `C/general/ScheduleTask.kt:67-70,260,286`, `C/trigger/Triggers.kt`, `C/trigger/PlanEditor.kt`, `A/task/ui/PlanEditorDialog.kt`.
+- **Evidence**: the enum value is `DeepSeekOffPeak` and the tool argument `deepseek_off_peak`, regardless of which vendor's model the task actually uses.
+- **Fix**: register off-peak windows on the provider table, name the window type `off_peak`, and resolve by the task's provider; map old values on read.
+- **Same cause**: task cost is implemented for DeepSeek only (`C/model/usage/DeepSeekPricing.kt`, with the field named `deepSeekCost`); 2.9 of the 12-07 analysis already named it.
+- **Risk**: medium, touches tool arguments and stored plans, **touches external behavior**. **Confidence**: medium.
 
-### PATCH-4 Cloudflare 特例穿了 7 处
+### PATCH-4 The Cloudflare special case pierces 7 places
 
-- **位置**：`C/model/ModelCatalog.kt:161,326-348`、`A/settings/ProviderTypes.kt:127`、`A/settings/ui/models/ModelSetupFormOps.kt:58-70`、`A/settings/ui/models/ModelSetupUiState.kt:85,122-135,169,183`、`A/settings/ui/models/ModelsVendorForm.kt:93`、`A/settings/ui/models/ModelsCopy.kt:211`、`A/settings/ProviderPresets.kt:49`。
-- **证据**：`isCloudflareWorkersAi` 的条件是「含 `/accounts/` 且（含 `api.cloudflare.com` 或含 `/ai`）」，任何路径里带 `/accounts/…/ai` 的中转地址都会被当成 Cloudflare 去列模型。
-- **改法**：预设声明「地址模板参数」（参数名、输入框文案、从粘贴内容里提取的规则）和「列模型方式」，表单、校验、显示名都按声明走。随 ARCH-1 一起做。
-- **风险**：中。**把握**：高。
+- **Location**: `C/model/ModelCatalog.kt:161,326-348`, `A/settings/ProviderTypes.kt:127`, `A/settings/ui/models/ModelSetupFormOps.kt:58-70`, `A/settings/ui/models/ModelSetupUiState.kt:85,122-135,169,183`, `A/settings/ui/models/ModelsVendorForm.kt:93`, `A/settings/ui/models/ModelsCopy.kt:211`, `A/settings/ProviderPresets.kt:49`.
+- **Evidence**: `isCloudflareWorkersAi`'s condition is "contains `/accounts/` and (contains `api.cloudflare.com` or contains `/ai`)", so any relay address with `/accounts/…/ai` in its path is treated as Cloudflare for model listing.
+- **Fix**: presets declare their "address template parameters" (parameter name, field copy, extraction rule from pasted content) and "model listing method", with the form, validation, and display name all following the declaration. Do it with ARCH-1.
+- **Risk**: medium. **Confidence**: high.
 
-### PATCH-5 不可逆判定是中英文关键词名单叠例外
+### PATCH-5 Irreversibility judgment is Chinese and English keyword lists with exceptions stacked on top
 
-- **位置**：`C/safety/gate/IrreversibleDetector.kt:43-133,356-377`。
-- **证据**：十几张词表（STRONG / EXACT_PAY / CONTACT_WORDS / APPLY_WORDS / CONTACT_ENGLISH…），再叠「例外的例外」：`FINANCIAL_JOB` 加 `JOB_ACTION_CUES` 加 `JOB_PAYMENT_DETAILS` 专为「支付产品经理」这类职位标题，`PAYMENT_ADS` 专为「支持花呗付款」，`ORDER_CONTEXT`、`STATUS_SUFFIXES` 同理。只有中文（含繁体折叠）和英文；界面有 13 种语言，日韩俄西等界面上的「发送 / 支付」完全不认。
-- **改法**：词表按语言拆成数据（一语言一块），例外改成结构规则（是否可点、是否在列表行里、同屏有没有应付金额），不再加按词的反例名单。至少把职位标题那组并进「列表行或标题文本不是动作按钮」这条通用判定。
-- **同因**：PATCH-9 的 `ClickFallback` 自带一份并行的确认词表。
-- **风险**：大。它管审批和对外节奏，**碰对外行为**，要分步做。**把握**：中。
+- **Location**: `C/safety/gate/IrreversibleDetector.kt:43-133,356-377`.
+- **Evidence**: a dozen word tables (STRONG / EXACT_PAY / CONTACT_WORDS / APPLY_WORDS / CONTACT_ENGLISH…), overlaid with "exceptions to exceptions": `FINANCIAL_JOB` plus `JOB_ACTION_CUES` plus `JOB_PAYMENT_DETAILS` specifically for job titles like "payment product manager", `PAYMENT_ADS` specifically for "supports Huabei payment", and `ORDER_CONTEXT` / `STATUS_SUFFIXES` likewise. Only Chinese (with traditional folding) and English; the UI has 13 languages, so "send / pay" on Japanese, Korean, Russian, Spanish and other UIs isn't recognized at all.
+- **Fix**: split the word tables into data per language (one block per language) and turn the exceptions into structural rules (is it clickable, is it inside a list row, is there an amount due on the same screen), no more per-word counter-example lists. At minimum fold the job-title group into the general rule "list-row or heading text isn't an action button".
+- **Same cause**: PATCH-9's `ClickFallback` carries its own parallel confirmation word list.
+- **Risk**: large. It governs approval and outward pacing, **touches external behavior**, needs to be done in steps. **Confidence**: medium.
 
-### PATCH-6 同一判断两份词表，结论不一致
+### PATCH-6 The same judgment in two word lists, reaching different conclusions
 
-- **敏感信息**：`C/learn/memory/SensitiveFilter.kt:11-13`（简体 + 英文，11 处调用：记忆、技能、示教、App 知识）对 `C/proactive/LearnText.kt:55-87`（繁、日、韩、西、俄、印尼、阿、波斯词表，加 40 词的 `NOT_AUTH` 排除表，只用在通知）。同一句「認証コード 482913」在通知里被拦，在记忆和技能里放行。
-  - **改法**：词表并进 `SensitiveFilter` 一处，`LearnText` 只留通知特有的处理。
-  - **风险**：中，记忆 / 技能会多拦其他语言的验证码，**碰对外行为**。**把握**：高。
-- **记忆删除意图**：`C/learn/memory/MemoryExtractor.kt:107-108`（`FORGET = 忘|别记|删|不用记|forget`、`ONE_OFF`）对 `C/general/MemoryRequests.kt`（684 行，含日、韩、俄、西、葡的删改与否定说法）。用日语或韩语说「忘掉」，在 `MemoryEdit` 里认，在自动抽取里一律被拒。
-  - **改法**：抽取改用 `MemoryRequests.requested("delete", …)`；`ONE_OFF` 并入同一词表或让模型在 op 里输出「一次性」字段。
-  - **风险**：小到中，行为向一致的方向变，**碰对外行为**。**把握**：高。
+- **Sensitive information**: `C/learn/memory/SensitiveFilter.kt:11-13` (simplified Chinese + English, 11 call sites: memory, skills, teaching, app knowledge) versus `C/proactive/LearnText.kt:55-87` (traditional Chinese, Japanese, Korean, Spanish, Russian, Indonesian, Arabic, Persian tables plus a 40-word `NOT_AUTH` exclusion list, used only for notifications). The same sentence "認証コード 482913" (verification code) is blocked in notifications but let through in memory and skills.
+  - **Fix**: merge the tables into `SensitiveFilter` in one place, leaving only notification-specific handling in `LearnText`.
+  - **Risk**: medium, memory and skills will block other languages' verification codes more often, **touches external behavior**. **Confidence**: high.
+- **Memory deletion intent**: `C/learn/memory/MemoryExtractor.kt:107-108` (`FORGET = 忘|别记|删|不用记|forget` — "forget / don't remember / delete / no need to remember", plus `ONE_OFF`) versus `C/general/MemoryRequests.kt` (684 lines, covering Japanese, Korean, Russian, Spanish, and Portuguese deletion, modification, and negation phrasings). Saying "forget it" in Japanese or Korean is recognized by `MemoryEdit` but always rejected in automatic extraction.
+  - **Fix**: extraction uses `MemoryRequests.requested("delete", …)`; `ONE_OFF` merges into the same table, or the model outputs a "one-off" field in the op.
+  - **Risk**: small to medium, behavior changes toward consistency, **touches external behavior**. **Confidence**: high.
 
-### PATCH-7 记忆的「用户有没有明说」靠 13 种语言的正则；中文地名启发式叠例外
+### PATCH-7 Memory's "did the user say it explicitly" relies on 13 languages of regexes; the Chinese place-name heuristic stacks exceptions
 
-- **位置**：`C/general/MemoryRequests.kt` 全文 684 行（调用在 `C/general/MemoryTools.kt:134,196` 和 `C/learn/memory/MemoryExtractor.kt:70`）；`C/learn/memory/UserUtterances.kt:154-174`。
-- **证据**：每种语言一组 save / update / delete / 否定 / 假设 / 反问的正则，里面有大量「改天、改变不算」「存款、存货不算」式的反例。`PLACE` 正则是 24 个中文后缀字，后面叠了约 60 个 `ORDINARY_ENDINGS` 和 15 个 `ORDINARY_STARTS` 例外，注释自己列出还会误判的例子，只对中文有效。
-- **改法**：只保留结构性的那一条（引文必须出自用户本轮原话，已有），意图判断交给模型，靠已有的结果提示和撤销兜住；地名交给模型在 quote 里逐字引用后做子串核对，去掉后缀表。
-- **风险**：中，会放宽拦截，**碰对外行为**，要维护者拍板。**把握**：中。
+- **Location**: all 684 lines of `C/general/MemoryRequests.kt` (called from `C/general/MemoryTools.kt:134,196` and `C/learn/memory/MemoryExtractor.kt:70`); `C/learn/memory/UserUtterances.kt:154-174`.
+- **Evidence**: one group of save / update / delete / negation / hypothetical / rhetorical-question regexes per language, full of counter-examples like "change the day" and "change" don't count, "deposit" and "inventory" don't count. The `PLACE` regex is 24 Chinese suffix characters followed by about 60 `ORDINARY_ENDINGS` and 15 `ORDINARY_STARTS` exceptions, with the comment itself listing cases it still misjudges — and it only works for Chinese.
+- **Fix**: keep only the structural rule (quotations must come from the user's current utterance, already present), leave intent judgment to the model, backstopped by the existing result hints and undo; for place names, have the model quote verbatim and check substring containment, dropping the suffix tables.
+- **Risk**: medium, relaxes interception, **touches external behavior**, needs the maintainer's sign-off. **Confidence**: medium.
 
-### PATCH-8 设置引导的页面文字只写了中、英、繁；认得的品牌新版本反而不走通用
+### PATCH-8 Setup guide page text covers only Chinese, English, and traditional Chinese; recognized brands on new versions skip the generic path
 
-- **位置**：`A/cap/phone/setup/DeveloperOptionsProfiles.kt:32-70,82-113`；`DeveloperOptionsNavigator.kt:32-37`；`WirelessPairingNavigator.kt:35-38`。
-- **证据**：通用做法（按资源名读系统设置自己的字符串）已有，但 HyperOS / MIUI 的「OS version」、One UI 的「Software information」、ColorOS 的「Version」没有资源名回退，其余 10 种界面语言下必然点不到。`forProfile` 对认得的品牌、未核对的大版本返回 null（直接手动），认不出的品牌反而按 AOSP 试。
-- **改法**：每个 profile 以资源名或控件 id 为主，写死文字只作补充；未核对版本退到 AOSP 试一次，失败再手动（已有 `MAX_IDLE_CHECKS` 兜着）。与 ARCH-28 合做。
-- **风险**：中。后一半会改变部分机型的引导行为，**碰对外行为**，需维护者拍板，且需真机验证。**把握**：高。
+- **Location**: `A/cap/phone/setup/DeveloperOptionsProfiles.kt:32-70,82-113`; `DeveloperOptionsNavigator.kt:32-37`; `WirelessPairingNavigator.kt:35-38`.
+- **Evidence**: the generic approach (reading system settings' own strings by resource name) already exists, but HyperOS / MIUI's "OS version", One UI's "Software information", and ColorOS's "Version" have no resource-name fallback, so they can't be found in the other 10 UI languages. `forProfile` returns null for recognized brands with unverified major versions (going straight to manual), while unrecognized brands are tried as AOSP.
+- **Fix**: each profile primarily uses resource names or control ids, with hard-coded text only as a supplement; unverified versions fall back to trying AOSP once, then manual (already covered by `MAX_IDLE_CHECKS`). Do it with ARCH-28.
+- **Risk**: medium. The second half changes guide behavior on some models, **touches external behavior**, needs the maintainer's sign-off and on-device verification. **Confidence**: high.
 
-### PATCH-9 读屏和点击里的中英词表各处自备
+### PATCH-9 Screen reads and taps each keep their own Chinese/English word lists
 
-- **位置**：`A/cap/phone/a11y/ClickFallback.kt:18-35`（自带确认词、对外 id 词、开关词，与 `IrreversibleDetector` 并行）；`A/cap/phone/a11y/AndroidScreen.kt:745`（`SEARCH_WORDS`）；`C/screen/uistate/BackAffordance.kt:16`；`C/screen/uistate/LimitNotice.kt:18`；开屏广告见下。
-- **开屏广告**：`C/cap/phone/SplashAd.kt:37-42`（判定用的 `SKIP_WORD`、`SKIP_ID` 正则）对 `A/cap/phone/a11y/SplashScan.kt:104-107`（查找用的 `TEXTS`、`MORE_TEXTS`、`IDS`）。查找词和判定词各一份，要手工对齐。`IDS` 里有 `tt_splash_skip_btn`、`ksad_splash_skip_view` 两家广告 SDK 的专用 id，而项目已有按 App 记住 id 的通用机制（`SplashMemory` / `SplashButtons`）。
-- **证据**：同类「按界面文字认意图」的词表至少五处，只有中英（部分带繁体）。`ContextEditMenu.kt` 用系统资源 `android.R.string.paste` 认「粘贴」，是现成的通用写法。
-- **改法**：词表集中到 core 一处，能用系统资源、控件 id、控件角色的先用；`ClickFallback` 的对外词并入 `IrreversibleDetector` 同一份；开屏广告的查找词和 id 模式由 `SplashAd` 单点导出，SDK 专用 id 留作 `SplashMemory` 的初始种子。
-- **风险**：中。**把握**：中。
+- **Location**: `A/cap/phone/a11y/ClickFallback.kt:18-35` (its own confirmation words, outward-action id words, switch words, parallel to `IrreversibleDetector`); `A/cap/phone/a11y/AndroidScreen.kt:745` (`SEARCH_WORDS`); `C/screen/uistate/BackAffordance.kt:16`; `C/screen/uistate/LimitNotice.kt:18`; splash ads see below.
+- **Splash ads**: `C/cap/phone/SplashAd.kt:37-42` (the `SKIP_WORD` / `SKIP_ID` regexes used for judging) versus `A/cap/phone/a11y/SplashScan.kt:104-107` (`TEXTS`, `MORE_TEXTS`, `IDS` used for finding). Find words and judge words are separate copies that must be aligned by hand. `IDS` contains `tt_splash_skip_btn` and `ksad_splash_skip_view`, ids specific to two ad SDKs, while the project already has a generic mechanism for remembering ids per app (`SplashMemory` / `SplashButtons`).
+- **Evidence**: at least five sites of this "recognize intent from UI text" kind, Chinese and English only (some with traditional Chinese). `ContextEditMenu.kt` recognizes "paste" via the system resource `android.R.string.paste`, which is the ready-made generic approach.
+- **Fix**: centralize the word lists in one core place, preferring system resources, control ids, and control roles where available; merge `ClickFallback`'s outward words into `IrreversibleDetector`'s single copy; have `SplashAd` export the splash-ad find words and id patterns from one point, keeping SDK-specific ids as initial seeds for `SplashMemory`.
+- **Risk**: medium. **Confidence**: medium.
 
-### PATCH-10 按模型名子串或主机名猜能力
+### PATCH-10 Guessing capabilities from model-name substrings or hostnames
 
-- **语音（5 处）**：`A/voice/Transcriber.kt:159`（`gpt-transcribe`）、`A/voice/BailianProtocol.kt:40`（`qwen-audio`）、`A/voice/vendors/VendorStt.kt:141`（`qwen3-asr`）、`A/voice/model/VoiceVoices.kt:38`（`seed-tts-1`）、`A/calls/OpenAiCallProtocol.kt:68`（`host == "api.openai.com"` 才下发转写模型，连带 `A/calls/VolcRealtimeClient.kt:125` 对非官方地址把连接超时放到 60 秒）。
-  - **改法**：写成 `SttBinding` / `TtsBinding` / `RealtimeBinding` 上的字段（语言字段名、是否要中间结果、音色表 id、转写模型、连接超时），由 `VoiceVendors` 登记时填，协议层只读字段。
-- **媒体模型**：`C/model/VendorImages.kt:38,42`、`C/model/VendorVideos.kt:49-52,68,121,225,271`、`C/model/OpenAiVideos.kt:55`、`C/model/ArkSeedance.kt:39-45`。`startsWith("wan2.7")`、`"edit" in m`、`"i2v" in model`、`"pro" in model`、`"flash" in model`、`startsWith("T2V-01")`，而 `models` 列表本来就是写死的官方清单。
-  - **改法**：每个 backend 给一张「模型 → 能力」表，和 `models` 同一处；认不出的退回共同能力（这个退路已经有了）。
-- **风险**：小到中，不改对外行为。**把握**：语音高，媒体中。
+- **Voice (5 sites)**: `A/voice/Transcriber.kt:159` (`gpt-transcribe`), `A/voice/BailianProtocol.kt:40` (`qwen-audio`), `A/voice/vendors/VendorStt.kt:141` (`qwen3-asr`), `A/voice/model/VoiceVoices.kt:38` (`seed-tts-1`), `A/calls/OpenAiCallProtocol.kt:68` (sending the transcription model only when `host == "api.openai.com"`, which also leads `A/calls/VolcRealtimeClient.kt:125` to raise the connection timeout to 60 seconds for non-official addresses).
+  - **Fix**: write them as fields on `SttBinding` / `TtsBinding` / `RealtimeBinding` (language field name, whether intermediate results are needed, voice-table id, transcription model, connection timeout), filled in when `VoiceVendors` registers, with protocol layers only reading fields.
+- **Media models**: `C/model/VendorImages.kt:38,42`, `C/model/VendorVideos.kt:49-52,68,121,225,271`, `C/model/OpenAiVideos.kt:55`, `C/model/ArkSeedance.kt:39-45`. `startsWith("wan2.7")`, `"edit" in m`, `"i2v" in model`, `"pro" in model`, `"flash" in model`, `startsWith("T2V-01")`, while the `models` list itself is already a hard-coded official list.
+  - **Fix**: give each backend a "model → capabilities" table in the same place as `models`; unrecognized models fall back to common capabilities (that fallback already exists).
+- **Risk**: small to medium, no external behavior change. **Confidence**: high for voice, medium for media.
 
-### PATCH-11 品牌判断有 4 处没走设备档案入口
+### PATCH-11 Four brand judgments don't go through the device profile entry point
 
-- **位置**（已复核）：
-  - `A/voice/SystemSpeech.kt:151-155`：只传 manufacturer，并用 `INCREMENTAL` 正则 `^OS\d+\.` 自己认 HyperOS，而 `SystemSkin.HyperOS` 已有。
-  - `A/calls/CallAudioConflicts.kt:15-18`：自带 `Vendor{GENERIC, XIAOMI}` 枚举，且不传 `Build.PRODUCT`。
-  - `A/cap/phone/setup/ShellGrantHints.kt:17`：不传 `product`。
-  - `A/cap/phone/shell/ShellCallAudio.kt:911` 与 `A/calls/TelecomMuteLease.kt:63`：同一判断两种取法。前者在 shell 进程，直读有理由，补上 product 并写进注释。
-- **证据**：后三处不传 `product`，官方模拟器的判定和 `DeviceProfiles.family` 不同。`RepoRulesTest.kt:148-155` 只查带引号的品牌字符串，不查 `Build.MANUFACTURER|BRAND` 的直接读取。
-- **改法**：App 进程内统一用 `DeviceProfiles.family` / `current.skin`；通话冲突提示改成 `VendorFamily` 上的一个属性；规则测试加一条「`Build.MANUFACTURER` / `Build.BRAND` 只在 `DeviceProfiles.kt` 和诊断信息里出现」。
-- **风险**：小。**把握**：高。
+- **Location** (re-checked):
+  - `A/voice/SystemSpeech.kt:151-155`: passes only manufacturer and recognizes HyperOS itself with the `INCREMENTAL` regex `^OS\d+\.`, although `SystemSkin.HyperOS` already exists.
+  - `A/calls/CallAudioConflicts.kt:15-18`: carries its own `Vendor{GENERIC, XIAOMI}` enum and doesn't pass `Build.PRODUCT`.
+  - `A/cap/phone/setup/ShellGrantHints.kt:17`: doesn't pass `product`.
+  - `A/cap/phone/shell/ShellCallAudio.kt:911` and `A/calls/TelecomMuteLease.kt:63`: the same judgment made two ways. The former is in the shell process, so reading directly is justified — add product and note it in a comment.
+- **Evidence**: the last three don't pass `product`, so official emulators are judged differently from `DeviceProfiles.family`. `RepoRulesTest.kt:148-155` only checks quoted brand strings, not direct reads of `Build.MANUFACTURER|BRAND`.
+- **Fix**: inside the app process use `DeviceProfiles.family` / `current.skin` uniformly; turn the call-conflict hint into a property on `VendorFamily`; add a rule test that "`Build.MANUFACTURER` / `Build.BRAND` appear only in `DeviceProfiles.kt` and diagnostics".
+- **Risk**: small. **Confidence**: high.
 
-### PATCH-12 配对指令的字符串匹配写了四处
+### PATCH-12 Pairing-command string matching written in four places
 
-- **位置**：`A/discord/DiscordChannel.kt:203-206`、`A/slack/SlackChannel.kt:204-208`（`isPairingCommand`）；`C/cap/discord/DiscordApi.kt:414-419`、`C/cap/slack/SlackApi.kt:370-375`（`extractPairCode`）；UI 里 `"!pair ${code}"` 字面量十余处（`A/discord/ui/DiscordSettings.kt:267-318`、`A/slack/ui/SlackSettings.kt:323-359`）。
-- **同因**：`A/telegram/TelegramChannel.kt:265` 特判 `/start`；配对码生成三份（`TelegramRuntime.kt:118`、`DiscordRuntime.kt:125`、`SlackRuntime.kt:140`），字母表相同，Telegram 的生成算法和码长与另两家不同。
-- **改法**：一个 `ChannelPairing`，包含生成、指令前缀常量、`parse`、`isPairingCommand`，四处共用。各家的码长和指令文字保持不变。
-- **风险**：小。**把握**：高。
+- **Location**: `A/discord/DiscordChannel.kt:203-206`, `A/slack/SlackChannel.kt:204-208` (`isPairingCommand`); `C/cap/discord/DiscordApi.kt:414-419`, `C/cap/slack/SlackApi.kt:370-375` (`extractPairCode`); a dozen-plus `"!pair ${code}"` literals in UI (`A/discord/ui/DiscordSettings.kt:267-318`, `A/slack/ui/SlackSettings.kt:323-359`).
+- **Same cause**: `A/telegram/TelegramChannel.kt:265` special-cases `/start`; pairing-code generation exists three times (`TelegramRuntime.kt:118`, `DiscordRuntime.kt:125`, `SlackRuntime.kt:140`), with the same alphabet but Telegram's generator and code length differing from the other two.
+- **Fix**: one `ChannelPairing` with generation, command-prefix constants, `parse`, and `isPairingCommand`, shared by all four sites. Each vendor's code length and command text stay the same.
+- **Risk**: small. **Confidence**: high.
 
-### PATCH-13 状态枚举在各客户端手抄成封闭集合，已漂移出过 bug
+### PATCH-13 State enums hand-copied as closed sets in each client, which has already drifted into a bug
 
-- **位置**：`companions/vexia_zovex/scripts/vexia_zovex_cli.py:44-46`、`companions/vexia_zovex-feishu/src/vexia_zovex_feishu/bridge.py:15-16`、`companions/relay/web/console.js:34,86`、`companions/vexia_zovex/scripts/vexia_zovex_desk/desk.js:72,223`；源头在 `C/remote/RemoteTasks.kt:73-81`。
-- **证据**：`0781855f8`「飞书伴侣漏认 queued 状态导致…锁死会话」。`api_version != 1` 的判断也抄了三处（`vexia_zovex_cli.py:158,329`、`vexia_zovex_feishu/api.py:111`）。CLI 版本号 `vexia_zovex_cli.py:27` 与 `pyproject.toml:7` 各写一份。
-- **改法**：客户端只硬编码「终态」和「要人处理」两个集合，其余未知状态一律按进行中处理；`RemoteStatus` 加一条契约测试钉住全集（`cliContractTest` 已有位置）。
-- **风险**：小，不改协议。**把握**：中高。
+- **Location**: `companions/vexia_zovex/scripts/vexia_zovex_cli.py:44-46`, `companions/vexia_zovex-feishu/src/vexia_zovex_feishu/bridge.py:15-16`, `companions/relay/web/console.js:34,86`, `companions/vexia_zovex/scripts/vexia_zovex_desk/desk.js:72,223`; the source of truth is `C/remote/RemoteTasks.kt:73-81`.
+- **Evidence**: `0781855f8` — "the Feishu companion failed to recognize the queued state, deadlocking the conversation". The `api_version != 1` check is also copied in three places (`vexia_zovex_cli.py:158,329`, `vexia_zovex_feishu/api.py:111`). The CLI version number is written twice, at `vexia_zovex_cli.py:27` and `pyproject.toml:7`.
+- **Fix**: clients hard-code only the "terminal" and "needs a human" sets, treating any other unknown state as in progress; add a contract test pinning the full `RemoteStatus` set (the `cliContractTest` location already exists).
+- **Risk**: small, no protocol change. **Confidence**: medium-high.
 
-### PATCH-14 MCP 服务目录的生成校验没进 CI
+### PATCH-14 MCP service catalog generation checks aren't in CI
 
-- **位置**：`tools/check.sh:15-24` 只跑 `tools/mcp/tests`，没跑 `tools/mcp/build_catalog.py --check` 和 `build_logos.py --check`（i18n 有对应的 `translations.py check`）。
-- **证据**：手动跑了两条，当前都通过，没有漂移，只是没人守着。
-- **改法**：在 `cli()` 段加两行。
-- **风险**：小。**把握**：高。
+- **Location**: `tools/check.sh:15-24` runs only `tools/mcp/tests`, not `tools/mcp/build_catalog.py --check` or `build_logos.py --check` (i18n has the equivalent `translations.py check`).
+- **Evidence**: both were run by hand and currently pass with no drift; nobody is just watching them.
+- **Fix**: add two lines to the `cli()` section.
+- **Risk**: small. **Confidence**: high.
 
-### PATCH-15 通知按 App 写死的拆分
+### PATCH-15 Notification splitting hard-coded per app
 
-- **位置**：`C/proactive/NoticeShapes.kt:25-33`（4 个 QQ 包名 + 微信，「[3条]」「某人: 」）；`C/proactive/ContactIdentity.kt:37-39,59`（「(N条新消息)」和括号数字的正则，另有 `LEGACY_UNREAD_COUNT`）。
-- **证据**：注释写明四种写法里两种「没在真机上看到过、是猜的」，以及「见到一种补一种」；未读数只认中文写法。
-- **改法**：按结构不按包名。对所有非会话样式通知统一做「标题尾部计数剥离」和「正文 `名字: 话` 且同一 key 多次出现」的判断；或把这一步交给已有的归纳模型输出 sender / group。
-- **风险**：中，改联系人归并结果，**碰对外行为**。**把握**：中。
+- **Location**: `C/proactive/NoticeShapes.kt:25-33` (4 QQ package names plus WeChat, `"[3条]"` — "[3 messages]" — and `"某人: "` — "someone: "); `C/proactive/ContactIdentity.kt:37-39,59` (the `"(N条新消息)"` — "(N new messages)" — and bracketed-digit regexes, plus `LEGACY_UNREAD_COUNT`).
+- **Evidence**: the comments say two of the four forms "haven't been seen on a device, they're guesses", and "add one whenever we see one"; the unread count only recognizes Chinese.
+- **Fix**: judge by structure rather than package name. For all non-conversation-style notifications, uniformly do "strip a trailing count from the title" and "body is `name: words` appearing multiple times under the same key"; or leave this step to the existing digest model to output sender / group.
+- **Risk**: medium, changes contact-merging results, **touches external behavior**. **Confidence**: medium.
 
-### PATCH-16 基础提示词里有领域个案句
+### PATCH-16 Case-specific domain sentences in the base prompt
 
-- **位置**：`core/src/main/resources/prompts/system/principles.md`。
-- **证据**：「助力, 砍价, 拼团 invites」一条；「买, 下单, 购买, 付款 or 拍下 means the whole purchase」和前文「buying includes payment」重复，且只列中文词；外卖地址、客服口头承诺、券后价等购物规则每个任务都带。
-- **改法**：购物和配送类规则挪进一个技能或按需知识；重复的那条并掉。
-- **风险**：小到中，会改模型行为，**碰对外行为**，要过评测。**把握**：中。
+- **Location**: `core/src/main/resources/prompts/system/principles.md`.
+- **Evidence**: one line about "助力, 砍价, 拼团 invites" ("boost, bargain, group-buy invites"); "买, 下单, 购买, 付款 or 拍下 means the whole purchase" duplicates the earlier "buying includes payment" and only lists Chinese words; shopping rules like delivery addresses, verbal support promises, and post-coupon prices ride along on every task.
+- **Fix**: move shopping and delivery rules into a skill or on-demand knowledge; merge the duplicated line.
+- **Risk**: small to medium, changes model behavior, **touches external behavior**, must pass evals. **Confidence**: medium.
 
-### PATCH-17 有状态流却轮询
+### PATCH-17 Polling despite having a state flow
 
-- **位置**：`A/task/RunTeardown.kt:150`（`while (service.hasActiveRuns()) delay(500)`）；`A/about/AutomaticUpdates.kt:56-63`（每秒查一次下载阶段）。
-- **改法**：前者改等 `taskState.runs` 变空；后者若下载器有状态流就改订阅（**未核实**它有没有）。
-- **风险**：小。**把握**：中。
+- **Location**: `A/task/RunTeardown.kt:150` (`while (service.hasActiveRuns()) delay(500)`); `A/about/AutomaticUpdates.kt:56-63` (checks the download stage every second).
+- **Fix**: make the former wait for `taskState.runs` to become empty; for the latter, subscribe if the downloader has a state flow (**unverified** whether it does).
+- **Risk**: small. **Confidence**: medium.
 
-### PATCH-18 Telegram 相册靠「等 500ms 再取、最多 3 轮」凑齐
+### PATCH-18 Telegram albums assembled by "wait 500ms and re-fetch, up to 3 rounds"
 
-- **位置**：`A/telegram/TelegramChannel.kt:104-110,142-171,347-350`（`ALBUM_SETTLE_MS` / `ALBUM_SETTLE_ROUNDS`）。
-- **说明**：Bot API 不告诉相册有几张，属于协议限制，不是随手补丁；但同一件事叠了延时重取和满页暂存两层。
-- **改法**：统一成「相册一律进暂存，下一次轮询没有新成员才出仓」这一条规则，去掉定时重取。
-- **风险**：中，会碰收图时序，需真机回归。**把握**：中。
+- **Location**: `A/telegram/TelegramChannel.kt:104-110,142-171,347-350` (`ALBUM_SETTLE_MS` / `ALBUM_SETTLE_ROUNDS`).
+- **Note**: the Bot API doesn't say how many photos an album has — a protocol limitation, not a casual patch; but the same problem stacks two layers, delayed re-fetching and full-page staging.
+- **Fix**: unify into one rule — "albums always go to staging, released only when the next poll brings no new members" — dropping the timed re-fetch.
+- **Risk**: medium, touches image-intake timing, needs on-device regression. **Confidence**: medium.
 
-### PATCH-19 通话音频的自愈判据叠了 5 层：只登记，这轮不动
+### PATCH-19 Call audio's self-healing criteria stack 5 layers: register only, don't touch this round
 
-- **位置**：`A/cap/phone/shell/ShellCallAudio.kt:908-934`；`A/calls/CallMediaOps.kt:152,287`。
-- **证据**：写入为零 600ms 重建（`ZERO_REBUILD_MS`，注释写明「旧的 1.5s 直接交还系统仍作兜底」）、播放头冻结 1s、track 积压 2s、采集 2s / 5s 只有底噪重建（最多 4 次）、被系统静音 2s。应用侧还有 1.5s / 350ms 看门狗和 1s / 3.5s 道别尾巴。
-- **评价**：路径是 AOSP 通用的（DIRECT / REDIRECT 两种后端按能力依次试），没有按机型写死。问题在阈值各自为政、新旧判据并存。
-- **改法**：收成一张「症状 → 动作」的策略表，去掉被新判据覆盖的旧兜底。必须先用真机诊断数据确认哪些从未触发。
-- **风险**：大，直接影响通话可靠性。**把握**：中。
+- **Location**: `A/cap/phone/shell/ShellCallAudio.kt:908-934`; `A/calls/CallMediaOps.kt:152,287`.
+- **Evidence**: rebuild after 600ms of writing zeros (`ZERO_REBUILD_MS`, the comment noting "the old 1.5s hand-back to the system still stands as a fallback"), playback head frozen for 1s, track backlog 2s, capture at 2s / 5s only rebuilding on noise floor (max 4 times), 2s when muted by the system. The app side adds a 1.5s / 350ms watchdog and a 1s / 3.5s farewell tail.
+- **Assessment**: the path is generic AOSP (DIRECT / REDIRECT backends tried in order by capability), not hard-coded per model. The problem is thresholds each doing their own thing, with old and new criteria coexisting.
+- **Fix**: collapse into one "symptom → action" policy table, dropping old fallbacks covered by newer criteria. Must first confirm from on-device diagnostics which never fire.
+- **Risk**: large, directly affects call reliability. **Confidence**: medium.
 
-## 6. 建议的批次
+## 6. Suggested batches
 
-每批内的任务互不依赖，可以分给不同的人或 Agent；同一批里标「合做」的条目动同一批文件，要放在一个任务里。
+Tasks within a batch are independent and can go to different people or agents; items marked "do together" in the same batch touch the same files and must be one task.
 
-### 第一批：纯删除，零行为风险
+### Batch one: pure deletion, zero behavior risk
 
-| 任务 | 条目 | 检查段 |
+| Task | Items | Check section |
 |---|---|---|
-| 1-A 资源和基线 | CLEAN-14、CLEAN-15 | `cli`、`app` |
-| 1-B 文档和私有痕迹 | CLEAN-16、CLEAN-18（失效引用、插件示例、署名）、CLEAN-19 | `cli` |
-| 1-C 假开关 | CLEAN-7（`persona` 除外）、ARCH-33 | `app` |
-| 1-D core 死代码 | CLEAN-6、CLEAN-8、CLEAN-13 的 core 部分 | `core` |
-| 1-E app 死代码 | CLEAN-9、CLEAN-10、CLEAN-11、CLEAN-12、CLEAN-13 的 app 部分 | `app` |
-| 1-F 任务预算链 | CLEAN-3 | `core`、`app` |
-| 1-G 通道选择 | CLEAN-4 | `core`、`app` |
+| 1-A Resources and baseline | CLEAN-14, CLEAN-15 | `cli`, `app` |
+| 1-B Docs and private traces | CLEAN-16, CLEAN-18 (stale references, plugin examples, attribution), CLEAN-19 | `cli` |
+| 1-C Fake switches | CLEAN-7 (except `persona`), ARCH-33 | `app` |
+| 1-D core dead code | CLEAN-6, CLEAN-8, the core part of CLEAN-13 | `core` |
+| 1-E app dead code | CLEAN-9, CLEAN-10, CLEAN-11, CLEAN-12, the app part of CLEAN-13 | `app` |
+| 1-F Task budget chain | CLEAN-3 | `core`, `app` |
+| 1-G Transport selection | CLEAN-4 | `core`, `app` |
 
-1-C 和 1-E 都会碰 `FeatureFlags.kt` 和 `task/` 下的文件，排先后或合成一个任务。
+1-C and 1-E both touch `FeatureFlags.kt` and files under `task/`, so order them or merge into one task.
 
-### 第二批：两个缺陷和小改动的个案补丁
+### Batch two: two defects and the case patches for small changes
 
-| 任务 | 条目 |
+| Task | Items |
 |---|---|
-| 2-A 备份登记 | BUG-1、ARCH-10 |
-| 2-B 守卫码枚举 | BUG-2、ARCH-11 |
-| 2-C 品牌入口 | PATCH-11 |
-| 2-D 评测前缀 | PATCH-2 |
-| 2-E 渠道配对与状态 | PATCH-12、PATCH-13、PATCH-14 |
-| 2-F 小重构 | ARCH-9、ARCH-13、ARCH-26、ARCH-29、ARCH-31、ARCH-32、CLEAN-20、CLEAN-22、PATCH-17 |
+| 2-A Backup registration | BUG-1, ARCH-10 |
+| 2-B Guard code enum | BUG-2, ARCH-11 |
+| 2-C Brand entry points | PATCH-11 |
+| 2-D Eval prefix | PATCH-2 |
+| 2-E Channel pairing and state | PATCH-12, PATCH-13, PATCH-14 |
+| 2-F Small refactors | ARCH-9, ARCH-13, ARCH-26, ARCH-29, ARCH-31, ARCH-32, CLEAN-20, CLEAN-22, PATCH-17 |
 
-### 第三批：结构收口
+### Batch three: structural consolidation
 
-| 任务 | 条目 |
+| Task | Items |
 |---|---|
-| 3-A 服务商表成为唯一来源 | ARCH-1、ARCH-2、ARCH-3、PATCH-4、PATCH-10（媒体模型部分） |
-| 3-B 渠道共用层 | ARCH-5、ARCH-6 |
-| 3-C 取依赖规则 | ARCH-7、ARCH-8（第一步） |
-| 3-D 存储合一 | ARCH-23 |
-| 3-E 媒体适配 | ARCH-20、ARCH-22 |
-| 3-F 设置页驱动 | ARCH-28（PATCH-8 的后一半等维护者定） |
-| 3-G 实时语音 | ARCH-17、ARCH-18、ARCH-19、PATCH-10（语音部分） |
-| 3-H 主循环 | ARCH-14、ARCH-16 |
-| 3-I 其他 | ARCH-25、ARCH-30 |
+| 3-A Provider table becomes the single source | ARCH-1, ARCH-2, ARCH-3, PATCH-4, PATCH-10 (media models) |
+| 3-B Shared channel layer | ARCH-5, ARCH-6 |
+| 3-C Dependency lookup rules | ARCH-7, ARCH-8 (step one) |
+| 3-D Storage unification | ARCH-23 |
+| 3-E Media adapters | ARCH-20, ARCH-22 |
+| 3-F Settings page driver | ARCH-28 (PATCH-8's second half awaits the maintainer) |
+| 3-G Realtime voice | ARCH-17, ARCH-18, ARCH-19, PATCH-10 (voice) |
+| 3-H Main loop | ARCH-14, ARCH-16 |
+| 3-I Other | ARCH-25, ARCH-30 |
 
-### 第四批：需维护者拍板或单独立项
+### Batch four: needs the maintainer's sign-off or a separate project
 
-- **等拍板后才能做**：ARCH-4（语音旧路径）、CLEAN-1（主动学习操作）、CLEAN-2（收尾核查）、CLEAN-5（解除配对）、CLEAN-7 的 `persona`、CLEAN-17（媒体和原型）、CLEAN-18 的一次性文档和 plans。
-- **碰对外行为，单独立项**：PATCH-1、PATCH-3、PATCH-5、PATCH-6、PATCH-7、PATCH-8（后一半）、PATCH-9、PATCH-15、PATCH-16、PATCH-18、ARCH-15、ARCH-24、ARCH-27。
-- **风险大，单独排期**：ARCH-12（镜像流）、ARCH-21（账号登录表示法）、ARCH-8 第二步（sidecar 合并）。
-- **这轮不动**：PATCH-19（通话音频阈值）、CLEAN-23（迁移代码）、CLEAN-21（测试搬家，可选）、ARCH-34。
+- **Awaits sign-off**: ARCH-4 (legacy voice path), CLEAN-1 (proactive learning operations), CLEAN-2 (wrap-up verification), CLEAN-5 (unpair), CLEAN-7's `persona`, CLEAN-17 (media and prototypes), CLEAN-18's one-off docs and plans.
+- **Touches external behavior, separate project**: PATCH-1, PATCH-3, PATCH-5, PATCH-6, PATCH-7, PATCH-8 (second half), PATCH-9, PATCH-15, PATCH-16, PATCH-18, ARCH-15, ARCH-24, ARCH-27.
+- **High risk, schedule separately**: ARCH-12 (mirrored flows), ARCH-21 (account sign-in representation), ARCH-8 step two (sidecar merging).
+- **Untouched this round**: PATCH-19 (call audio thresholds), CLEAN-23 (migration code), CLEAN-21 (test relocation, optional), ARCH-34.
 
-## 7. 需要维护者定的事
+## 7. Decisions the maintainer needs to make
 
-1. **收尾核查**（CLEAN-2）：删掉，还是留着等恢复？留的话写进 roadmap 并写明恢复条件。
-2. **语音旧路径**（ARCH-4）：迁移失败的旧安装改成「目录为空，提示重试」，可以吗？这是删掉 27 处分叉的前提。
-3. **主动学习的管理操作**（CLEAN-1）：确认不再做「Vexia Zovex 知道了什么」这类界面就删。
-4. **「解除配对」**（CLEAN-5）：生产里已没有入口，是有意下线还是入口丢了？
-5. **`persona` 开关**（CLEAN-7）：以前手动关过的旧安装怎么办？直接按开处理，还是在开发者选项里接上？
-6. **拦截范围会变的几项**：PATCH-1（数字键盘放宽）、PATCH-5（不可逆判定）、PATCH-6（敏感词和记忆意图合并）、PATCH-7（记忆意图交给模型）。这几项超出「不改后端功能」，做不做、做到哪一步需要拍板。
-7. **设置引导**（PATCH-8）：认得的品牌遇到未核对版本，改成先按 AOSP 试一次再退手动，可以吗？
-8. **`docs/design/plans`、原型和 `docs/dev` 的一次性文档**（CLEAN-17、CLEAN-18）：删、归档还是留？
-9. **`docs/media` 的 12 个文件**（CLEAN-17）：外部 issue 或发布说明有没有用 raw 链接引用它们？
-10. **迁移代码的截止线**（CLEAN-23）：定一个「低于某版本不再直升」的版本号，之后再统一清。
-11. **`CallAudioPreflight`**（CLEAN-13）：手动诊断入口留不留？
+1. **Wrap-up verification** (CLEAN-2): delete it, or keep it pending restoration? If keeping, write it into roadmap with the restoration conditions.
+2. **Legacy voice path** (ARCH-4): is it acceptable to change old installs with failed migration to "catalog empty, prompt to retry"? That's the precondition for deleting the 27 forks.
+3. **Proactive learning's management operations** (CLEAN-1): confirm that UIs like "what Vexia Zovex has learned" won't come back, then delete.
+4. **"Unpair"** (CLEAN-5): there's no production entry point left — deliberately retired, or lost?
+5. **The `persona` switch** (CLEAN-7): what about old installs where it was manually turned off? Treat it as on, or wire it up in developer options?
+6. **Items that change interception scope**: PATCH-1 (numeric keypads relaxed), PATCH-5 (irreversibility judgment), PATCH-6 (merging sensitive words and memory intent), PATCH-7 (memory intent handed to the model). These exceed "no backend behavior changes"; whether and how far to go needs sign-off.
+7. **Setup guide** (PATCH-8): for recognized brands on unverified versions, is it acceptable to try AOSP once first, then fall back to manual?
+8. **`docs/design/plans`, prototypes, and one-off docs under `docs/dev`** (CLEAN-17, CLEAN-18): delete, archive, or keep?
+9. **The 12 files in `docs/media`** (CLEAN-17): do any external issues or release notes reference them by raw link?
+10. **Cutoff line for migration code** (CLEAN-23): pick a version number for "no direct upgrade below this", then clean up all at once after that.
+11. **`CallAudioPreflight`** (CLEAN-13): keep the manual diagnostic entry point or not?
