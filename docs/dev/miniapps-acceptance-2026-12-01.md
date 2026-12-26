@@ -1,241 +1,241 @@
-# 小应用验收（2026-12-01）
+# Mini app acceptance (2026-12-01)
 
-基线：分支 `worktree-mini-apps-design` 的 `bf1077838`（模拟器这一轮的修复提交在它之后）。对照设计稿 `docs/design/specs/2026-11-30-mini-apps-design.md` §17 和执行计划 Task 27。截图和日志存在本地验收目录 `t27b-evidence/` 里（不进仓库），表里按编号引用。下文路径简写：`app/…` = `app/src/main/java/com/wangzan101/vexia_zovex/`。
+Baseline: `bf1077838` on the branch `worktree-mini-apps-design` (the emulator-round fix commits came after it). Cross-checked against the design spec `docs/design/specs/2026-11-30-mini-apps-design.md` §17 and execution plan Task 27. Screenshots and logs are in the local acceptance directory `t27b-evidence/` (not in the repo), referenced by id in the tables. Path abbreviation below: `app/…` = `app/src/main/java/com/wangzan101/vexia_zovex/`.
 
-这份记录分三轮填：模拟器（计划第 2 步）、真机三个样板（第 1 步）、两种模型各造一遍（第 3 步），三轮都已填。真机锁着那段时间，欠下的真机检查（Task 27a）先在同一台模拟器上补了一轮，记在「一之二」，证据在本地 `t27a-evidence/emu-*`；真机解锁后又在真机上补了一轮（Task 27p），记在「一之三」，证据在 `t27p-evidence/`。真机上发现的问题（D1–D5、E1–E12）和修复都记在第二节；修完以后的真机复验（Task 27e）记在第六节，证据在 `t27e-evidence/`；至今还没验的列在第七节。
+This record was filled in three rounds: emulator (plan step 2), three templates on a real phone (step 1), and each of two models building once (step 3) — all three rounds are filled. While the real phone was locked, the outstanding device checks (Task 27a) were first covered on the same emulator, recorded in "1b" with evidence in the local `t27a-evidence/emu-*`; after the phone was unlocked they were covered on the phone too (Task 27p), recorded in "1c" with evidence in `t27p-evidence/`. Problems found on the phone (D1–D5, E1–E12) and their fixes are in section 2; post-fix device re-verification (Task 27e) is in section 6, evidence in `t27e-evidence/`; what remains unverified is in section 7.
 
-## 一、模拟器（计划第 2 步）
+## 1. Emulator (plan step 2)
 
-**环境**：开发机是 Apple Silicon（arm64 macOS），模拟器只能跑 arm64 系统镜像（装着的只有 android-34 / google_apis / arm64-v8a）。AVD `vexia_zovex-ui`：Android 14，`ro.product.cpu.abilist=arm64-v8a`。证据 00。
+**Environment**: the development machine is Apple Silicon (arm64 macOS), so the emulator can only run arm64 system images (only android-34 / google_apis / arm64-v8a is installed). AVD `vexia_zovex-ui`: Android 14, `ro.product.cpu.abilist=arm64-v8a`. Evidence 00.
 
-**x86_64 做不了**：这台机器上没有 x86_64 模拟器，也装不了（Apple Silicon 不能跑 x86_64 安卓镜像）。所以「非 arm64 上脚本按钮置灰」没法在模拟器上看。改成两处验证：JVM 单测（桥给的 schema）和组件库测试页（无头 Chrome 跑 `test.html`，假桥标一个脚本动作跑不了）。arm64 模拟器上沙箱是好的，脚本动作照常跑通，正好顺带验了 arm64 这一半。
+**x86_64 can't be done**: this machine has no x86_64 emulator and can't install one (Apple Silicon can't run x86_64 Android images). So "script buttons greyed out on non-arm64" couldn't be seen on the emulator. Instead it was verified in two places: a JVM unit test (the schema the bridge provides) and the component library test page (headless Chrome running `test.html`, with a fake bridge marking a script action as unrunnable). The sandbox works on the arm64 emulator and script actions ran normally, which covers the arm64 half along the way.
 
-没有配模型，所以凡是要模型的（对话里记账、问花销、造小应用、改字段、定时网页数据来源、「派 Vexia Zovex 去办」真正执行）都记「做不了」，留给真机那一轮。
+No model was configured, so anything needing one (recording in a conversation, asking about spending, authoring a mini app, changing fields, scheduled web data sources, actually executing "send Vexia Zovex to do it") is recorded as "can't do", left to the device round.
 
-| # | 检查 | 结果 | 证据 | 说明 |
+| # | Check | Result | Evidence | Notes |
 |---|---|---|---|---|
-| 1 | 小应用库自检 | 通过 | 04 | 「全部通过」 |
-| 2 | 装入样板小应用 | 通过 | 05、18 | 账本、价格盯梢、取件码面板都装上，侧栏显示三个和「全部」 |
-| 3 | 账本：表单记一笔 | 通过 | 06、07 | 存完提示「已保存」，统计从 66.50 变成 79.00 |
-| 4 | 账本：列表来源标记 | 通过 | 08、09 | 「导入的」「自动记的」「Vexia Zovex 记的」三种标记都显示，用户自己记的不标 |
-| 5 | 账本：撤销 Vexia Zovex 记的一条 | 通过 | 10 | 提示「已撤销」，行没了 |
-| 6 | 账本：菜单 | 通过 | 11 | 数据来源、版本、变化记录、导出、放到桌面、钉到胶囊、删除 |
-| 7 | 账本：变化记录、按批撤销 | 通过 | 12、13 | 撤销一批数据来源写的，统计变成 18.50 |
-| 8 | 账本：版本 | 通过 | 14 | 「第 1 版 · 当前」 |
-| 9 | 账本：数据来源页、选 App、通知权限 | 通过 | 15、16、17 | 没给通知使用权时跳系统设置页，Vexia Zovex 在「未允许」里 |
-| 10 | 账本：对话里记三笔、问本月花销、加「预算」字段、删 note 列先被问 | 做不了 | — | 要模型，留给真机 |
-| 11 | 价格盯梢：加两个商品 | 通过 | 19、20 | 当时还没有价格的那行显示「现价  元」，中间空着；已改（第二节第 3 条） |
-| 12 | 价格盯梢：「派 Vexia Zovex 去办」 | 通过（没模型那一半） | 21、22 | 提示「已交给 Vexia Zovex」，对话里说明「还没有能用的主模型」，没有卡住 |
-| 13 | 价格盯梢：定时数据来源跑一次、折线图新点、网页打不开时计划页显示原因 | 做不了 | — | 要模型去开网页，留给真机 |
-| 14 | 取件码：开通知数据来源 | 通过 | 23–26 | 模拟器上用 `cmd notification allow_listener` 给了通知使用权后，开关出现并能打开 |
-| 15 | 取件码：快递通知写进库 | 通过 | 27 | 新行 8-2-1034，标「自动记的」。ai 补字段那步因为没模型失败，正则取的取件码照样写进去 |
-| 16 | 取件码：同一条通知再发一次不重复 | 通过 | 28、29 | 同一个 tag 再发还是两行；换一个 tag 发同样的文字会多一行（见第四节） |
-| 17 | 取件码：取完划掉 | 通过 | 30 | 划线，「待取 1」 |
-| 18 | 导入：预览 | 通过 | 31、32 | 手做的脚本测试包，预览里「能做什么」显示「跑脚本」，「不带数据」 |
-| 19 | 脚本动作在 arm64 上跑通 | 通过 | 33–37 | 「自动归类」在沙箱里跑完，lunch/taxi 归成吃饭/交通，变化记录记「脚本 · set_category」 |
-| 20 | 脚本动作在非 arm64 上置灰、其余功能正常 | 已修，未在设备上验 | 38 | 原来没有任何东西会置灰（第二节第 1 条）。修复后只在单测和组件库测试页（无头 Chrome）里看到跑不了的按钮置灰、旁边写「这台手机不能跑脚本动作」；这台开发机只有 arm64 模拟器，非 arm64 设备上的样子和「其余功能正常」都没验过，留到第三节第 17 条 |
-| 21 | 新的 `<vexia_zovex-run>` 按钮在 arm64 上 | 通过 | 39、41 | 按钮可点，跑完提示脚本给的「归类了 1 条」，行归成吃饭 |
-| 22 | 导出 | 通过 | 42、43、44、55 | 「不带数据 / 带数据」两项；带数据先提醒「全部 2 条记录……拿到文件的人都能看到」；然后出系统分享面板，文件名「账本脚本测试.vexia_zovexapp」。面板里原先列着 Vexia Zovex 自己的「添加小应用」，已去掉（第二节第 4 条，证据 55） |
-| 23 | 把导出的文件分享回 Vexia Zovex 自己 | 按设计拒绝 | 45 | 「这个文件加不了：不能从这里打开」。导入只收别的 App 给的地址，不收 Vexia Zovex 自己的内容提供方（防借刀读私有文件），见 `app/miniapp/MiniAppTransfer.kt` 的 `acceptsUri`。修复后分享面板里不再列这个入口 |
-| 24 | 放到桌面 | 通过 | 46、47、48 | 系统「添加到主屏幕」确认后桌面有图标，点开直接进这个小应用 |
-| 25 | 钉到胶囊 | 通过 | 49、50 | 选「常用任务」那格，提示「已钉到胶囊」。胶囊本身没开，没看胶囊上的样子 |
-| 26 | 删除 | 通过 | 51、52 | 先问「界面、数据、版本和数据来源都会删掉，不能恢复」；删完桌面图标变成停用 |
-| 27 | 总开关关掉 | 通过 | 53、54 | 侧栏的小应用一栏不显示；再打开后恢复 |
-| 28 | 导出不带数据后在另一台手机导入，数据为空、来源关着、绑定后能用 | 做不了 | — | 只有一台模拟器，留给真机（单测已覆盖导入后来源全关、不带数据不核对） |
+| 1 | Mini app library self-check | Passed | 04 | "all passed" |
+| 2 | Install the template mini apps | Passed | 05, 18 | Ledger, price watcher, and parcel-code panel all installed; the drawer shows three plus "all" |
+| 3 | Ledger: record an entry via the form | Passed | 06, 07 | After saving it says "saved", the total going from 66.50 to 79.00 |
+| 4 | Ledger: source marks in the list | Passed | 08, 09 | All three marks show — "imported", "recorded automatically", "recorded by Vexia Zovex" — while the user's own entries carry none |
+| 5 | Ledger: undo one entry recorded by Vexia Zovex | Passed | 10 | Says "undone", the row is gone |
+| 6 | Ledger: menu | Passed | 11 | Data sources, version, change log, export, put on home screen, pin to capsule, delete |
+| 7 | Ledger: change log, undo by batch | Passed | 12, 13 | Undoing a batch written by a data source drops the total to 18.50 |
+| 8 | Ledger: version | Passed | 14 | "version 1 · current" |
+| 9 | Ledger: data source page, choosing apps, notification permission | Passed | 15, 16, 17 | Without notification access it jumps to the system settings page, with Vexia Zovex under "not allowed" |
+| 10 | Ledger: record three entries in a conversation, ask this month's spending, add a "budget" field, confirm before dropping the note column | Can't do | — | Needs a model, left to the device |
+| 11 | Price watcher: add two products | Passed | 19, 20 | The row for a product with no price yet showed the currency mark with the value blank; fixed (section 2, item 3) |
+| 12 | Price watcher: "send Vexia Zovex to do it" | Passed (the no-model half) | 21, 22 | Says "handed to Vexia Zovex", explains in the conversation that "there's no usable main model yet", doesn't hang |
+| 13 | Price watcher: run the scheduled data source once, a new point on the chart, the plan page showing why when the web page can't open | Can't do | — | Needs a model to open the web page, left to the device |
+| 14 | Parcel codes: turn on the notification data source | Passed | 23–26 | After granting notification access on the emulator with `cmd notification allow_listener`, the switch appears and turns on |
+| 15 | Parcel codes: courier notifications written into the store | Passed | 27 | New row 8-2-1034, marked "recorded automatically". The ai field-filling step failed for lack of a model, but the regex-extracted code was written anyway |
+| 16 | Parcel codes: re-sending the same notification doesn't duplicate | Passed | 28, 29 | The same tag sent again still gives two rows; the same text under a different tag adds a row (see section 4) |
+| 17 | Parcel codes: strike out a collected one | Passed | 30 | Struck through, "1 to collect" |
+| 18 | Import: preview | Passed | 31, 32 | Hand-made script test package; the preview's "what it can do" reads "runs scripts", "no data included" |
+| 19 | Script action runs on arm64 | Passed | 33–37 | "Auto-categorize" completed in the sandbox, lunch/taxi categorized as food/transport, the change log recording "script · set_category" |
+| 20 | Script action greyed out on non-arm64, other features normal | Fixed, not verified on a device | 38 | Nothing was ever greyed out before (section 2, item 1). After the fix, the unrunnable button being greyed out with "this phone can't run script actions" beside it was seen only in unit tests and the component library test page (headless Chrome); this machine only has an arm64 emulator, so the non-arm64 appearance and "other features normal" are unverified, left to section 3 item 17 |
+| 21 | The new `<vexia_zovex-run>` button on arm64 | Passed | 39, 41 | Button tappable, on completion it shows the script's own "categorized 1 entry", the row becoming food |
+| 22 | Export | Passed | 42, 43, 44, 55 | Two options, "without data / with data"; with data it warns first that "all 2 records … anyone who gets the file can see them", then the system share sheet appears with the file named `账本脚本测试.vexia_zovexapp`. The sheet used to list Vexia Zovex's own "add mini app", now removed (section 2, item 4, evidence 55) |
+| 23 | Sharing the exported file back into Vexia Zovex itself | Rejected by design | 45 | "This file can't be added: it can't be opened from here." Import only accepts addresses handed over by other apps, never Vexia Zovex's own content provider (to prevent reading private files through it) — see `acceptsUri` in `app/miniapp/MiniAppTransfer.kt`. After the fix the share sheet no longer lists that entry |
+| 24 | Put on home screen | Passed | 46, 47, 48 | An icon appears on the launcher after the system's "add to home screen" confirmation, opening straight into that mini app |
+| 25 | Pin to capsule | Passed | 49, 50 | Choosing the "common tasks" cell says "pinned to capsule". The capsule itself wasn't on, so its appearance wasn't seen |
+| 26 | Delete | Passed | 51, 52 | Asks first: "the interface, data, versions, and data sources will all be deleted, and can't be restored"; afterwards the launcher icon becomes disabled |
+| 27 | Master switch off | Passed | 53, 54 | The mini apps section in the drawer disappears; restored after turning it back on |
+| 28 | Export without data, import on another phone: empty data, sources off, usable after binding | Can't do | — | Only one emulator, left to the device (unit tests already cover all sources off after import, and no verification without data) |
 
-## 一之二、模拟器补的一轮：欠下的真机检查（Task 27a）
+## 1b. Emulator round two: the outstanding device checks (Task 27a)
 
-真机锁屏解不开，Task 27a 的设备检查改在同一台模拟器（`vexia_zovex-ui`，Android 14，arm64）上做；真机没碰。模拟器没配模型，要模型的照旧记「做不了」。编号是 Task 27a 清单的编号，不是第三节的。
+The real phone couldn't get past its lock screen, so Task 27a's device checks were done on the same emulator (`vexia_zovex-ui`, Android 14, arm64); the phone wasn't touched. The emulator has no model configured, so anything needing one is still recorded as "can't do". Numbering follows Task 27a's list, not section 3's.
 
-| # | 检查 | 结果 | 证据 | 说明 |
+| # | Check | Result | Evidence | Notes |
 |---|---|---|---|---|
-| 6 | 两个钉到桌面的小应用各占一格任务，重启后也对 | 通过 | emu-06 | 重启后交替点两个图标，各自回到对的小应用。重启前留在最近任务里的那两格（从盘上恢复的）还在，和新开的并排：系统的 `intoExisting` 不认从盘上恢复的任务，属平台行为，记作已知限制；「完全退出」会把它们一起收掉 |
-| 7 | 从胶囊开小应用 | 通过 | emu-07 | 钉到胶囊换掉「常用任务」那格；在桌面上和设置页上从胶囊都能打开 |
-| 8 | 窄屏（320dp）和从右到左（ar、fa）下的侧栏格子 | 通过 | emu-08 | 名字省略、镜像都对 |
-| 9 | 总开关关着时从桌面图标、胶囊打开 → 「小应用已关闭」 | 通过 | emu-09 | 模拟器没给通知权限时，系统把胶囊在后台弹的提示吞掉了（整个胶囊都这样，不是小应用特有的） |
-| 14 | 定时数据来源：计划页「属于 <名字>」、立即执行 | 部分 | emu-14 | 「属于 价格盯梢」显示对；立即执行要模型，写没写进库做不了 |
-| 15 | 0 个和 30 个小应用的请求大小 | 通过（JVM） | — | 见第三节第 14 条 |
-| 16 | 总开关关着时数据来源的计划被拦下 | 通过（开始执行那条路） | emu-16 | 记成失败、原因「小应用已关闭」。排队那条路要模型才排得上，单测覆盖。顺带发现计划页不显示失败原因、列表一直写「执行中」，已改（第二节第 6、8 条） |
-| 17 | 交给 Run 的小应用范围（EXTRA_MINIAPP） | 通过（交接那半） | — | 第 16 条的拦截只在范围传到了才会发生，所以交接是通的；条件检查那半要模型 |
-| 18 | 数据来源开关、选 App 的面板叠在数据来源面板上 | 通过 | emu-18 | |
-| 19 | 主动能力关着、没有通知使用权时「去开通知使用权」 | 通过 | emu-19 | 系统页里 Vexia Zovex 在「未允许」里 |
-| 20 | 回到旧版本 | 做不了 | — | 第 2 版要模型改出来 |
-| 21 | 从变化记录按批撤销 | 通过 | emu-21 | |
-| 22 | 删除：计划没了、桌面快捷方式停用、胶囊那格换回 | 通过 | emu-22 | 用导入的一份副本测。Pixel 桌面上停用的图标一时还是彩色，点了显示桌面自己的「App isn't installed.」，不是我们写的那句（快捷方式本身已停用、带着我们的说明），属桌面行为 |
-| 23 | 快递通知写进库、同一条不重复 | 通过 | emu-23 | 命令：`adb -s emulator-5554 shell "cmd notification post -S bigtext -t '菜鸟驿站' t27a-emu '您的快递已到，取件码 5-3-2201'"` |
-| 24 | 主动能力关着时通知照样写，不建 ProactiveRuntime | 通过 | emu-24 | 堆里 0 个实例 |
-| 25 | 数据来源开着时主动能力不受影响 | 通过（没模型那一半） | emu-25 | 分诊要模型 |
-| 26 | 熄屏时通知照样写 | 通过（熄屏） | emu-26 | 模拟器没设锁屏密码，「锁着且有密码」那种留给真机 |
-| 27 | 主动能力关着、数据来源开着时「完全退出」：监听放掉、不被拉起 | 修后通过 | emu-27 | 修前退出 0.15 秒后系统为了留在最近任务里的小应用把 Vexia Zovex 又拉起来了（第二节第 5 条） |
-| 28 | 之后打开主动能力，接管已连着的监听 | 通过 | emu-28 | 同一个进程里诊断页显示「监听：已连接」 |
-| 30 | 备份、恢复 | 通过 | emu-30 | 恢复后小应用、数据、数据来源、计划、闹钟、通知监听都回来了，关掉 Vexia Zovex 再打开也一样。备份页「包含哪些内容」原来没提小应用，已补（第二节第 9 条） |
+| 6 | Two mini apps pinned to the home screen each occupy one task, still true after a restart | Passed | emu-06 | After restarting, tapping the two icons alternately returns to the right mini app each time. The two entries left in recents before the restart (restored from disk) are still there, side by side with the new ones: the system's `intoExisting` doesn't recognize tasks restored from disk — platform behavior, recorded as a known limitation; a full exit clears them too |
+| 7 | Opening a mini app from the capsule | Passed | emu-07 | Pinning to the capsule replaces the "common tasks" cell; both the home screen and the settings page can open it from the capsule |
+| 8 | Drawer cells at narrow width (320dp) and in right-to-left (ar, fa) | Passed | emu-08 | Names ellipsized, mirroring correct |
+| 9 | With the master switch off, opening from a launcher icon or the capsule → "mini apps are off" | Passed | emu-09 | With notification permission denied on the emulator, the system swallowed the capsule's background toast (true of the whole capsule, not mini apps specifically) |
+| 14 | Scheduled data source: plan page shows "belongs to <name>", run immediately | Partial | emu-14 | "belongs to price watcher" shows correctly; running immediately needs a model, so whether it wrote to the store is unverified |
+| 15 | Request size with 0 and with 30 mini apps | Passed (JVM) | — | See section 3 item 14 |
+| 16 | With the master switch off, a data source's plan is blocked | Passed (the start-execution path) | emu-16 | Recorded as failed, reason "mini apps are off". The queueing path needs a model to get queued, covered by unit tests. Noticed along the way that the plan page doesn't show failure reasons and the list keeps saying "running" — fixed (section 2, items 6 and 8) |
+| 17 | The mini app scope handed to a Run (EXTRA_MINIAPP) | Passed (the handoff half) | — | Item 16's blocking only happens once the scope arrived, so the handoff works; the condition-check half needs a model |
+| 18 | The data-source switch and app-picker panel stacked over the data source panel | Passed | emu-18 | |
+| 19 | With the proactive capability off and no notification access, "go enable notification access" | Passed | emu-19 | Vexia Zovex shows under "not allowed" on the system page |
+| 20 | Going back to an older version | Can't do | — | Version 2 has to be produced by a model |
+| 21 | Undo by batch from the change log | Passed | emu-21 | |
+| 22 | Delete: plans gone, launcher shortcut disabled, the capsule cell reverted | Passed | emu-22 | Tested on an imported copy. On the Pixel launcher the disabled icon stays colored for a while and tapping it shows the launcher's own "App isn't installed." rather than our line (the shortcut itself is already disabled and carries our description) — launcher behavior |
+| 23 | Courier notification written into the store, no duplicates for the same one | Passed | emu-23 | Command: `adb -s emulator-5554 shell "cmd notification post -S bigtext -t '菜鸟驿站' t27a-emu '您的快递已到，取件码 5-3-2201'"` |
+| 24 | With the proactive capability off, notifications are still written and no ProactiveRuntime is created | Passed | emu-24 | Zero instances in the heap |
+| 25 | With a data source on, the proactive capability is unaffected | Passed (the no-model half) | emu-25 | Triage needs a model |
+| 26 | Notifications still written while the screen is off | Passed (screen off) | emu-26 | No lock-screen password set on the emulator, so "locked with a password" was left to the phone |
+| 27 | With the proactive capability off and a data source on, a full exit: the listener is released and Vexia Zovex isn't restarted | Passed after the fix | emu-27 | Before the fix, 0.15 seconds after exiting the system restarted Vexia Zovex for the mini app left in recents (section 2, item 5) |
+| 28 | Turning the proactive capability on afterwards adopts the already-connected listener | Passed | emu-28 | The diagnostics page in the same process shows "listener: connected" |
+| 30 | Backup and restore | Passed | emu-30 | After restoring, mini apps, data, data sources, plans, alarms, and notification listening are all back, the same after closing and reopening Vexia Zovex. The backup page's "what's included" didn't mention mini apps — now added (section 2, item 9) |
 
-**还欠真机的**：Task 27a 的第 10–14、20 条，第 17、25 条要模型的那一半，第 26 条（有锁屏密码时），以及清理真机上的测试数据（Task 27 清单第 C 节）。
+**Still owed to the phone**: Task 27a items 10–14 and 20, the model-needing halves of 17 and 25, item 26 (with a lock-screen password), and cleaning up the test data on the phone (Task 27 checklist section C).
 
-## 一之三、真机补的一轮：欠下的真机检查（Task 27p）
+## 1c. Device round: the outstanding checks (Task 27p)
 
-真机 `A94VUT2C28001694`（荣耀，arm64），构建 `05f8dce7d`，模型用 app 里已配好的 deepseek-flash。2026-12-01 20:25–21:15。编号是 Task 27a 清单的编号。从首页说的话都经前台：用户看到的是前台对话，真正干活的是隐藏的子对话（`<id>.desk_parent`），下面几条问题都和这有关。
+Phone `A94VUT2C28001694` (Honor, arm64), build `05f8dce7d`, model deepseek-flash as configured in the app. 2026-12-01 20:25–21:15. Numbering follows Task 27a's list. Everything said from the home page goes through the front desk: the user sees the front-desk conversation while the actual work happens in a hidden child conversation (`<id>.desk_parent`), which several of the problems below relate to.
 
-| # | 检查 | 结果 | 证据 | 说明 |
+| # | Check | Result | Evidence | Notes |
 |---|---|---|---|---|
-| 10 | 「帮我做一个记账的小应用」→ 读编写技能、`miniapp_save`、对话里出卡片 | 不通过（卡片），已修 | 10-* | 应用建好了，卡片只在隐藏子对话里，前台对话里没有（D1） |
-| 11 | 新对话「午饭 35」→ 开局展开小应用、写进去、给撤销 | 通过 | 11-* | 前台对话里看不到「已记进…」那一行，同 D1 |
-| 12 | 「这个月吃饭花了多少」→ `miniapp_query` | 通过 | 12-* | 35 元，对 |
-| 13 | 「账本加个预算」在绑定的对话里：增量保存、版本 +1、旧数据都在 | 不通过（绑定的对话），已修；保存本身通过 | 13-* | 「改一改」打开前台对话，前台派了一个新子对话，开局没有展开小应用（D2）。保存是 `baseVersion` + `manifestPatch`，v1→v2，旧数据都在 |
-| 14 | 定时数据来源立即执行 → 后台写进库，计划页显示「属于 <名字>」 | 通过 | 14-* | 数据来源对话里显示内部英文 goal、回答也是英文（D4） |
-| 17 | 条件检查的 Run 拿不到小应用；EXTRA_MINIAPP 交接 | 通过 | 17-* | 条件检查那次没有任何 `miniapp_*` 工具，写入那次有。打开着的对话里看到条件检查的提示和 JSON、看不到写入那一轮（D5） |
-| 20 | 回到子集版本直接回；要快照时先问并说丢几条 | 通过 | 20-* | 「回到这一版……之后记的或改过的会丢：1 条」。同一轮发现删列没问用户（D3） |
-| 25 | 开着数据来源时主动能力照旧（要模型的分诊那一半） | 做不了（分诊） | 25-* | 通知写进库、主动能力页前后一样；可这台手机主动能力一个 App 都没选，分诊不会发给模型，要改用户的选择才测得到，没改 |
-| 26 | 有锁屏密码、锁着时通知照样写 | 没做 | — | 按要求不锁屏、不输密码 |
+| 10 | "Help me make a ledger mini app" → reads the authoring skill, `miniapp_save`, a card appears in the conversation | Failed (the card), fixed | 10-* | The app was built, but the card only appeared in the hidden child conversation, not the front-desk one (D1) |
+| 11 | New conversation "lunch 35" → expands mini apps at start, writes it in, offers undo | Passed | 11-* | The "recorded in …" row isn't visible in the front-desk conversation, same as D1 |
+| 12 | "How much did I spend on food this month" → `miniapp_query` | Passed | 12-* | 35 yuan, correct |
+| 13 | "Add a budget to the ledger" in the bound conversation: incremental save, version +1, old data intact | Failed (the bound conversation), fixed; the save itself passed | 13-* | "Change it" opened the front-desk conversation, the front desk dispatched a new child conversation, and mini apps weren't expanded at start (D2). The save was `baseVersion` + `manifestPatch`, v1→v2, old data intact |
+| 14 | Scheduled data source run immediately → written in the background, plan page shows "belongs to <name>" | Passed | 14-* | The data source conversation showed the internal English goal, and the answer was in English too (D4) |
+| 17 | A condition-check Run gets no mini apps; EXTRA_MINIAPP handoff | Passed | 17-* | The condition check had no `miniapp_*` tools at all; the writing run did. The open conversation showed the condition check's hint and JSON but not the writing round (D5) |
+| 20 | Going back to a subset version goes straight back; when a snapshot is needed it asks first and says how many are lost | Passed | 20-* | "Going back to this version … will lose what was recorded or changed after: 1 entry". In the same round, dropping a column didn't ask the user (D3) |
+| 25 | With a data source on, the proactive capability unchanged (the model-needing triage half) | Can't do (triage) | 25-* | Notifications were written and the proactive page looked the same before and after; but this phone has no app selected for the proactive capability, so triage is never sent to a model, and testing it would mean changing the user's selection, which wasn't done |
+| 26 | With a lock-screen password, notifications still written while locked | Not done | — | Locking and entering a password were off-limits as instructed |
 
-## 二、发现的问题和修复
+## 2. Problems found and their fixes
 
-| # | 问题 | 根因 | 修法 | 提交 |
+| # | Problem | Root cause | Fix | Commit |
 |---|---|---|---|---|
-| 1 | 没有沙箱的手机上，脚本动作的按钮不会置灰，点了才报错 | 端口在没有沙箱时拒绝脚本动作（`LocalMiniAppPort` 回 no_sandbox），但页面拿不到「能不能跑」：桥的 schema 只照抄 app.json，组件库也没有跑动作的按钮，写小应用的说明让模型自己写 `<button>` 调 `vexia_zovex.run`，自己写的按钮不可能知道 | 桥的 schema 给这台手机跑不了的脚本动作多一个 `"unavailable": "no_sandbox"`（`MiniAppBridge` 问 `AndroidMiniAppHost.scriptsAvailable`）；组件库加 `<vexia_zovex-run>`：照动作的 title 出按钮，跑完提示脚本给的说明，跑不了时置灰并写明原因；两句新文字 13 种语言都加了；写小应用的说明和设计稿 §8.2 改成脚本按钮用 `<vexia_zovex-run>` | 8fa98ec52 |
-| 2 | 第 1 条的说明把 `<vexia_zovex-run>` 也写成 ai 动作的按钮，可设计稿 §13 要求 ai 按钮带「AI」标记，组件没有；组件库的标签清单 `ComponentLib.TAGS` 也漏了 vexia_zovex-run（评审指出） | 第 1 条只为置灰脚本按钮，顺手把 ai 写进去了；`TAGS` 和 vexia_zovex-ui.js 的注册表没有单测对齐 | `<vexia_zovex-run>` 只认 script 动作：动作名写错、不是脚本动作时组件里当场报错（试跑能看出来），写小应用的说明和设计稿 §8.2 改成只说脚本动作；`TAGS` 补上 vexia_zovex-run，加单测要求组件库注册的标签和它一致。ai 按钮的「AI」标记本来就没有组件做，不在这次范围 | 145750398 |
-| 3 | 价格盯梢样板：还没看过价格、没填目标价的商品那一行显示「现价  元」「想等到  元」 | 列表模板直接拼 `{{price}} 元`，空值填空串 | 列表的查询自己拼好这两段：没价格写「还没看过价格」，没目标价那段不显示，金额保留两位；单测按组件库的填法拼出每一行 | e597a20cd |
-| 4 | 导出时分享面板里列着 Vexia Zovex 自己的「添加小应用」，点了按设计不收（第一节第 23 条） | 导出走通用的文件分享，没排除自己的入口 | 导出的分享面板排除 Vexia Zovex 自己的「添加小应用」（`FileViewer.share` 加可选的 exclude，别处分享不变）。JVM 单测造不出 Intent（没有 Robolectric），改在模拟器上对比：修前证据 44 里有「Add mini app」，修后证据 55 里没有 | 1bc3eb10d |
-| 5 | 开着小应用时「完全退出」，0.15 秒后系统又把 Vexia Zovex 拉起来（一之二第 27 条） | 退出只收掉了主界面那一格任务；小应用各占一格，留在最近任务里，进程一结束它顶到最前，系统为它重启进程（`Start proc … for top-activity MiniAppActivity`） | 退出时把 Vexia Zovex 的每一格任务都收掉，某一格收不掉也接着收（`closeAllTasks`，`VexiaZovexRestartTest`；退出功能已去掉，这段收任务的逻辑留在导入备份后的「关闭 Vexia Zovex」里）。不看总开关：小应用的任务关了开关、重启后都还在。顺带：从胶囊退出时主界面那一格现在也从最近任务里收掉了，和设置里退出一致 | 05f8dce7d |
-| 6 | 计划页没成功的那一次只写「没成功」，不显示记下的原因（设计稿 §17 第 2 条要「计划页显示失败原因」） | 列表和执行记录的文字只看状态，不看原因 | 记了原因就写「没成功：<原因>」（压成一行），没记的照旧；新文字 13 种语言（`PlanFailureReasonTest`）。模拟器上看到「没成功：小应用已关闭」 | 429371c29 |
-| 7 | 数据来源排的计划在计划页拿内部英文指令和小应用 id 当标题（「…When you have the value, call miniapp_run on app app-5922…」） | 计划存的 goal 是给无人在场的 Run 的，计划页直接显示它 | 计划页（列表、操作面板、删除确认）显示数据来源自己的名字（`Feeds.planTitle`，按 miniappId 现读清单），给 Run 的 goal 不变、仍在 `prompts/` 里（`FeedsTest`）。模拟器上显示「每天看两次现价」 | a481f198e |
-| 8 | 小应用关着时立即执行，那次一开始就失败了，列表却一直写「执行中」，退出再进才变 | 列表只在回到页面和自己操作后重读，不知道后台写回的结果 | 有计划的最近一次还在跑时每 2 秒重读一次，跑完就停（`PlanRunsInFlightTest`） | 84c98527d |
-| 9 | 备份页「包含哪些内容」没提小应用，可小应用和数据都会备份 | 文案早于小应用 | 13 种语言都加上「小应用及其数据」 | d47a0ece7 |
-| D1 | 前台对话里没有小应用卡片，也没有「已记进… · 撤销」（一之三第 10、11 条） | 前台的汇报那一行只抄了子任务的文件，没抄小应用标记；重读对话时前台那一行也丢掉标记、只画文件卡片 | 汇报那一行连小应用标记一起抄（页面开着、关着两条写法都抄）；重读时保留并画出卡片，自动滚到底、跳到某条也把卡片那一行算上 | 0f08a1226、ab9ad1006 |
-| D2 | 「改一改」打开的不是应用绑定的那个对话，开局不展开小应用（一之三第 13 条） | 应用绑在建它的隐藏子对话上，「改一改」打开前台对话，前台再派新的子对话，按对话找绑定就找不到 | 找绑定时，前台对话和它派出去的子对话算一家：先看自己绑的，没有就取这一家里最近绑的 | 8cae48688 |
-| D3 | 要删数据的保存，模型没问用户就直接带 `confirmDestructive` 重存（一之三第 20 条） | 运行时只看模型给的标记 | 这一次 Run 里先被拒（错误码 miniapp_needs_confirm）过、之后用户答过一次 `ask_user`，标记才算数，用一次就失效；模型和技能里的顺序改成「存 → 被拒列出要丢的 → 问 → 再存」 | 115d928ec |
-| D4 | 数据来源的对话里把给 Run 的英文 goal 当用户的话显示，回答也成了英文（一之三第 14 条） | 对话直接显示给 Run 的 goal | 对话、通知显示数据来源的名字（`TaskRun.shownGoal`）；判断回答语言看数据来源自己的 goal，不看英文收尾 | 7107030cf |
-| D5 | 打开着的对话里看到条件检查的提示和 JSON，看不到写入那一轮（一之三第 17 条） | Vexia Zovex 原有的行为：任何条件计划的检查 Run 都挂在它的对话上，实时跟随按 goal 显示，已经显示的对话「看对话」不重读；不是小应用加的 | 没改。改它会动到所有条件计划，不是只对小应用安全的小改动；小应用这边让数据来源的 Run 留在原来绑定的对话里，不扩大影响 | — |
-| E1 | 事情办成了，模型拿 `end_not_done` 收尾（「任务已完成，无需结束失败。」），任务记成没办成（第三节第 1、7 条） | `end_not_done` 的说明没讲清办成了不用它；运行时也不区分「刚改成了又说没办成」 | 说明写明办成了直接用文字回答。运行时只认工具自己声明的「改成了」：把改动落定在用户数据里的成功结果才带这个声明（存小应用、记进或撤销一批、存或改记忆、建或改计划、改 Vexia Zovex 设置）；这样的结果之后、还没失败过就调 `end_not_done` 的，先反问一次，再调才按没办成结束。跑命令（退出码 0 也一样）、派子任务、外部工具、屏幕点按、读网页都不算，`end_not_done` 当场结束、原因照旧。复审指出第一版按「不动屏幕、不是只读」来判，跑个 curl 也算改成了，第二版改成工具自己声明 | bd0472a50、238ec643b |
-| E2 | 「午饭花了 32 块」被判成讨论：提议的 `miniapp_run` 被丢掉，模型只回「我来记」，一行没写，任务算办成（第三节第 2 条） | 意图判断把查、记用户自己的数据也当成「要动手」；判成讨论后重问又没说那一步没执行 | 查、记、撤销小应用（`miniapp_open/query/run/undo`）和查记忆、写记忆一样不经过意图判断，新建和改小应用照旧经过；判成讨论后重问时写明提议的那一步没执行，回答里不能说成已经做了，所有被判成讨论的请求都受益。记忆的写入有「只是问问」的把关，小应用的写入没有，靠撤销兜底；`miniapp_run` 的说明补上用户要记、要改才写，只是问就查或回答、写之前先问 | 7fb21237a、77e9c25eb、8a0040b85 |
-| E3 | 前台不知道有哪些小应用：「午饭花了 32 块」只会反问，「问 Vexia Zovex」带着「关于<名字>：」也认不出（第三节第 2、13 条） | 前台的背景里没有小应用 | 前台每句回复前的背景里多一段用户的小应用（每个一行名字和 forVexia Zovex，300 token 内，别人写的套不可信标记），说明话是冲着某个小应用来的就直接派活；总开关关着、没有小应用时这段不出现。这段每次调模型前都要，登记每次读（新建、改名、删掉下一次就看得到），每个小应用的 forVexiaZovex 按版本记住、同一版不重读清单 | 95d786e83、edd8c40d9 |
-| E4 | `ask_user` 的进度那一行吞掉引号里的内容（「备注内容：和。确认删除吗？」）（第三节第 6 条） | Vexia Zovex 原有的行为：前台进度行统一过 `DeskLines.stripDetails`，故意去掉「」『』《》等引号里的细节（标题、名字、消息内容不上一眼、一听就过的那一行），同一行也给语音通话、手机前台、托盘用 | 进度行没改：改它会动到语音、手机前台这几处的进度播报，不是只对小应用安全的小改动；问用户的卡片本身是全文。可复验时看到前台照着剥过的进度行转述，把卡片上的「开启」说成去系统设置自己开（第六节），所以前台看的任务板上，任务在等用户时把要用户做的事原文照列（问题连选项、要接手做的、要先办的前提），进展行和语音读的照旧剥细节、截短 | 04ae20a19 |
-| E5 | 计划跑完了，计划页还一直写「结果待确认」，退出再进才变（第三节第 9 条） | 结果存下后先记成「结果待确认」，判完结局才改，列表的重读只认「执行中」 | 计划页开着时，最近一次还没定下来（执行中、结果待确认）就接着每 2 秒重读，送达、跳过、失败才停；所有计划都适用。派发前进程重启、派发出错记下的「结果待确认」永远定不下来，所以待确认从页面头一次看到算起最多再重读 3 分钟，过了当它定下了；之后新冒出来的待确认照样重读，执行中的不受这个上限管 | c13289863、aa74ada84 |
-| E6 | 后台读网页拿到缓存的旧副本当这一刻的页面：服务器关着照样回 ok，改了价也不去问服务器，价格盯梢把旧价写进库（第三节第 9、10 条） | WebView 默认缓存会直接用没写有效期的旧主文档 | 按网址读的临时后台标签整页不走缓存，读完就关；Vexia Zovex 自己经 `WebTab.load` 打开的每个网址（`web_navigate`、切换站点版本后重开），主文档都像「刷新」一样带 `Cache-Control: max-age=0` 先问服务器（没变回 304 照用），图片、脚本照常缓存；用户自己浏览的页不变 | 5ee7dc3da、03f755abf |
-| E7 | 定时数据来源写进的行来源记成 `vexia_zovex:<运行编号>`，列表显示「Vexia Zovex 记的」，不是 §6 的 `feed:<id>`（第三节第 9 条） | 写入是 Run 里模型调 `miniapp_run`，Run 不知道自己是为哪条数据来源跑的 | 计划带着它是哪条数据来源一路交给 Run（开始执行、立即执行、补跑三条路都带），为数据来源跑的 Run 写入和撤销都记在 `feed:<id>` 名下；用户在场、子任务照旧 | 2eb0f1fad |
-| E8 | 导入的副本和原应用同名，模型分不清，查到原应用上（第三节第 13 条） | 名字从来不保证不重 | 名字由小应用存储统一保证不重：新建、导入、从目录装、改名撞上别的（不看两头空白和大小写）就加「 (2)」「 (3)」……；改过的名字经保存结果里的登记名告诉模型，导入完成的提示写存下的名字（导入前的预览仍显示包里原来的名字） | 8dbd85d82、d9b66f3dd |
-| E9 | 时间参数只给日期被拒（`from: "2026-12-01"`），两种模型都多花一次调用（第三节第 3 条） | 时间值只认毫秒、"now" 和带时刻的写法 | 时间值统一多收几种常见写法：只给日期、"today" 当那天 0 点，日期和时刻中间写空格也认；日期列给了时刻取本地那天，一位数的小时（2026-11-30 9:05）也认。时间列的过滤界只给日期时比较符照字面、按那一整天比：< 是那天之前，<= 到那天结束，> 是那天之后，>= 从那天 0 点起（第一版不管比较符一律含那一整天，「< 12-01」也含了 12-01，复审指出后改）；名片上过滤参数带着比的列和比较符，样板账本的「到」改成 <=，编写技能写明「到某天」要含那天就写 <= | 5d1630aff、db34fad63、8f434ae42 |
-| E10 | （撤回：测试命令写错，不是问题） | — | — | — |
-| E11 | 写了 `ai` 的通知数据来源从来不补选填的列（取件地点一直空），建的时候模型却说地点由模型补（第三节第 11 条） | 「没取全」只看必填的列 | insert 收的列里还有没值、也没缺省值的（必填、选填都算）就问轻量模型补一次；必填的已齐、模型没回或回的不是 JSON 照样写，选填的空着；没写 `ai` 的照旧不问；编写技能写明 | e4de92a5d |
-| E12 | 删掉前台对话后，它的隐藏子对话出现在侧栏顶上（一次验收删出 24 个） | Vexia Zovex 原有的行为（cef4d456f）：父对话没了，子对话特意显示出来，免得再也找不到；删除对话框却说「…和里面的文件都会删掉」 | 子对话照旧留着：连带删会删掉子对话的历史，还要处理子对话里的 Run、计划、工作区和绑定的小应用，属产品决定。删除确认改成照实写：单删、多选删、删项目时，有派活开的子对话就加一行写明几个对话会留着、删完出现在侧栏里（13 种语言） | c36483f38 |
-| 数据来源只能用户开 | 复验时让模型「做好后把这个通知来源打开」，子任务绕了几步才请用户去开，前台还说成「在系统设置里自己打开」（第六节） | 数据来源只有用户能在小应用页里打开，模型哪儿都不知道 | 模型碰到数据来源的地方都写明只有用户能开、在哪开（打开小应用 → 菜单 →「数据来源」；通知类还要在那里给通知使用权），Vexia Zovex 用什么办法都开不了、别去试、告诉用户去哪点：编写技能的数据来源和新建两节、保存结果（还关着的来源列出来）、名片（打开小应用和绑定对话开局）、前台的小应用一段 | f1ed305ef |
-| 胶囊标题 | 数据来源、条件检查的 Run 在跑时，胶囊卡片标题、浏览器页内卡片、后台屏列表、远程查看、对话页实时那一行写的是给模型的 goal（task-27f 评审 Minor 1） | 只有对话记录和通知改用了 `shownGoal`，别的显示处还读 `goal` | 正在跑的任务给人看的那句统一用 `TaskRun.shownGoal`（条件检查显示条件原文、数据来源显示名字、别的照旧 goal） | addaa9933 |
+| 1 | On phones without a sandbox, script-action buttons aren't greyed out and only error when tapped | The port rejects script actions without a sandbox (`LocalMiniAppPort` returns no_sandbox), but the page can't learn "can this run": the bridge schema only copies app.json, the component library has no button that runs actions, and the authoring instructions have the model write its own `<button>` calling `vexia_zovex.run` — a hand-written button can't know | The bridge schema adds `"unavailable": "no_sandbox"` for script actions this phone can't run (`MiniAppBridge` asking `AndroidMiniAppHost.scriptsAvailable`); the component library gains `<vexia_zovex-run>`, which draws a button from the action's title, shows the script's own note on completion, and is greyed out with the reason when it can't run; the two new strings added in all 13 languages; the authoring instructions and design spec §8.2 switched to `<vexia_zovex-run>` for script buttons | 8fa98ec52 |
+| 2 | Item 1's instructions also described `<vexia_zovex-run>` as the button for ai actions, though design spec §13 requires ai buttons to carry an "AI" mark the component doesn't have; the component library's tag list `ComponentLib.TAGS` also omitted vexia_zovex-run (caught in review) | Item 1 was meant only to grey out script buttons and casually included ai; `TAGS` and vexia_zovex-ui.js's registry had no unit test keeping them aligned | `<vexia_zovex-run>` accepts script actions only: a wrong action name or a non-script action errors right in the component (visible on a trial run), and the authoring instructions and design spec §8.2 now mention script actions only; `TAGS` gained vexia_zovex-run with a unit test requiring the component library's registered tags to match. The "AI" mark on ai buttons was never built by any component and is out of scope here | 145750398 |
+| 3 | Price watcher template: the row for a product with no price seen and no target price showed the currency mark with empty values | The list template splices `{{price}}` plus the currency mark directly, filling blanks with empty strings | The list's query assembles both segments itself: no price reads "no price seen yet", the target-price segment is omitted when unset, amounts keep two decimals; unit tests build each row the way the component library fills it | e597a20cd |
+| 4 | On export, the share sheet listed Vexia Zovex's own "add mini app", which by design refuses the file when tapped (section 1, item 23) | Export goes through generic file sharing without excluding our own entry | Export's share sheet excludes Vexia Zovex's own "add mini app" (`FileViewer.share` takes an optional exclude; other sharing unchanged). JVM unit tests can't build Intents (no Robolectric), so it was compared on the emulator: evidence 44 before the fix had "Add mini app", evidence 55 after doesn't | 1bc3eb10d |
+| 5 | With mini apps open, a full exit had the system restarting Vexia Zovex 0.15 seconds later (section 1b, item 27) | Exiting only closed the main UI's task; each mini app occupies its own task and stays in recents, so when the process ends it comes to the front and the system restarts the process (`Start proc … for top-activity MiniAppActivity`) | On exit, every one of Vexia Zovex's tasks is closed, carrying on even if one can't be closed (`closeAllTasks`, `VexiaZovexRestartTest`; the exit feature has since been removed and this task-closing logic lives on in "close Vexia Zovex" after importing a backup). It ignores the master switch: mini app tasks survive the switch being turned off and a restart. Incidentally, exiting from the capsule now also clears the main UI's task from recents, consistent with exiting from settings | 05f8dce7d |
+| 6 | The plan page only writes "didn't succeed" for a failed run without showing the recorded reason (design spec §17 item 2 wants "the plan page shows the failure reason") | The list's and the run record's copy look only at status, not reason | When a reason was recorded it writes "didn't succeed: <reason>" (condensed to one line), otherwise as before; new strings in 13 languages (`PlanFailureReasonTest`). On the emulator: "didn't succeed: mini apps are off" | 429371c29 |
+| 7 | Plans queued by data sources used the internal English instruction and mini app id as their title on the plan page ("…When you have the value, call miniapp_run on app app-5922…") | The plan's stored goal is for an unattended Run, and the plan page showed it directly | The plan page (list, action sheet, delete confirmation) shows the data source's own name (`Feeds.planTitle`, reading the manifest by miniappId on the spot), while the goal given to the Run is unchanged and still in `prompts/` (`FeedsTest`). On the emulator it shows "check the current price twice a day" | a481f198e |
+| 8 | Running immediately with mini apps off failed at once, yet the list kept saying "running" until leaving and re-entering the page | The list re-reads only on returning to the page and on the user's own actions, so it never learns results written back in the background | While a plan's latest run is still going it re-reads every 2 seconds, stopping when finished (`PlanRunsInFlightTest`) | 84c98527d |
+| 9 | The backup page's "what's included" didn't mention mini apps, though both mini apps and their data are backed up | The copy predates mini apps | Add "mini apps and their data" in all 13 languages | d47a0ece7 |
+| D1 | The front-desk conversation had no mini app card and no "recorded in … · undo" (section 1c, items 10 and 11) | The front desk's report row copied only the child task's files, not the mini app marks; re-reading the conversation also dropped the marks and drew only file cards | The report row copies the mini app marks too (both the page-open and page-closed variants); re-reading keeps and draws the cards, with auto-scroll-to-bottom and jump-to-message counting the card row | 0f08a1226, ab9ad1006 |
+| D2 | "Change it" didn't open the conversation the app was bound to, and mini apps weren't expanded at start (section 1c, item 13) | The app was bound to the hidden child conversation that built it; "change it" opens the front-desk conversation, which dispatches a new child conversation, so looking up the binding by conversation finds nothing | Binding lookup treats the front-desk conversation and the child conversations it dispatched as one family: first its own binding, else the most recent binding in that family | 8cae48688 |
+| D3 | A save that would delete data re-saved with `confirmDestructive` without the model asking the user (section 1c, item 20) | The runtime only looked at the flag the model supplied | Within this Run the flag counts only once it has been rejected first (error code miniapp_needs_confirm) and the user has since answered an `ask_user`, expiring after one use; the model's and the skill's ordering changed to "save → get rejected listing what would be lost → ask → save again" | 115d928ec |
+| D4 | Data source conversations showed the Run's English goal as the user's own words, and the answer came out in English too (section 1c, item 14) | The conversation displayed the goal given to the Run | Conversations and notifications show the data source's name (`TaskRun.shownGoal`); the answer-language judgment looks at the data source's own goal rather than the English closing text | 7107030cf |
+| D5 | An open conversation showed the condition check's hint and JSON but not the writing round (section 1c, item 17) | Pre-existing Vexia Zovex behavior: every condition plan's check Run hangs off its conversation, live following displays by goal, and an already-shown conversation isn't re-read on "view conversation"; mini apps didn't add this | Unchanged. Changing it would affect every condition plan, not just mini apps, so it isn't a small change that's safe for mini apps; on the mini app side, data source Runs stay in the conversation they were bound to, containing the impact | — |
+| E1 | After the job succeeded the model closed with `end_not_done` ("the task is complete, no need to end as failed") and the task was recorded as failed (section 3, items 1 and 7) | `end_not_done`'s description didn't make clear it isn't needed after success; the runtime also didn't distinguish "just changed something, then says it failed" | The description now says to answer in plain text when done. The runtime only trusts a tool's own declaration of "changed something": success results that commit the change into user data carry it (saving a mini app, recording or undoing a batch, saving or changing memory, creating or changing a plan, changing Vexia Zovex settings); called after such a result and before any failure, the first `end_not_done` gets a question back, and only a second one ends as failed. Running commands (even exit code 0), dispatching child tasks, external tools, screen taps, and web reads don't count — there `end_not_done` ends immediately with the reason as before. Review noted that the first version judged by "doesn't touch the screen, isn't read-only", which counted a curl as a change, so the second version has tools declare it themselves | bd0472a50, 238ec643b |
+| E2 | "Lunch cost 32" was judged as discussion: the proposed `miniapp_run` was dropped, the model replied only "I'll record it", nothing was written, and the task counted as done (section 3, item 2) | Intent judgment treated querying and recording the user's own data as "needs action"; after a discussion verdict the re-ask didn't say that step hadn't run | Querying, recording, and undoing in mini apps (`miniapp_open/query/run/undo`) skip intent judgment like memory reads and writes, while creating and changing mini apps still go through it; the re-ask after a discussion verdict now states the proposed step wasn't executed and the reply must not claim it was, benefiting every request judged as discussion. Memory writes have a "just asking" gate while mini app writes don't, relying on undo as the backstop; `miniapp_run`'s description adds that it writes only when the user wants something recorded or changed, that a mere question gets a query or answer, and that it asks before writing | 7fb21237a, 77e9c25eb, 8a0040b85 |
+| E3 | The front desk didn't know which mini apps existed: "lunch cost 32" only got a counter-question, and "ask Vexia Zovex" carrying "about <name>:" wasn't recognized either (section 3, items 2 and 13) | The front desk's background had no mini apps | Every front-desk reply's background gains a section on the user's mini apps (one line each with name and forVexiaZovex, within 300 tokens, others' wrapped in untrusted markers), so words aimed at a mini app dispatch work directly; the section is absent with the master switch off or no mini apps. It's needed before every model call, registered on every read (new, renamed, or deleted apps visible next time), and each mini app's forVexiaZovex is remembered by version so the same version isn't re-read | 95d786e83, edd8c40d9 |
+| E4 | `ask_user`'s progress line swallowed quoted content ("note content: and. Confirm deletion?" — section 3, item 6) | Pre-existing Vexia Zovex behavior: the front desk's progress line runs through `DeskLines.stripDetails`, deliberately dropping details inside quotes (titles, names, message bodies) so the line can be glanced at and heard in passing; the same line also serves voice calls, the phone front desk, and the tray | The progress line is unchanged: changing it would affect progress announcements in voice, the phone front desk, and elsewhere, not just mini apps, and the question card itself is full text. During re-verification the front desk was seen relaying the stripped line, describing the card's "turn on" as going to system settings to enable it yourself (section 6), so the task board the front desk reads now lists verbatim what the user must do when a task is waiting on them (the question with options, the takeover, the prerequisite), while progress lines and voice playback still strip details and truncate | 04ae20a19 |
+| E5 | After a plan finished, the plan page kept saying "result pending" until leaving and re-entering (section 3, item 9) | A result is first stored as "result pending" and updated only once the outcome is judged, while the list's re-read only recognized "running" | With the plan page open, while the latest run isn't settled (running or result pending) it keeps re-reading every 2 seconds, stopping on delivered, skipped, or failed, for all plans. A "result pending" recorded when the process restarted before dispatch or dispatch errored can never settle, so pending is re-read for at most 3 minutes from when the page first saw it, treated as settled after that; new pending entries still re-read, and running ones aren't subject to that limit | c13289863, aa74ada84 |
+| E6 | Background web reads used a cached old copy as the current page: the server being down still returned ok, a changed price never asked the server, and the price watcher wrote the stale price into the store (section 3, items 9 and 10) | WebView's default cache reuses an old main document with no stated expiry | Temporary background tabs read by URL skip the cache for the whole page and close after reading; every URL Vexia Zovex opens itself via `WebTab.load` (`web_navigate`, reopening after a site mode switch) sends `Cache-Control: max-age=0` on the main document, asking the server like a "refresh" (an unchanged 304 still uses cache), while images and scripts cache as usual; the user's own browsing is unchanged | 5ee7dc3da, 03f755abf |
+| E7 | Rows written by a scheduled data source were recorded as `vexia_zovex:<run id>`, displaying "recorded by Vexia Zovex" instead of §6's `feed:<id>` (section 3, item 9) | Writes happen when the model calls `miniapp_run` inside a Run, and the Run doesn't know which data source it's running for | The plan carries which data source it is all the way to the Run (all three paths: start, run now, catch-up), and writes and undos by a data source's Run are recorded under `feed:<id>`; user-present runs and child tasks as before | 2eb0f1fad |
+| E8 | An imported copy shared the original's name, so the model couldn't tell them apart and queried the original (section 3, item 13) | Names were never guaranteed unique | Mini app storage guarantees uniqueness: on creation, import, installing from the catalog, and renaming onto another (ignoring surrounding whitespace and case) it appends " (2)", " (3)"…; the changed name is told to the model through the registered name in the save result, and the import-complete hint writes the stored name (the pre-import preview still shows the package's original name) | 8dbd85d82, d9b66f3dd |
+| E9 | Time parameters given only a date were rejected (`from: "2026-12-01"`), costing both models an extra call (section 3, item 3) | Time values only accepted milliseconds, "now", and forms with a time of day | Time values now accept several common forms: a date alone or "today" means that day at midnight, a space between date and time is accepted; a date column given a time of day takes that local day, and single-digit hours (2026-11-30 9:05) are accepted. A time column's filter given only a date compares literally against that whole day: < is before that day, <= through the end of that day, > after that day, >= from that day's midnight (the first version included the whole day regardless of the operator, so "< 12-01" included 12-01 too — changed after review); the spec sheet's filter parameters carry the compared column and operator, the template ledger's "to" became <=, and the authoring skill states that "to some day" should be written as <= when that day is included | 5d1630aff, db34fad63, 8f434ae42 |
+| E10 | (Withdrawn: the test command was wrong, not a problem) | — | — | — |
+| E11 | Notification data sources with `ai` written never filled optional columns (the pickup location stayed empty), while the model said at creation that the model fills it in (section 3, item 11) | "Not fully fetched" looked only at required columns | When the inserted columns still have some without values and without defaults (required and optional alike) it asks the light model once to fill them; with the required ones complete, it still writes when the model doesn't answer or answers with non-JSON, leaving optional ones empty; sources without `ai` still never ask; the authoring skill says so | e4de92a5d |
+| E12 | After deleting a front-desk conversation, its hidden child conversations appeared at the top of the drawer (one acceptance run produced 24) | Pre-existing Vexia Zovex behavior (cef4d456f): with the parent gone, children are deliberately shown so they can't be lost; but the delete dialog still said "…and the files inside will be deleted" | Children stay as before: cascade-deleting would delete their history and mean handling their Runs, plans, workspaces, and bound mini apps, which is a product decision. The delete confirmation now tells the truth: on single delete, multi-select delete, and project delete, when there are dispatched child conversations it adds a line saying how many will be kept and will appear in the drawer afterwards (13 languages) | c36483f38 |
+| Data sources can only be turned on by the user | During re-verification the model was asked to "turn this notification source on after it's done"; the child task went several rounds before finally asking the user, and the front desk described it as "turning it on yourself in system settings" (section 6) | Data sources can only be turned on by the user on the mini app page, and the model had no idea | Everywhere the model meets data sources it now says only the user can turn them on and where (open the mini app → menu → "data sources"; notification kinds also need notification access granted there), that no approach of Vexia Zovex's can do it, not to try, and to tell the user where to tap: the authoring skill's data source and creation sections, the save result (listing still-off sources), the spec sheet (start of opening and bound conversations), and the front desk's mini app section | f1ed305ef |
+| Capsule title | While data source and condition check Runs were going, the capsule card title, the in-page browser card, the background screen list, remote viewing, and the conversation page's live line showed the goal given to the model (task-27f review Minor 1) | Only conversation records and notifications had switched to `shownGoal`; other displays still read `goal` | The human-facing sentence for a running task uniformly uses `TaskRun.shownGoal` (condition checks show the condition text, data sources the name, others the goal as before) | addaa9933 |
 
-第 1 条测试先红后绿：`MiniAppBridgeTest.schemaMarksScriptActionsThisPhoneCannotRun`（先是编译不过，再 12/12 通过）、组件库测试页（先是 runoff 找不到，再四种模式都通过，65 次桥调用）、`MiniAppLookTest`（文字表从 18 个键变 20 个）。
+Item 1's tests went red then green: `MiniAppBridgeTest.schemaMarksScriptActionsThisPhoneCannotRun` (first a compile failure, then 12/12 passing), the component library test page (first runoff not found, then all four modes passing with 65 bridge calls), and `MiniAppLookTest` (the text table growing from 18 keys to 20).
 
-**没改的一处取舍**：`AndroidMiniAppHost.scriptsAvailable` 只在不是 arm64 时算「跑不了」，沙箱没装好、坏了仍算能跑（点了会报具体原因）。设计稿 §17 只要求非 arm64 置灰，这次不动。
+**One trade-off left alone**: `AndroidMiniAppHost.scriptsAvailable` counts "can't run" only when not arm64; a sandbox that isn't set up or is broken still counts as runnable (tapping reports the specific reason). Design spec §17 only requires greying out on non-arm64, so it wasn't touched.
 
-## 三、真机：三个样板逐条走（计划第 1 步）
+## 3. Real phone: walking through the three templates (plan step 1)
 
-真机 `A94VUT2C28001694`（荣耀，arm64），构建 `ab9ad1006`。2026-12-01 22:30 到 12-02 01:10。证据在本地验收目录 `t27m-evidence/`：P 开头是强模型 deepseek-v4-pro 造的，F 开头是便宜模型 deepseek-flash 造的。E1–E12 是这一轮发现的问题，根因和修法见第二节，修完后的真机复验见第六节。
+Phone `A94VUT2C28001694` (Honor, arm64), build `ab9ad1006`. 2026-12-01 22:30 through 12-02 01:10. Evidence in the local acceptance directory `t27m-evidence/`: P-prefixed was built by the strong model deepseek-v4-pro, F-prefixed by the cheap model deepseek-flash. E1–E12 are the problems found this round, with root causes and fixes in section 2 and post-fix device re-verification in section 6.
 
-| # | 检查 | 结果 | 证据 | 说明 |
+| # | Check | Result | Evidence | Notes |
 |---|---|---|---|---|
-| 1 | 账本：造出来 | 通过（两种模型） | P1-01–03、F1-01–03 | 两种模型都是一次就能用：读 `miniapp-authoring` 和 ledger 示例，`miniapp_save` 一次建好，卡片出来。pro 那次自己验完以后调了 `end_not_done`（「任务已完成，无需结束失败」），任务记成失败（E1，已改） |
-| 2 | 账本：对话里记三笔（不同说法） | 部分；已改 | P1-04–08、F1-04–06 | 三笔最后都记进去了，但 pro 第一笔走了三轮：前台不知道有账本，反问「记到某个账本/分类里？」（E3）；答「记到账本里」以后子对话被判成讨论，只回「我来把这笔午饭 32 元记到…」、什么都没写、任务记成功（E2，P1-05-rec1-db 0 行）；第三次「账本里没有啊，帮我记一笔」才写进去。「洗衣液，花了一百二」也先被讨论拦下反问，答「记吧」才记；pro 发现没有「日用」分类，没问用户就给分类加了「日用」（版本 +1）再记。flash 三笔都记进去了，第三笔先问分类（F1-05） |
-| 3 | 账本：问本月各类花销，数字和库里一致 | 通过 | P1-09、F1-07 | 都走 `miniapp_run summary`，合计 180.5 元，和库一致。两种模型第一次都传了只有日期的 `from: "2026-12-01"`，被拒（bad_params）后改成 `2026-12-01T00:00` 才过（E9，已改）。新对话里开局就展开了小应用 |
-| 4 | 账本：加「预算」字段后旧数据都在、界面显示预算 | 通过 | P1-10–13、F1-08–09 | 增量保存（`baseVersion` + `manifestPatch` + 表 budgets），旧数据都在，界面显示本月预算和还剩多少。flash 为了验显示，自己往用户账本里写了一笔测试预算再删掉（F1-08 batch 4/5） |
-| 5 | 账本：撤销 Vexia Zovex 记的一条 | 通过 | P1-14、P1-15、F1-10 | 列表里有「Vexia Zovex 记的」标记；撤销提示后行没了，变化记录里有 `undo:2` |
-| 6 | 账本：删 note 列时先被问 | 通过 | P1-16–17、F1-11–12 | 两种模型都是先存、被拒（错误码 miniapp_needs_confirm），再 `ask_user`，同意后带 `confirmDestructive` 重存（115d928ec 的顺序生效）。问的进度那一行把「午饭」「超市买洗衣液」两段引号内容吞了，只剩「备注内容：和。确认删除吗？」（E4，没改，见第二节）；前台在问之前就说「正在改，完成后告诉你」 |
-| 7 | 账本：「自动归类」脚本动作在 arm64 真机上跑通 | 通过 | P1-18–19、F1-13–14 | 两种模型都给账本加了 `<vexia_zovex-run>`「自动归类」脚本动作，点了在沙箱里跑完，「其他」按关键词归成吃饭/交通，变化记录记 `script:auto_categorize`。pro 一次写对；flash 第一版脚本 报 AttributeError 跑不过，它自己改了一轮（v5→v6）后跑通 |
-| 8 | 价格盯梢：造出来，加两个商品 | 通过 | P2-01–02、F2-01–02 | 两种模型都一次建好（products/prices 表、`record_price`、每天的定时数据来源、折线图）。表单加两个商品都行。flash 那版还没价格的商品显示「现价 0.00 元」（小问题） |
-| 9 | 价格盯梢：定时数据来源跑一次，价格写进库，折线图有新点 | 通过（机制），价格可能是旧的；已改 | P2-03–08、F2-03–06 | 计划页「属于 t27m-pro价格」，立即执行在后台跑完，写进 prices，折线图多一个点。但后台标签页读网页会拿到缓存：flash 第二次跑时服务器开着、页面已改成 ¥109，服务器日志里却没有这次 `cupf.html` 的请求，写进去的是旧的 ¥119（F2-05，E6）。计划页那一行在跑完后一直写「结果待确认」，退出再进才变（E5）。写进的行来源是 `vexia_zovex:…` 不是 `feed:<id>`（E7） |
-| 10 | 价格盯梢：网页打不开时这次不写、计划页显示失败原因 | 通过（新地址），旧地址会写旧价；已改 | P2-11–12、F2-07–08、P2-09 | 换成从没打开过的地址、服务器关掉：两种模型都没写，`end_not_done route_failed`，计划页显示「没成功：<原因>」（原因里带内部动作名 `record_price`）。但打开过的地址、服务器关掉时，`web_read_page` 照样返回缓存页，pro 把旧价 ¥129 当现价写进去、任务记成功（P2-09，E6） |
-| 11 | 取件码：通知数据来源从快递通知里取出取件码写进库 | 通过；地点已改 | P3-05、F3-05–07 | pro 和 flash（第二次造的那个）都对：开数据来源后发 `adb shell "cmd notification post -S bigtext -t '菜鸟驿站' <tag> '您的快递已到，取件码 3-3-3003，…'"`，几秒内写进一行、标「自动记的」，`_source feed:notice`；同一 tag 同文字再发不重复，新码多一行。通知里写了「小区东门驿站」，地点仍是空的，可两种模型的回复都说地点由模型补（E11） |
-| 12 | 取件码：取完划掉 | 通过 | P3-06、F3-04 | 划线或删除后待取数减一 |
-| 13 | 取件码：导出（不带数据）后导入另一台手机，数据为空、来源关着，绑定后能用 | 部分（同一台手机）；重名已改 | P3-07–14 | 只有一台手机，改成同一台手机上导出不带数据的 `.vexia_zovexapp`，再从文件导入：预览「不带数据」，导入后数据为空、来源关着，打开后通知能写进副本。另一台手机做不了。导入的副本和原应用同名、没有 `conversationId`，之后问「t27m-pro取件码 里还有几个没取」查的是原应用（E8）；小应用的「问 Vexia Zovex」进前台认不出名字（E3） |
-| 14 | 贯穿：没有小应用、以及有 30 个小应用时，同一个与小应用无关的任务的请求大小差别不超过入口说明加 600 token | 通过（JVM） | `RequestSizeTest` | 沿用模拟器一轮的结果：不开 2561，开着 0 个 2771，30 个 3371，索引 600 正好到上限（73f79b241、9d7579adc）。真机上只看到开局 `opening_ms` 各段数量（apps=0–8），没有按 token 测 |
-| 15 | 贯穿：一次迭代的 miniapp_save 参数（增量）在 2,000 token 内 | 通过 | P1-11-budget-save-args-1.json、P1-18-script-save-args-1.json | 按 argsJson 估（中日韩字 ×0.75 + 其他 ÷3.5）。<br>pro：加「日用」63，加预算 687，删 note 255/264，加脚本 912。<br>flash：加预算 1327 + 85，删 note 295/306，加脚本 808，修脚本 488。<br>新建时的整份清单 520–1581，最大的是 flash 价格盯梢。<br>都不到 2,000 |
-| 16 | 贯穿：总开关关掉后，现有评测集和全部单测结果不变 | 没做 | — | 不是设备上的事，这一轮没跑评测集和全量单测 |
-| 17 | 贯穿：非 arm64 设备（x86_64 模拟器或非 arm64 手机）上脚本动作按钮置灰并写明原因，其余功能（记账、数据来源、导出）正常 | 做不了 | — | 只有 arm64 手机和 arm64 模拟器（第一节第 20 条），要另找非 arm64 设备 |
-| 18 | 三个样板都加评测题（新类别 miniapp） | 没做 | — | 这一轮只做设备验收、不改代码，评测题没加 |
+| 1 | Ledger: built | Passed (both models) | P1-01–03, F1-01–03 | Both models produced a usable one at the first try: they read `miniapp-authoring` and the ledger example, `miniapp_save` built it in one call, and the card appeared. After verifying its own work the pro run called `end_not_done` ("the task is complete, no need to end as failed"), recording the task as failed (E1, fixed) |
+| 2 | Ledger: record three entries in conversation (varied wording) | Partial; fixed | P1-04–08, F1-04–06 | All three ended up recorded, but pro's first took three rounds: the front desk didn't know a ledger existed and asked back "record it in some ledger/category?" (E3); after answering "record it in the ledger" the child conversation was judged as discussion, replying only "I'll record this 32-yuan lunch in…" with nothing written while the task counted as succeeded (E2, P1-05-rec1-db 0 rows); only on the third try ("the ledger doesn't have it, help me record it") was it written. "Laundry detergent, cost a hundred twenty" was also stopped as discussion first and written only after "record it"; pro noticed there was no "household" category and, without asking the user, added "household" to the categories (version +1) before recording. flash recorded all three, asking about the category on the third (F1-05) |
+| 3 | Ledger: ask this month's spending by category, numbers matching the store | Passed | P1-09, F1-07 | Both went through `miniapp_run summary`, totaling 180.5 yuan, matching the store. Both models first passed date-only `from: "2026-12-01"`, were rejected (bad_params), and passed only as `2026-12-01T00:00` (E9, fixed). New conversations expanded mini apps at start |
+| 4 | Ledger: after adding a "budget" field, old data intact and the UI showing the budget | Passed | P1-10–13, F1-08–09 | Incremental save (`baseVersion` + `manifestPatch` + the budgets table), old data intact, the UI showing this month's budget and what's left. To verify the display, flash wrote a test budget into the user's ledger and then deleted it (F1-08 batch 4/5) |
+| 5 | Ledger: undo one entry recorded by Vexia Zovex | Passed | P1-14, P1-15, F1-10 | The list carries the "recorded by Vexia Zovex" mark; after the undo hint the row is gone and the change log has `undo:2` |
+| 6 | Ledger: asked first when dropping the note column | Passed | P1-16–17, F1-11–12 | Both models saved first, were rejected (error code miniapp_needs_confirm), then ran `ask_user`, and re-saved with `confirmDestructive` after consent (115d928ec's ordering working). The question's progress line swallowed the quoted bits "lunch" and "laundry detergent from the supermarket", leaving just "note content: and. Confirm deletion?" (E4, unchanged, see section 2); the front desk also said "changing it, I'll tell you when it's done" before asking |
+| 7 | Ledger: "auto-categorize" script action runs on an arm64 phone | Passed | P1-18–19, F1-13–14 | Both models added an "auto-categorize" `<vexia_zovex-run>` script action to the ledger; tapping it ran to completion in the sandbox, "other" entries categorized into food/transport by keyword, and the change log recording `script:auto_categorize`. pro got it right first time; flash's first script version failed with AttributeError and it fixed its own work over one round (v5→v6) before it ran |
+| 8 | Price watcher: built, two products added | Passed | P2-01–02, F2-01–02 | Both models built it in one go (products/prices tables, `record_price`, a daily scheduled data source, a line chart). Adding two products through the form works. flash's version showed "current price 0.00" for products without a price yet (a minor issue) |
+| 9 | Price watcher: run the scheduled data source once, price written to the store, a new point on the chart | Passed (the mechanism); the price may be stale; fixed | P2-03–08, F2-03–06 | The plan page showed "belongs to t27m-pro price"; running immediately completed in the background, wrote into prices, and added a point to the chart. But background tabs reading web pages got cache: on flash's second run the server was up and the page had changed to ¥109, yet the server log had no request for `cupf.html`, and the stale ¥119 was written (F2-05, E6). After the run the plan page row kept saying "result pending" until leaving and re-entering (E5). The written row's source was `vexia_zovex:…` rather than `feed:<id>` (E7) |
+| 10 | Price watcher: when the web page can't open nothing is written and the plan page shows the failure reason | Passed (new address); old addresses write stale prices; fixed | P2-11–12, F2-07–08, P2-09 | Switching to an address never opened before and shutting the server down: neither model wrote anything, both `end_not_done route_failed`, and the plan page showed "didn't succeed: <reason>" (the reason carrying the internal action name `record_price`). But for an address already opened, with the server down, `web_read_page` still returned the cached page, and pro wrote the stale ¥129 as the current price and the task counted as succeeded (P2-09, E6) |
+| 11 | Parcel codes: the notification data source extracts pickup codes from courier notifications and writes them into the store | Passed; location fixed | P3-05, F3-05–07 | pro and flash (its second build) both worked: after turning on the data source, sending `adb shell "cmd notification post -S bigtext -t '菜鸟驿站' <tag> '您的快递已到，取件码 3-3-3003，…'"` wrote a row within seconds, marked "recorded automatically", with `_source feed:notice`; the same tag and text again didn't duplicate, and a new code added a row. The notification said "community east gate parcel station" but the location stayed empty, even though both models' replies said the model fills in the location (E11) |
+| 12 | Parcel codes: strike out a collected one | Passed | P3-06, F3-04 | After striking through or deleting, the to-collect count drops by one |
+| 13 | Parcel codes: export (without data) and import on another phone — empty data, sources off, usable after binding | Partial (same phone); the duplicate name fixed | P3-07–14 | With only one phone, this became exporting a `.vexia_zovexapp` without data on the same phone and importing it from a file: the preview said "no data included", after import data was empty and sources off, and opening it let notifications write into the copy. Another phone wasn't possible. The imported copy shares the original's name and has no `conversationId`, so asking afterwards "how many are left to collect in t27m-pro parcel codes" queried the original (E8); the mini app's "ask Vexia Zovex" reached the front desk, which didn't recognize the name (E3) |
+| 14 | Cross-cutting: with no mini apps and with 30, the same mini-app-unrelated task's request size differs by no more than the entry description plus 600 tokens | Passed (JVM) | `RequestSizeTest` | Carrying over the emulator round's result: 2561 with them off, 2771 with 0, 3371 with 30, the 600 index landing exactly at the cap (73f79b241, 9d7579adc). On the device only the per-segment `opening_ms` counts at start were seen (apps=0–8), not a token measurement |
+| 15 | Cross-cutting: one iteration's `miniapp_save` arguments (incremental) stay under 2,000 tokens | Passed | P1-11-budget-save-args-1.json, P1-18-script-save-args-1.json | Estimated from argsJson (CJK chars ×0.75 + others ÷3.5).<br>pro: adding "household" 63, adding budget 687, dropping note 255/264, adding script 912.<br>flash: adding budget 1327 + 85, dropping note 295/306, adding script 808, fixing script 488.<br>Full manifests at creation ran 520–1581, the largest being flash's price watcher.<br>All under 2,000 |
+| 16 | Cross-cutting: with the master switch off, existing eval sets and all unit test results unchanged | Not done | — | Not a device matter; neither the eval sets nor the full unit tests were run this round |
+| 17 | Cross-cutting: on a non-arm64 device (x86_64 emulator or non-arm64 phone) script-action buttons are greyed out with the reason, and other features (recording, data sources, export) work | Can't do | — | Only an arm64 phone and an arm64 emulator (section 1, item 20); a non-arm64 device has to be found |
+| 18 | All three templates get eval tasks (new miniapp category) | Not done | — | This round was device acceptance only with no code changes, so no eval tasks were added |
 
-## 四、两种模型各造一遍（计划第 3 步）
+## 4. Both models building once (plan step 3)
 
-和第三节同一轮（Task 27m）。「改了几轮」指第一次建好以后用户又说了一句，或者模型自己修了一轮。
+Same round as section 3 (Task 27m). "Rounds changed" means the user said something after the first build, or the model fixed its own work once.
 
-| 模型 | 样板 | 一次能用？ | 改了几轮 | 卡在哪 |
+| Model | Template | Usable first try? | Rounds changed | Where it got stuck |
 |---|---|---|---|---|
-| deepseek-v4-pro（强） | 账本 | 是 | 后面又改了 1 轮（自己加「日用」分类）；加预算、删备注、加脚本各 1 次就对 | 建完误用 `end_not_done`，任务显示失败（E1）；记账被讨论拦（E2）；前台不知道有账本（E3）；分类没有的值没问用户就改结构；只给日期的时间参数被拒（E9） |
-| deepseek-v4-pro（强） | 价格盯梢 | 是 | 0 | 后台读网页拿到缓存旧价当现价写进去（E6，不是模型的问题）；计划页「结果待确认」不刷新（E5） |
-| deepseek-v4-pro（强） | 取件码面板 | 是 | 0 | 建之前用 `ask_user` 问了一次取件码从哪来（通知/短信），算设计上的问题不算返工；界面标签直接用列名 code/place；回复说地点由模型补，其实补不上（E11） |
-| deepseek-flash（便宜） | 账本 | 是 | 1（「自动归类」脚本第一版报 AttributeError，自己改一轮跑通） | 为了验预算和脚本，往用户账本里写测试数据再删；回复末尾冒出 `<t27m-flash账本></t27m-flash账本>` 这种伪标签；只给日期的时间参数被拒（E9） |
-| deepseek-flash（便宜） | 价格盯梢 | 是 | 0 | 每次定时跑第一条查询都写错列名 `target_price`，多一轮；回复里编造写入编号（「编号 3、4」「写入编号 5、6」）；缓存旧价（E6） |
-| deepseek-flash（便宜） | 取件码面板 | 是（造了两次，都是一次能用） | 0 | 第二次造的时候自己往里写了一条测试取件码再删掉；回复说「默认的 App 列表是空的，要勾选」，其实是「来自所有应用」；地点补不上（E11） |
+| deepseek-v4-pro (strong) | Ledger | Yes | 1 more round later (added a "household" category itself); adding budget, dropping notes, and adding the script each worked first try | Used `end_not_done` after building, so the task showed as failed (E1); recording blocked as discussion (E2); front desk didn't know a ledger existed (E3); changed the structure for a missing category without asking; date-only time parameters rejected (E9) |
+| deepseek-v4-pro (strong) | Price watcher | Yes | 0 | Background web reads took the cached old price as current (E6, not the model's fault); plan page's "result pending" didn't refresh (E5) |
+| deepseek-v4-pro (strong) | Parcel code panel | Yes | 0 | Before building it asked once via `ask_user` where pickup codes come from (notifications/SMS), a design question rather than rework; UI labels used the raw column names code/place; the reply said the model fills in the location, which it can't (E11) |
+| deepseek-flash (cheap) | Ledger | Yes | 1 (the first "auto-categorize" script raised AttributeError, fixed in one round) | To verify budget and script it wrote test data into the user's ledger and then deleted it; a pseudo-tag like `<t27m-flash账本></t27m-flash账本>` leaked at the end of the reply; date-only time parameters rejected (E9) |
+| deepseek-flash (cheap) | Price watcher | Yes | 0 | Every scheduled run got the column name `target_price` wrong on the first query, costing a round; invented write ids in its reply ("ids 3, 4", "write ids 5, 6"); cached old price (E6) |
+| deepseek-flash (cheap) | Parcel code panel | Yes (built twice, usable first try both times) | 0 | On the second build it wrote a test parcel code into the app itself and then deleted it; the reply said "the default app list is empty, you have to tick them" when it was actually "from all apps"; location can't be filled (E11) |
 
-## 五、给真机那一轮的提醒
+## 5. Reminders for the device round
 
-- **发测试通知的命令要整段加引号**。原来清单里的写法（`adb shell cmd notification post ... "您的快递已到，取件码 8-2-1034"`）经 adb shell 转一次以后，正文在空格处断开，只剩「您的快递已到，取件码」，取不出码。把远端命令整个包成一个参数就好：`adb -s <序列号> shell "cmd notification post -S bigtext -t '菜鸟驿站' tag2 '您的快递已到，取件码 8-2-1034'"`。
-- **「同一条不重复」按通知的 key 加文字去重**（只记在内存里）。同一个 tag 重发不会多一行；换个 tag 发同样的文字算另一条通知，会多一行。验的时候用同一个 tag。
-- 导出的文件不能直接分享回 Vexia Zovex 自己（第一节第 23 条，按设计拒绝），要先存成文件再从「导入」选，或者发到另一台手机。
-- **非 arm64 那条还没人验过**（第三节第 17 条）：置灰只在单测和组件库测试页里看过。要一台非 arm64 的设备，或在 x86_64 的电脑上开 x86_64 模拟器，装上后看「自动归类」那类 `<vexia_zovex-run>` 按钮是不是灰的、旁边写着原因，再把记账、数据来源、导出走一遍。
-- **Task 27a 在模拟器上补过一轮**（一之二），欠真机的第 10–14、17、20 条和清理已在真机上补了（一之三）；第 25 条要模型的那一半和第 26 条（有锁屏密码时）还没验，见第七节。
-- 样板账本没有脚本动作。验「自动归类」时要先让模型加上，或者导入手做的测试包（本次用的包放在验收目录）。
+- **Quote the whole test-notification command**. The old checklist's form (`adb shell cmd notification post ... "您的快递已到，取件码 8-2-1034"`) loses the body at the first space after one pass through adb shell, leaving only the beginning and no extractable code. Wrapping the remote command as a single argument fixes it: `adb -s <serial> shell "cmd notification post -S bigtext -t '菜鸟驿站' tag2 '您的快递已到，取件码 8-2-1034'"`.
+- **"The same one doesn't duplicate" dedups by notification key plus text** (memory only). Re-sending the same tag adds no row; the same text under a different tag counts as another notification and adds a row. Use the same tag when testing.
+- An exported file can't be shared straight back into Vexia Zovex (section 1, item 23, rejected by design) — save it as a file and pick it via "import", or send it to another phone.
+- **The non-arm64 item is still unverified** (section 3, item 17): greying out was only seen in unit tests and the component library test page. A non-arm64 device is needed, or an x86_64 emulator on an x86_64 machine; install, check whether `<vexia_zovex-run>` buttons like "auto-categorize" are grey with the reason beside them, then walk through recording, data sources, and export.
+- **Task 27a was covered once on the emulator** (section 1b); the items owed to the phone — 10–14, 17, 20 — plus cleanup were covered on the phone (section 1c); item 25's model half and item 26 (with a lock-screen password) remain unverified, see section 7.
+- The template ledger has no script action. To test "auto-categorize" the model has to add one first, or import the hand-made test package (kept in the acceptance directory for this round).
 
-## 六、修完后的真机复验（Task 27e）
+## 6. Post-fix device re-verification (Task 27e)
 
-真机 `A94VUT2C28001694`，构建 `addaa9933`（含 E1–E3、E5–E8、E9 第一半、E11 和胶囊标题的修复；E9 补的 "today" 那条 db34fad63 只有单测，没装到真机上），模型 deepseek-flash。2026-12-02 02:34–02:58（手机时间）。测试网页由本机 `python -m http.server` 经 `adb reverse tcp:8765` 提供。证据在本地 `t27e-evidence/`，测试用的小应用、对话都以 `t27e-` 起名，验完从 app 里删掉。
+Phone `A94VUT2C28001694`, build `addaa9933` (including the fixes for E1–E3, E5–E8, the first half of E9, E11, and the capsule title; E9's added "today" change db34fad63 had unit tests only and wasn't installed on the device), model deepseek-flash. 2026-12-02 02:34–02:58 (phone time). The test web page was served by the machine's own `python -m http.server` through `adb reverse tcp:8765`. Evidence in the local `t27e-evidence/`, with test mini apps and conversations named `t27e-` and deleted from the app afterwards.
 
-| 问题 | 怎么验 | 结果 | 证据 |
+| Problem | How verified | Result | Evidence |
 |---|---|---|---|
-| E1 | 从首页「帮我做一个记账小应用，名字叫 t27e-账本…」 | 建好 t27e-账本，任务以文字回答结束、`outcome succeeded`。这次模型没调 `end_not_done`，提醒那条路在真机上没走到，靠单测（`MiniAppFinishTest`、`AgentLoopMemoryTest`） | E1-build-ledger-run.txt、E1-build-ledger-done.png |
-| E3、E2 | 新对话「午饭花了 32 块」 | 前台没反问，直接派活（「正在记账本里记一笔…」）；子任务没有意图判断那一步，`miniapp_run add` 写进一行。模型先给时间列传了 `at: "today"` 被拒（引出 db34fad63），再传 `2026-12-02` 被收（只给日期这条在真机上生效） | E3E2-lunch-run.txt、E3E2-lunch-recorded.png |
-| E6 | 价格页 ¥109 → `web_navigate` 打开；服务器断开再开；页面改成 ¥99 → 先后台读、再 `web_navigate` | ¥109 读对（服务器 GET 200）；连不上时 `navigation_failed net::ERR_CONNECTION_REFUSED`，没拿缓存；改价后后台读 GET 200、`web_navigate` 带条件请求得 304，都读到 ¥99 | E6-web-navigate-1-run.txt、E6-web-navigate-server-unreachable-run.txt、E6-background-and-navigate-new-price-run.txt、E6-server-log.txt |
-| E5、E6、E7 | flash 建的 t27e-价格，打开每天的数据来源；页面改成 ¥89；计划页上立即执行，一直停在计划页 | 那一行从「执行中」自己变成「已送达」，没离开页面；后台读 GET 200，写进 ¥89（8900）；新行 `_source = feed:daily`（之前那行是用户在场时记的 `vexia_zovex:…`） | E5-plans-before.png、E5-plan-row-after-run.png、E5E7-feed-run.txt、E5E6-feed-server-log.txt、E7-price-rows-source.txt |
-| 胶囊标题 | 同一个数据来源再立即执行，跑的时候看侧栏「进行中」和「后台屏」 | 两处都写数据来源的名字「每天早上 9 点看现价」，不是给 Run 的 goal。用户设置里胶囊是关着的，没为验收去开，胶囊卡片本身没在真机上看 | capsule-goal-sidebar-running.png、capsule-goal-screens-list-running.png |
-| E11 | flash 建 t27e-取件码（正则只取 code、`ai: true`、place 选填），打开通知数据来源，发「您的快递已到，取件码 8-2-1034，请到小区东门驿站取件」 | 写进一行：code 8-2-1034、place「小区东门驿站」、`_source feed:notice` | E11-parcel-manifest.json、E11-build-parcel-run.txt、E11-feed-turned-on.png、E11-parcel-recorded.png、E11-parcel-rows.txt |
-| E12 | 验完删测试对话 | 照旧：每删一个前台对话，它的子对话就冒到侧栏顶上，一个个删掉（没改，见第二节） | E12-orphan-child-after-parent-delete.png |
+| E1 | From the home page, "help me make a ledger mini app called t27e-账本…" | t27e-账本 built, the task ending with a text answer and `outcome succeeded`. The model didn't call `end_not_done` this time, so the reminder path wasn't reached on the device and rests on unit tests (`MiniAppFinishTest`, `AgentLoopMemoryTest`) | E1-build-ledger-run.txt, E1-build-ledger-done.png |
+| E3, E2 | New conversation "lunch cost 32" | The front desk didn't ask back and dispatched work directly ("recording an entry in the ledger…"); the child task had no intent-judgment step and `miniapp_run add` wrote a row. The model first passed `at: "today"` for the time column and was rejected (leading to db34fad63), then passed `2026-12-02` which was accepted (the date-only rule working on the device) | E3E2-lunch-run.txt, E3E2-lunch-recorded.png |
+| E6 | Price page at ¥109 → opened with `web_navigate`; server disconnected then restarted; page changed to ¥99 → first read in the background, then `web_navigate` | ¥109 read correctly (server GET 200); when unreachable, `navigation_failed net::ERR_CONNECTION_REFUSED`, no cache; after the price change the background read got GET 200 and `web_navigate` a conditional request returning 304, both reading ¥99 | E6-web-navigate-1-run.txt, E6-web-navigate-server-unreachable-run.txt, E6-background-and-navigate-new-price-run.txt, E6-server-log.txt |
+| E5, E6, E7 | flash's t27e-price, turning on its daily data source; page changed to ¥89; running immediately from the plan page, staying on it | The row changed by itself from "running" to "delivered" without leaving the page; the background read got GET 200 and wrote ¥89 (8900); the new row's `_source = feed:daily` (the earlier row was `vexia_zovex:…` from when the user was present) | E5-plans-before.png, E5-plan-row-after-run.png, E5E7-feed-run.txt, E5E6-feed-server-log.txt, E7-price-rows-source.txt |
+| Capsule title | Running the same data source immediately again, watching the drawer's "in progress" and "background screens" while it ran | Both show the data source's name, "check the current price every day at 9", not the goal given to the Run. The capsule is off in the user's settings and wasn't turned on for acceptance, so the capsule card itself wasn't seen on the device | capsule-goal-sidebar-running.png, capsule-goal-screens-list-running.png |
+| E11 | flash's t27e parcel codes (regex taking only the code, `ai: true`, place optional), notification data source turned on, sending "your parcel has arrived, pickup code 8-2-1034, please collect it at the community east gate parcel station" | One row written: code 8-2-1034, place "community east gate parcel station", `_source feed:notice` | E11-parcel-manifest.json, E11-build-parcel-run.txt, E11-feed-turned-on.png, E11-parcel-recorded.png, E11-parcel-rows.txt |
+| E12 | Deleting the test conversations afterwards | As before: each deleted front-desk conversation's children surfaced at the top of the drawer and had to be deleted one by one (unchanged, see section 2) | E12-orphan-child-after-parent-delete.png |
 
-顺带看到的（已修，见第二节「数据来源只能用户开」和 E4）：建取件码时我让模型「做好后把这个通知来源打开」，可数据来源只能用户自己开，模型在 Vexia Zovex 里绕了几步（查设置、试 `phone_launch_app` 打开 Vexia Zovex 被拒、试改清单里不存在的 `enabled` 被拒）才 `ask_user` 请用户去卡片上开；前台转述时说成「在系统设置里自己打开」，不对。
+Noticed along the way (fixed, see section 2's "data sources can only be turned on by the user" and E4): while building the parcel-code app I asked the model to "turn this notification source on after it's done", but data sources can only be turned on by the user, so the model went several rounds inside Vexia Zovex (checking settings, trying `phone_launch_app` to open Vexia Zovex and being refused, trying to change a nonexistent `enabled` in the manifest and being refused) before using `ask_user` to ask the user to turn it on from the card; the front desk's relay said "turning it on yourself in system settings", which is wrong.
 
-修复第 1 轮（复审之后）又在真机上验了这两处，构建 8a0040b85，模型 deepseek-flash，2026-12-02 04:14–04:20（手机时间）：
+After the first fix round (post-review) these two were verified on the device again, build 8a0040b85, model deepseek-flash, 2026-12-02 04:14–04:20 (phone time):
 
-| 问题 | 怎么验 | 结果 | 证据 |
+| Problem | How verified | Result | Evidence |
 |---|---|---|---|
-| 数据来源只能用户开、E4 | 新对话「帮我建一个叫 t27e-取件码 的小应用：从快递通知里自动记下取件码和驿站」，选第一个选项；建好后再说「你直接帮我把它的通知来源打开吧」 | 子任务一路只调技能、问用户、打开和保存小应用，没去碰设置和屏幕，收尾就写明「打开 t27e-取件码 → 右上角菜单 → 数据来源」，还要在同页给通知使用权；前台照原样转述。再让它直接打开，前台不派活，当场说明这一步只有用户能做、在哪点。照它说的点进去，菜单里确实是「数据来源」、页上就是那条来源 | FR1-I2-build-parcel-run.txt、FR1-I2-built-desk-relays-where.png、FR1-I2-asked-to-switch-on-desk-answers.png、FR1-I2-feeds-sheet-where-it-said.png |
-| E12 | 删这次的前台对话 | 确认框多一行「它为办事开的 1 个对话会留着，删完出现在侧栏里。」；删完那个子对话出现在侧栏里，再删它，它的确认框没有这一行 | FR1-M5-delete-desk-dialog-kept-children.png、FR1-M5-kept-child-in-sidebar.png |
+| Data sources only the user can turn on, and E4 | New conversation "help me build a mini app called t27e parcel codes: automatically record pickup codes and parcel stations from courier notifications", choosing the first option; after it was built, saying "just turn on its notification source for me" | The child task only called the skill, asked the user, and opened and saved the mini app, never touching settings or the screen, closing by stating "open t27e parcel codes → top-right menu → data sources" and that notification access is granted on the same page; the front desk relayed it verbatim. Asking it to turn it on directly got no dispatch — the front desk explained on the spot that only the user can do this step and where to tap. Following its instructions, the menu indeed had "data sources" and the page had that source | FR1-I2-build-parcel-run.txt, FR1-I2-built-desk-relays-where.png, FR1-I2-asked-to-switch-on-desk-answers.png, FR1-I2-feeds-sheet-where-it-said.png |
+| E12 | Deleting this round's front-desk conversation | The confirmation gained a line, "the 1 conversation it opened for the work will be kept and will appear in the drawer afterwards."; after deleting, that child conversation appeared in the drawer, and deleting it gave a confirmation without that line | FR1-M5-delete-desk-dialog-kept-children.png, FR1-M5-kept-child-in-sidebar.png |
 
-## 七、还没验的
+## 7. Not yet verified
 
-- **非 arm64 上脚本按钮置灰**（第三节第 17 条）：只在单测和组件库测试页里看过，没有非 arm64 设备。
-- **从目录、GitHub 装小应用**：用户说跳过，没验。
-- **导出后在另一台手机导入**（第三节第 13 条）：只在同一台手机上导过，没有第二台。
-- **有锁屏密码、锁着时通知照样写**（Task 27a 第 26 条）：按要求不锁屏、不输密码，只在模拟器上验过熄屏。
-- **开着数据来源时主动能力的分诊**（Task 27a 第 25 条要模型的那一半）：这台手机主动能力一个 App 都没选，分诊不会发给模型，没改用户的选择。
-- **第三节第 16、18 条**：总开关关着时跑评测集、给三个样板加评测题，都没做。
-- **E1 的提醒在真机上没走到**：复验那次模型没调 `end_not_done`，提醒只有单测；第二版只认工具自己声明的「改成了」，也只有单测（含跑命令成功后当场结束）。
-- **E8 没在真机上重跑**：导入同名副本、改名撞名只有单测。
-- **E3 的「问 Vexia Zovex」按钮那条路没在真机上重跑**：只验了首页说「午饭花了 32 块」；按钮带「关于<名字>：」那条只有单测。
-- **E4 的任务板改动**：这次子任务没在中途问用户，前台照原样转述的是收尾的回答；任务在等用户时任务板原文照列那条只有单测。
-- **E5 待确认的 3 分钟上限、E9 的四种比较符和一位数的小时**：只有单测。
-- **E9 的 "today"**（db34fad63）只有单测，没装到真机。
-- **胶囊卡片标题**：胶囊在用户设置里关着，只在侧栏「进行中」和「后台屏」上看了。
-- **E4 的进度行、E12 留下子对话、D5** 是 Vexia Zovex 原有的行为，没改（理由见第二节），还会出现；E12 的删除确认现在照实写了会留下几个。
+- **Script buttons greyed out on non-arm64** (section 3, item 17): only seen in unit tests and the component library test page; no non-arm64 device.
+- **Installing mini apps from the catalog or GitHub**: the user said to skip it; unverified.
+- **Export then import on another phone** (section 3, item 13): only imported on the same phone; no second phone.
+- **Notifications still written with a lock-screen password while locked** (Task 27a item 26): locking and entering a password were off-limits as instructed, and only screen-off was verified on the emulator.
+- **Triage by the proactive capability with a data source on** (Task 27a item 25's model half): this phone has no app selected for the proactive capability, so triage is never sent to a model, and the user's selection wasn't changed.
+- **Section 3 items 16 and 18**: running the eval sets with the master switch off, and adding eval tasks for the three templates — neither was done.
+- **E1's reminder wasn't reached on the device**: the model didn't call `end_not_done` during re-verification, so the reminder rests on unit tests; the second version, trusting only a tool's own "changed something" declaration, also rests on unit tests (including ending immediately after a successful command).
+- **E8 wasn't re-run on the device**: importing a same-named copy and renaming onto an existing name rest on unit tests.
+- **E3's "ask Vexia Zovex" button path wasn't re-run on the device**: only saying "lunch cost 32" on the home page was verified; the button carrying "about <name>:" rests on unit tests.
+- **E4's task-board change**: the child task never asked the user mid-run this time, so the front desk relayed the closing answer verbatim; the task board listing verbatim what the user must do while a task waits rests on unit tests.
+- **E5's 3-minute pending cap, E9's four comparison operators and single-digit hours**: unit tests only.
+- **E9's "today"** (db34fad63) has unit tests only and wasn't installed on the device.
+- **Capsule card title**: the capsule is off in the user's settings, so only the drawer's "in progress" and "background screens" were checked.
+- **E4's progress line, E12's kept children, and D5** are pre-existing Vexia Zovex behavior, unchanged (reasons in section 2) and will still occur; E12's delete confirmation now states truthfully how many will be kept.
 
-## 锁屏时记通知（第 26 项）
+## Notifications recorded while locked (item 26)
 
-**结论：PASS。** 手机真锁着（有锁屏密码、`deviceLocked=1`）的时候发的两条快递通知，都在 3–5 秒内由通知数据来源写进了小应用，来源记 `feed:notice`（自动记的）；全程没解锁。
+**Conclusion: PASS.** Two courier notifications sent while the phone was genuinely locked (lock-screen password set, `deviceLocked=1`) were both written into the mini app by the notification data source within 3–5 seconds, with source `feed:notice` (recorded automatically); the phone was never unlocked.
 
-真机 `A94VUT2C28001694`（荣耀），装的是 debug 构建 8276d0253（装着的 APK 里带构建编号 `8276d02`），2026-12-02 05:33–05:43（手机时间）。
+Phone `A94VUT2C28001694` (Honor), running debug build 8276d0253 (the installed APK carrying build id `8276d02`), 2026-12-02 05:33–05:43 (phone time).
 
-做法：
+Method:
 
-1. 解锁时：开发者选项「装入样板小应用」装三个样板，账本、价格盯梢当场从 app 里删掉，只留「取件码面板」（`app-9131`）。小应用没有改名的界面（改名要让模型改清单），所以名字没带 `t27-lock`，用的是样板的原名；手机上此前没有别的小应用，不会混淆。打开它 → 右上角菜单 → 数据来源 →「快递通知自动记取件码」打开（`01-feeds-sheet-before.png`、`02-feed-turned-on.png`；登记里 `"feeds":{"notice":{"enabled":true}}`）。Vexia Zovex 的通知使用权早先已给（系统的通知使用权名单里已有 Vexia Zovex），没动系统设置。
-2. 解锁时先验一条：`cmd notification post -S bigtext -t '菜鸟驿站' t27lock1 '您的快递已到，取件码 3-1-0001'`（按第五节整段加引号），05:38:04 写进第 1 行。
-3. 按 HOME 回桌面（焦点是荣耀桌面），05:38:50.221 按电源键（keyevent 26）。之后每次看都是 `isKeyguardShowing=true`、`mDreamingLockscreen=true`、焦点是 `AOD`、`mWakefulness=Dozing`、机主用户 `deviceLocked=1`（`03-lock-state.txt`）。开着 `svc power stayon true` 也照样熄屏进了 AOD 锁屏，没改它。
-4. 锁着时发两条，tag 不同：05:39:50.332 发 `t27lock2 … 3-1-0002`，05:41:01.279 发 `t27lock3 … 3-1-0003`，前后每次都确认还锁着（`04-locked-phase.txt`）。一直锁到 05:42:39 以后（共约 4 分钟），中间没按任何键。
-5. 不解锁，经 debug 构建的 `run-as` 把 `files/miniapps/app-9131/data/app.db` 连同 `-wal`、`-shm` 拷出来查（`05-parcel-rows.txt`、`db-copy/`）。
+1. While unlocked: installed the three template mini apps from developer options' "install template mini apps", deleted the ledger and price watcher from the app on the spot, keeping only "parcel code panel" (`app-9131`). Mini apps have no rename UI (renaming means having the model change the manifest), so the name kept the template's original; the phone had no other mini apps before, so no confusion. Opened it → top-right menu → data sources → turned on "record pickup codes from courier notifications automatically" (`01-feeds-sheet-before.png`, `02-feed-turned-on.png`; the registry showing `"feeds":{"notice":{"enabled":true}}`). Vexia Zovex's notification access had been granted earlier (already in the system's notification-access list), so no system settings were touched.
+2. Verified one while unlocked: `cmd notification post -S bigtext -t '菜鸟驿站' t27lock1 '您的快递已到，取件码 3-1-0001'` (quoted per section 5), written as row 1 at 05:38:04.
+3. Pressed HOME to the launcher (focus on the Honor launcher), pressed power at 05:38:50.221 (keyevent 26). Every check afterwards showed `isKeyguardShowing=true`, `mDreamingLockscreen=true`, focus on `AOD`, `mWakefulness=Dozing`, and owner user `deviceLocked=1` (`03-lock-state.txt`). Even with `svc power stayon true` it still went off into the AOD lock screen; that wasn't changed.
+4. Sent two while locked with different tags: `t27lock2 … 3-1-0002` at 05:39:50.332 and `t27lock3 … 3-1-0003` at 05:41:01.279, confirming it was still locked around each (`04-locked-phase.txt`). It stayed locked until after 05:42:39 (about 4 minutes) with no keys pressed in between.
+5. Without unlocking, copied `files/miniapps/app-9131/data/app.db` along with `-wal` and `-shm` out via the debug build's `run-as` and inspected it (`05-parcel-rows.txt`, `db-copy/`).
 
-结果（时间为手机时间）：
+Results (phone time):
 
-| _id | code | place | _source | 写入时间 | 当时 |
+| _id | code | place | _source | Written at | Meanwhile |
 |---|---|---|---|---|---|
-| 1 | 3-1-0001 | 菜鸟驿站 | feed:notice | 05:38:04.283 | 解锁时的对照 |
-| 2 | 3-1-0002 | 菜鸟驿站 | feed:notice | 05:39:55.161 | 锁着，发出后 4.8 秒 |
-| 3 | 3-1-0003 | 菜鸟驿站 | feed:notice | 05:41:04.031 | 锁着，发出后 2.8 秒 |
+| 1 | 3-1-0001 | 菜鸟驿站 | feed:notice | 05:38:04.283 | The unlocked control |
+| 2 | 3-1-0002 | 菜鸟驿站 | feed:notice | 05:39:55.161 | Locked, 4.8 seconds after sending |
+| 3 | 3-1-0003 | 菜鸟驿站 | feed:notice | 05:41:04.031 | Locked, 2.8 seconds after sending |
 
-变化记录 `_vexia_zovex_log` 里这三行各是一批 `add`、`source feed:notice`。这个样板的数据来源写了 `ai: true`，正则只取 code，place 靠轻量模型补：锁着时也补上了「菜鸟驿站」。logcat 里 05:39:50、05:41:01 各有一串 Vexia Zovex 的 keystore 读钥操作（`06-logcat.txt`），说明锁屏时读得到模型的 key、能调模型。MiniAppNotice 这个 tag 在正常写入时不打日志，logcat 里没有它的行。
+In the change log `_vexia_zovex_log` these three are each a batch of `add` with `source feed:notice`. This template's data source declares `ai: true`, with the regex taking only the code and place filled in by the light model — and it filled in "菜鸟驿站" while locked too. logcat shows a series of Vexia Zovex keystore key reads at 05:39:50 and 05:41:01 (`06-logcat.txt`), showing the model's key was readable and the model callable while locked. The MiniAppNotice tag logs nothing on a normal write, so it has no lines in logcat.
 
-**留下的测试小应用**：「取件码面板」，id `app-9131`，数据来源开着，里面 3 行测试数据（3-1-0001～0003）。手机现在锁着，没删；要用户解锁后在 app 里打开它 → 右上角菜单 → 删除。三条测试通知（tag `t27lock1`～`t27lock3`，标题「菜鸟驿站」）也还在通知栏里，可以一并划掉。
+**Leftover test mini app**: "parcel code panel", id `app-9131`, data source on, with 3 test rows (3-1-0001 through 0003). The phone is locked now and it wasn't deleted; the user should open it in the app → top-right menu → delete after unlocking. The three test notifications (tags `t27lock1` through `t27lock3`, title "菜鸟驿站") are still in the shade and can be swiped away too.
 
-第七节「有锁屏密码、锁着时通知照样写」这一条由此补上。
+Section 7's "notifications still written with a lock-screen password while locked" is hereby covered.
